@@ -5,11 +5,12 @@ iframe{display:block;width:390px;border:0;background:#fff;margin:0 auto}
 body.full iframe{height:4200px}
 body.phone iframe{height:844px}
 </style></head><body class="full">
-<iframe id="f" src="index.html"></iframe>
+<iframe id="f"></iframe>
 <script>
 const q = new URLSearchParams(location.search);
 if(q.get('h')==='phone') document.body.className='phone';
 const f = document.getElementById('f');
+f.src = 'index.html?v=' + (q.get('v')||Date.now());
 f.addEventListener('load', ()=>{
   const w = f.contentWindow;
   try{
