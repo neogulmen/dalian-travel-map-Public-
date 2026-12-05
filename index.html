@@ -3154,6 +3154,7 @@ function snapshotPlan(){
   return snap;
 }
 function afterPlanChange(){
+  renderChips();
   renderList(); renderPlan(); renderMap(); updatePlanBadge();
 }
 function restorePlan(snap){
