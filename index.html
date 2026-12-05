@@ -266,6 +266,27 @@ svg.map{display:block; background:
 .leg .bar.far .tip{font-size:10.5px; color:var(--red); font-weight:700}
 .leg .bar.unknown .mv{color:var(--ink2); font-weight:500}
 
+/* ---------- 일차별 동선 (숙소 출발·복귀 · 마지막 날 공항) ---------- */
+.dayhead{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:16px 0 8px; padding:0 0 7px; border-bottom:1.5px solid var(--line)}
+.dayhead:first-child{margin-top:2px}
+.dayhead .dh-dot{width:9px; height:9px; border-radius:50%; flex:0 0 auto}
+.dayhead b{font-size:15px; letter-spacing:-.02em}
+.dayhead .dh-sub{font-size:11px; color:var(--ink2); word-break:keep-all}
+.ac-row{display:flex; gap:6px; flex-wrap:wrap; align-items:center}
+.ac-row .mini{font-size:11.5px; padding:5px 10px}
+.anchorcard{display:grid; grid-template-columns:34px 1fr; gap:10px; min-width:0; margin:0 0 9px}
+.anchorcard .ac-ico{width:34px; height:34px; border-radius:12px; display:grid; place-items:center; font-size:16px; background:var(--bamboo-soft); border:1px solid #CFE6D8}
+.anchorcard.air .ac-ico{background:#EAF1FA; border-color:#C9DDF3}
+.anchorcard .ac-body{min-width:0; border:1px solid var(--line); border-radius:14px; background:var(--card); padding:9px 11px}
+.anchorcard.end .ac-body{border-style:dashed}
+.anchorcard .ac-top{display:flex; align-items:baseline; gap:7px; flex-wrap:wrap}
+.anchorcard .ac-top b{font-size:13.5px; letter-spacing:-.01em}
+.anchorcard .ac-sub{font-size:11px; color:var(--ink2); margin-top:3px; line-height:1.55; word-break:keep-all}
+.anchorcard .ac-zh{font-size:11px; color:var(--ink2); margin-top:3px; line-height:1.55; word-break:keep-all}
+.anchorcard .ac-mv{font-size:12.5px; font-weight:700; color:var(--ink); margin-top:5px; line-height:1.5; word-break:keep-all}
+.anchorcard .ac-row{margin-top:7px}
+@media (max-width:360px){ .anchorcard{grid-template-columns:28px 1fr} .anchorcard .ac-ico{width:28px;height:28px;font-size:13px;border-radius:10px} }
+
 .empty{background:var(--card); border:1.5px dashed #CBE0D4; border-radius:18px; padding:26px 18px 22px; text-align:center; color:var(--ink2); font-size:13px; line-height:1.6}
 .empty .art{display:block; width:88px; height:66px; margin:0 auto 10px}
 .empty b{display:block; color:var(--ink); font-size:13.5px; margin-bottom:3px}
@@ -948,6 +969,16 @@ const HOTEL_DEFAULT = {
 };
 /* 숙소는 바뀔 수 있다 — 저장된 커스텀 숙소가 있으면 init에서 HOTEL을 덮는다 */
 let HOTEL = Object.assign({}, HOTEL_DEFAULT);
+/* 마지막 날 종착지(그리고 1일차 선택 시작점) — 대련 저우쉐이쯔 국제공항
+   좌표는 구글 지도 터미널 확인값(WGS84). 고덕지도에는 coordinate=wgs84로 넘겨 변환한다. */
+const AIRPORT = {
+  id:'airport', cat:'airport', prec:'구글 지도 확인(터미널 · WGS84)',
+  nameKo:'대련 저우쉐이쯔 국제공항', nameZh:'大连周水子国际机场',
+  addrZh:'辽宁省大连市甘井子区迎客路100号',
+  lat:38.965556, lng:121.538333,
+  hours:'지하철 2호선 机场역 A출구가 터미널 앞',
+  mapsUrl:'https://www.google.com/maps/search/?api=1&query=38.965556,121.538333'
+};
 
 const CATS = [
   {id:'food',   ko:'식당',       c:'var(--c-food)'},
@@ -1873,6 +1904,70 @@ function planOrder(){
     .sort((a,b)=> a.pos-b.pos || 0);
 }
 
+/* =========================================================
+   일차별 동선 — 매일 숙소에서 출발해 숙소로 돌아오고,
+   마지막 날만 숙소에서 출발해 대련 공항으로 끝난다.
+   ========================================================= */
+const DAY_COLORS = ['var(--accent)','#2F7E9B','#8A6BA8','#4C8A5F','#B8532F','#3F6FA8','#A05A7A'];
+const DAY_UNDECIDED_COLOR = '#9DB3A8';
+function dayColor(day){
+  const i = DAY_KEYS.indexOf(day);
+  return i < 0 ? DAY_UNDECIDED_COLOR : DAY_COLORS[i % DAY_COLORS.length];
+}
+function lastDayKey(){ return DAY_KEYS[DAY_KEYS.length-1] || '1일차'; }
+/* 1일차를 '공항 도착 → 숙소'로 시작할지 (기본은 숙소 출발) */
+function arrivalFromAirport(){ return LS.get('day1_airport') === '1'; }
+/* 마지막 날 끝을 공항 도착으로 할지 (기본 공항, 'hotel'로 바꿀 수 있음) */
+function lastEndsAtAirport(){ return LS.get('last_end') !== 'hotel'; }
+function dayEndPoint(day){
+  return (day && day === lastDayKey() && lastEndsAtAirport()) ? AIRPORT : HOTEL;
+}
+/* 날짜별로 묶은 동선 (찍은 날짜 없는 곳은 마지막에 '날짜 미정'으로) */
+function planDayGroups(){
+  const all = planOrder();
+  const out = [];
+  DAY_KEYS.forEach(d=>{
+    const stops = all.filter(s=>s.d===d);
+    if(stops.length) out.push({day:d, stops:stops});
+  });
+  const undecided = all.filter(s=>!s.d);
+  if(undecided.length) out.push({day:'', stops:undecided});
+  return out;
+}
+/* 지도에 마지막 날 공항까지 그려야 하는지 */
+function usesAirportEnd(){
+  return planDayGroups().some(g=>g.day && dayEndPoint(g.day) === AIRPORT);
+}
+/* 숙소 → 경유지들 → 종착지(숙소 또는 공항) 구글맵 링크 */
+function gmapsLoopUrl(origin, via, dest, mode){
+  const pt = p => Number(p.lat).toFixed(6)+','+Number(p.lng).toFixed(6);
+  const parts = ['api=1', 'origin='+pt(origin), 'destination='+pt(dest)];
+  if(via && via.length) parts.push('waypoints='+encodeURIComponent(via.map(pt).join('|')));
+  parts.push('travelmode='+(mode||'driving'));
+  return 'https://www.google.com/maps/dir/?'+parts.join('&');
+}
+/* 하루치 구글맵 동선 링크 — 장소가 9곳을 넘으면 나눠서 만든다 */
+function dayRouteLinks(day, stops){
+  const list = (stops||[]).filter(s=>s.p && s.p.lat).map(s=>s.p);
+  if(!list.length) return [];
+  const end = day ? dayEndPoint(day) : list[list.length-1];
+  const out = [];
+  let from = HOTEL, i = 0;
+  while(i < list.length){
+    const group = list.slice(i, i+9);
+    const done = (i + group.length >= list.length);
+    out.push({
+      from: from,
+      via: done ? group : group.slice(0, group.length-1),
+      to: done ? end : group[group.length-1]
+    });
+    from = group[group.length-1];
+    i += group.length;
+  }
+  const n = out.length;
+  return out.map((c, idx)=>({ label: n>1 ? (idx+1)+'/'+n : '', url: gmapsLoopUrl(c.from, c.via, c.to) }));
+}
+
 function boundsOf(pts, padKm, minSpanKm){
   const lats = pts.map(p=>p.lat), lngs = pts.map(p=>p.lng);
   let minLat=Math.min.apply(null,lats), maxLat=Math.max.apply(null,lats),
@@ -1901,7 +1996,11 @@ function makeProj(b, scale){
 }
 
 const allPts = () => PLACES.filter(p=>p.lat).map(pinOf).concat([{lat:HOTEL.lat,lng:HOTEL.lng}]);
-const favPts = () => PLACES.filter(p=>isFav(p.id)&&p.lat).map(pinOf).concat([{lat:HOTEL.lat,lng:HOTEL.lng}]);
+const favPts = () => {
+  const pts = PLACES.filter(p=>isFav(p.id)&&p.lat).map(pinOf).concat([{lat:HOTEL.lat,lng:HOTEL.lng}]);
+  if(typeof usesAirportEnd === 'function' && usesAirportEnd()) pts.push({lat:AIRPORT.lat, lng:AIRPORT.lng});
+  return pts;
+};
 
 function fitScale(b, cw, ch){
   const cLat=(b.minLat+b.maxLat)/2;
@@ -2073,29 +2172,40 @@ function drawMapContent(svg, pr, cfg){
 
   drawSea(svg, pr, mk);
 
-  const plan = planOrder();
+  const groups = planDayGroups();
+  const plan = [];
+  groups.forEach(g=>g.stops.forEach(s=>plan.push(s)));
   const posMap = new Map(plan.map((s,i)=>[s.p.id, i+1]));
   const hasPlan = plan.length>0;
 
-  /* ---- 경로 (흰 테두리 + 주황 실선 + 방향 화살표) ---- */
-  const routePts = [[pr.x(HOTEL.lng), pr.y(HOTEL.lat)]];
-  plan.forEach(s=>{ if(s.p.lat){ const q=pinOf(s.p); routePts.push([pr.x(q.lng), pr.y(q.lat)]); } });
-  if(routePts.length>1){
+  /* ---- 일차별 경로 (흰 테두리 + 일차 색 실선 + 방향 화살표)
+     숙소 → 그 날 장소들 → 숙소(마지막 날은 공항) 순서로 하루씩 이어진다. ---- */
+  groups.forEach(g=>{
+    const routePts = [[pr.x(HOTEL.lng), pr.y(HOTEL.lat)]];
+    g.stops.forEach(s=>{ if(s.p.lat){ const q=pinOf(s.p); routePts.push([pr.x(q.lng), pr.y(q.lat)]); } });
+    if(g.day){
+      const end = dayEndPoint(g.day);
+      if(end && end.lat) routePts.push([pr.x(end.lng), pr.y(end.lat)]);
+    }
+    if(routePts.length < 2) return;
+    const col = g.day ? dayColor(g.day) : DAY_UNDECIDED_COLOR;
     const d = routePts.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
     const casing=mk('path',{d, fill:'none', 'stroke-width':8, 'stroke-linecap':'round', 'stroke-linejoin':'round', opacity:'.92'});
     casing.style.stroke='var(--card)'; svg.appendChild(casing);
     const line=mk('path',{d, fill:'none', 'stroke-width':3.6, 'stroke-linecap':'round', 'stroke-linejoin':'round'});
-    line.style.stroke='var(--accent)'; svg.appendChild(line);
+    line.style.stroke=col;
+    if(!g.day) line.setAttribute('stroke-dasharray','6 5');
+    svg.appendChild(line);
     for(let i=1;i<routePts.length;i++){
       const a=routePts[i-1], b=routePts[i];
       if(Math.hypot(b[0]-a[0], b[1]-a[1]) < 42) continue;
       const mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2;
       const ang=Math.atan2(b[1]-a[1], b[0]-a[0])*180/Math.PI;
-      const g=mk('g',{transform:'translate('+mx.toFixed(1)+','+my.toFixed(1)+') rotate('+ang.toFixed(1)+')'});
+      const gg=mk('g',{transform:'translate('+mx.toFixed(1)+','+my.toFixed(1)+') rotate('+ang.toFixed(1)+')'});
       const tri=mk('path',{d:'M-3.4 -3.6 L4.6 0 L-3.4 3.6 Z'});
-      tri.style.fill='var(--accent)'; g.appendChild(tri); svg.appendChild(g);
+      tri.style.fill=col; gg.appendChild(tri); svg.appendChild(gg);
     }
-  }
+  });
 
   /* ---- 찜하지 않은 곳: 작은 점 ---- */
   const pinHit=[];
@@ -2151,6 +2261,21 @@ function drawMapContent(svg, pr, cfg){
   svg.appendChild(hg);
   pinHit.push({x:hx, y:hy, r:17});
   labels.unshift({cx:hx, cy:hy, text:'숙소 ★ '+hotelShort(), force:true, fs:12, bold:true, kind:'hotel', gap:20});
+
+  /* ---- 공항 (마지막 날 종착지) ---- */
+  if(groups.some(g=>g.day && dayEndPoint(g.day)===AIRPORT)){
+    const ax=pr.x(AIRPORT.lng), ay=pr.y(AIRPORT.lat);
+    const ag=mk('g',{transform:'translate('+ax.toFixed(1)+','+ay.toFixed(1)+')'});
+    const ahalo=mk('circle',{r:22}); ahalo.style.fill='#2F6E9B'; ahalo.setAttribute('opacity','.18');
+    const aring=mk('circle',{r:14}); aring.style.fill='var(--card)';
+    const adot=mk('circle',{r:11.4}); adot.style.fill='#2F6E9B';
+    const at=mk('text',{y:'4.2','text-anchor':'middle','font-size':'11','fill':'#fff','font-family':'Pretendard, sans-serif'});
+    at.textContent='✈';
+    const att=mk('title',{}); att.textContent=AIRPORT.nameKo+' · '+AIRPORT.nameZh;
+    ag.appendChild(ahalo); ag.appendChild(aring); ag.appendChild(adot); ag.appendChild(at); ag.appendChild(att);
+    svg.appendChild(ag);
+    labels.push({cx:ax, cy:ay, text:'✈️ 저우쉐이쯔 공항', force:true, fs:11.5, bold:true, kind:'airport', gap:18});
+  }
 
   /* ---- 찜하지 않은 곳 라벨(확대했을 때만) ---- */
   if(cfg.labels!==false && pr.scale>=150){
@@ -2242,7 +2367,7 @@ function renderLegend(){
   s2.appendChild(st); s2.appendChild(document.createTextNode('숙소 ★'));
   lg.appendChild(s2);
   const s3 = el('span'); const sl = el('i'); sl.style.background='var(--accent)'; sl.style.borderRadius='2px';
-  s3.appendChild(sl); s3.appendChild(document.createTextNode('동선'));
+  s3.appendChild(sl); s3.appendChild(document.createTextNode('일차별 동선'));
   lg.appendChild(s3);
 }
 
@@ -2280,14 +2405,21 @@ function amapNavUrl(from, to){
   return 'https://uri.amap.com/navigation'+(f?'?from='+f+'&to='+t:'?to='+t)+'&mode=car&coordinate=wgs84&callnative=1';
 }
 function routeChunks(){
-  const stops = planOrder().filter(s=>s.p.lat).map(s=>s.p);
-  const out=[]; let from=HOTEL, i=0;
-  while(i<stops.length){
-    const group = stops.slice(i, i+9);
-    out.push({from:from, stops:group, label:(i+1)+'–'+(i+group.length)+'번'});
-    from = group[group.length-1];
-    i += group.length;
-  }
+  const groups = planDayGroups();
+  const out = [];
+  groups.forEach(g=>{
+    const stops = g.stops.filter(s=>s.p && s.p.lat).map(s=>s.p);
+    if(!stops.length) return;
+    const end = g.day ? dayEndPoint(g.day) : stops[stops.length-1];
+    let from = HOTEL, i = 0;
+    while(i < stops.length){
+      const group = stops.slice(i, i+9);
+      const done = (i + group.length >= stops.length);
+      out.push({ day:g.day, from:from, via: done ? group : group.slice(0, group.length-1), to: done ? end : group[group.length-1] });
+      from = group[group.length-1];
+      i += group.length;
+    }
+  });
   return out;
 }
 function mkLink(cls, href, text, small){
@@ -2310,7 +2442,7 @@ function renderMapLinks(){
     return;
   }
   chunks.forEach(c=>{
-    const a=mkLink('gmlink primary', gmapsRouteUrl(c.from, c.stops), (chunks.length>1 ? c.label+' · ' : '')+'구글맵 동선 열기', ' ↖ 새 탭');
+    const a=mkLink('gmlink primary', gmapsLoopUrl(c.from, c.via, c.to), (c.day ? c.day+' · ' : '')+'구글맵 동선 열기', ' ↗ 새 탭');
     box.appendChild(a);
   });
   const b=el('button','gmlink','동선 탭에서 편집');
@@ -2322,27 +2454,27 @@ function renderMapLinks(){
 function renderRouteLinks(){
   const box=$('#gmRoute'); if(!box) return;
   box.innerHTML='';
-  const stops=planOrder().filter(s=>s.p.lat).map(s=>s.p);
-  if(!stops.length){
-    const n=el('span','note','찜한 곳이 생기면 구글맵 동선 링크가 여기에 함께 나타나요.');
+  const groups = planDayGroups().filter(g=>g.stops.length);
+  if(!groups.length){
+    const n=el('span','note','찜한 곳이 생기면 일차별 구글맵 동선 링크가 여기에 함께 나타나요.');
     n.style.fontSize='11.5px';
     box.appendChild(n);
     return;
   }
-  const chunks=routeChunks();
-  chunks.forEach(c=>{
-    box.appendChild(mkLink('gmlink primary', gmapsRouteUrl(c.from, c.stops),
-      (chunks.length>1 ? c.label+' · ' : '')+'구글맵 동선 열기', ' ↗'));
-  });
-  const all=planOrder().filter(s=>s.p.lat);
-  const withDay=DAY_KEYS.map(d=>({
-    d:d, list: all.filter(s=>normDay(LS.get('day_'+s.p.id))===d).map(s=>s.p)
-  })).filter(x=>x.list.length);
-  if(withDay.length>1 || (withDay.length===1 && withDay[0].list.length!==all.length)){
-    withDay.forEach(x=>{
-      box.appendChild(mkLink('gmlink', gmapsRouteUrl(HOTEL, x.list.slice(0,9)), x.d+' · '+x.list.length+'곳'));
+  groups.forEach(g=>{
+    const located = g.stops.filter(s=>s.p && s.p.lat);
+    if(!located.length){
+      box.appendChild(el('span','note',(g.day||'날짜 미정')+' — 좌표가 없어 동선 링크를 만들 수 없어요'));
+      return;
+    }
+    const end = g.day ? dayEndPoint(g.day) : null;
+    const shape = g.day ? ('숙소→'+located.length+'곳→'+(end===AIRPORT?'공항':'숙소')) : ('숙소→'+located.length+'곳');
+    const links = dayRouteLinks(g.day, g.stops);
+    links.forEach(l=>{
+      const sub = ' '+(g.day||'날짜 미정')+' · '+shape+(l.label? ' ('+l.label+')':'')+' ↗';
+      box.appendChild(mkLink('gmlink primary daylink', l.url, '구글맵으로 이 날 동선 열기', sub));
     });
-  }
+  });
 }
 
 /* ---------- 동선 탭 미니맵 ---------- */
@@ -2360,7 +2492,7 @@ function renderPlanMap(){
   svg.style.width=pr.W.toFixed(1)+'px';
   svg.style.height=pr.H.toFixed(1)+'px';
   drawMapContent(svg, pr, {labels:true});
-  const cnt=$('#mmCount'); if(cnt) cnt.textContent=favs.length+'곳 · 숙소에서 시작';
+  const cnt=$('#mmCount'); if(cnt) cnt.textContent=favs.length+'곳 · 일차별 숙소 출발·복귀';
   renderRouteLinks();
 }
 
@@ -2589,7 +2721,30 @@ function _suggestTime(cat, seen){
   if(cat==='gift'){ const n = seen.gift||0; seen.gift = n+1; return n===0 ? '17:00' : '17:40'; }
   const n = seen.beauty||0; seen.beauty = n+1; return n===0 ? '10:00' : '16:00';
 }
-/* 거리(최근접+2-opt) + 하루 흐름(식사·카페·뷰티/쇼핑)을 고려해 일차·순서·시간을 짠다 */
+/* 시작·끝이 고정된 경로(숙소→…→숙소, 숙소→…→공항)를 2-opt로 다듬는다 */
+function _twoOptFixed(start, end, list){
+  const full = [start].concat(_nearestChain(start, list)).concat([end]);
+  let improved = true, guard = 0;
+  while(improved && guard++ < 40){
+    improved = false;
+    for(let i=1;i<full.length-2;i++){
+      for(let j=i+1;j<full.length-1;j++){
+        const a=full[i-1], b=full[i], c=full[j], d=full[j+1];
+        if(!a || !b || !c || !d) continue;
+        const before = _d(a,b) + _d(c,d);
+        const after  = _d(a,c) + _d(b,d);
+        if(after + 0.02 < before){
+          const seg = full.slice(i,j+1).reverse();
+          for(let k=0;k<seg.length;k++) full[i+k] = seg[k];
+          improved = true;
+        }
+      }
+    }
+  }
+  return full.slice(1, full.length-1);
+}
+/* 거리(최근접+2-opt) + 하루 흐름(식사·카페·뷰티/쇼핑)을 고려해 일차·순서·시간을 짠다
+   — 1~중간 일차는 숙소 출발→숙소 복귀 루프, 마지막 날은 숙소→공항 방향으로 잡는다. */
 function optimizePlan(){
   const days = tripNights()+1;
   const favs = PLACES.filter(p=>isFav(p.id));
@@ -2609,7 +2764,27 @@ function optimizePlan(){
     if(bi>=0) g.push(groups[bi].pop());
   });
 
-  const tours = groups.map(g=> g.length ? _twoOpt(HOTEL, _nearestChain(HOTEL, g)) : []);
+  // 마지막 날은 공항 가는 방향(숙소→공항 경로에서 덜 돌아가는 곳) 그룹을 마지막으로
+  const filled = groups.filter(g=>g.length);
+  if(filled.length > 1){
+    const detour = p => _d(HOTEL,p) + _d(p,AIRPORT) - _d(HOTEL,AIRPORT);
+    const score = g => g.length ? g.reduce((s,p)=>s+detour(p),0)/g.length : Infinity;
+    let li = 0;
+    groups.forEach((g,i)=>{ if(score(g) < score(groups[li])) li = i; });
+    if(li !== groups.length-1){
+      const moved = groups.splice(li,1)[0];
+      groups.push(moved);
+    }
+  }
+
+  const lastKey = DAY_KEYS[DAY_KEYS.length-1];
+  const tours = groups.map((g,di)=>{
+    if(!g.length) return [];
+    const dayKey = DAY_KEYS[di] || lastKey;
+    const end = (dayKey === lastKey && lastEndsAtAirport()) ? AIRPORT : HOTEL;
+    return _twoOptFixed(HOTEL, end, g);
+  });
+
   let pos = 1;
   tours.forEach((t,di)=>{
     const seen = {};
@@ -2663,105 +2838,243 @@ function renderPlan(){
     return;
   }
 
-  const plan = all.map(p=>({p, pos:parseInt(LS.get('pos_'+p.id),10)||1000})).sort((a,b)=>a.pos-b.pos);
+  /* 일차별로 묶어서: 매일 🏨 숙소 출발 → 그 날 장소들 → 🏨 숙소 복귀,
+     마지막 날만 ✈️ 대련 공항 도착으로 끝난다. */
+  const groups = planDayGroups();
+  const seq = new Map();
+  groups.forEach(g=>g.stops.forEach(s=>{ seq.set(s.p.id, seq.size + 1); }));
 
-  plan.forEach((s,i)=>{
-    const p = s.p; const c = catOf(p.cat);
-    const prev = (i===0) ? HOTEL : plan[i-1].p;
-    wrap.appendChild(renderLeg(prev, p, i));
-    const row = el('div','stop');
-    const idx = el('div','idx', String(i+1)); idx.style.background=c.c;
-    row.appendChild(idx);
+  groups.forEach(g=>{
+    const endP = g.day ? dayEndPoint(g.day) : null;
 
-    const body = el('div','body');
-    body.appendChild(el('div','nm', p.nameKo));
-    body.appendChild(el('div','zh', p.nameZh));
-
-    const ctr = el('div','controls');
-    // day
-    const sel = document.createElement('select');
-    DAYS.forEach(d=>{ const o=document.createElement('option'); o.value=d; o.textContent = d? dayLabel(d) : '날짜 미정'; sel.appendChild(o); });
-    sel.value = normDay(LS.get('day_'+p.id));
-    sel.onchange = ()=>{ LS.set('day_'+p.id, sel.value); markManual(); renderMap(); renderPlan(); };
-    ctr.appendChild(sel);
-    // time
-    const tm = document.createElement('input'); tm.type='time';
-    tm.value = LS.get('time_'+p.id)||'';
-    tm.onchange = ()=>{ LS.set('time_'+p.id, tm.value); markManual(); renderMap(); };
-    ctr.appendChild(tm);
-    // order
-    const ord = el('div','ord');
-    const up = el('button',null,'↑'); up.title='위로';
-    up.onclick = ()=> moveStop(p.id,-1);
-    const dn = el('button',null,'↓'); dn.title='아래로';
-    dn.onclick = ()=> moveStop(p.id,1);
-    ord.appendChild(up); ord.appendChild(dn);
-    ctr.appendChild(ord);
-    body.appendChild(ctr);
-
-    // remember preview
-    const kv = el('div','kv', (moveInfo(p)) );
-    body.appendChild(kv);
-
-    // spend (가계부): 위안으로 적으면 옆에 헌국돈, 위 가계부에 자동 합산
-    const sp = el('div','spend');
-    sp.appendChild(el('span','spendk','지출'));
-    const spIn = document.createElement('input');
-    spIn.type='number'; spIn.inputMode='decimal'; spIn.step='0.1'; spIn.min='0';
-    spIn.placeholder='0'; spIn.value = LS.get('spend_'+p.id) || '';
-    spIn.setAttribute('aria-label', p.nameKo+' 지출(위안)');
-    const spKr = el('span','spendkr'); spKr.id = 'spendKr_'+p.id;
-    spKr.textContent = spendOf(p.id) ? wonText(spendOf(p.id)) : '—';
-    const updSpend = ()=>{
-      const v = parseFloat(spIn.value);
-      const cny = (isFinite(v) && v>0) ? v : 0;
-      if(cny) LS.set('spend_'+p.id, String(cny)); else LS.del('spend_'+p.id);
-      spKr.textContent = cny ? wonText(cny) : '—';
-      renderBudget();
-    };
-    spIn.oninput = updSpend; spIn.onchange = updSpend;
-    sp.appendChild(spIn);
-    sp.appendChild(el('span','cny','元'));
-    sp.appendChild(spKr);
-    body.appendChild(sp);
-
-    // memo (user text → textContent)
-    const memo = document.createElement('textarea');
-    memo.placeholder = '친구에게 같이 보낼 메모 (예: 예약 18:00, 성게만두 3인분)';
-    memo.value = LS.get('memo_'+p.id) || '';
-    memo.dataset.memoFor = p.id;
-    memo.oninput = ()=>{ LS.set('memo_'+p.id, memo.value); };
-    body.appendChild(memo);
-
-    const linkrow = el('div','controls');
-    const mapBtn = el('button','mini','지도 보기');
-    mapBtn.onclick = ()=> openDetail(p.id);
-    linkrow.appendChild(mapBtn);
-    if(p.lat){
-      const am = mkLink('mini amap', amapMarkerUrl(p), '고덕지도 ↗');
-      am.title = '고덕지도에서 ' + p.nameKo + ' 열기';
-      linkrow.appendChild(am);
+    /* ---- 일차 머리 ---- */
+    const head = el('div','dayhead');
+    if(g.day){
+      const dot = el('span','dh-dot'); dot.style.background = dayColor(g.day);
+      head.appendChild(dot);
+      head.appendChild(el('b',null,dayLabel(g.day)));
+      head.appendChild(el('span','dh-sub', g.stops.length+'곳 · 숙소 출발 → '+(endP===AIRPORT?'대련 공항 도착':'숙소 복귀')));
+    } else {
+      head.appendChild(el('b',null,'날짜 미정'));
+      head.appendChild(el('span','dh-sub', g.stops.length+'곳 · 날짜를 고르면 그 날 숙소 출발·복귀가 붙어요'));
     }
-    const rm = el('button','mini','찜 해제');
-    rm.onclick = ()=>{ toggleFav(p.id); };
-    linkrow.appendChild(rm);
-    body.appendChild(linkrow);
+    wrap.appendChild(head);
+    if(g.day){
+      const links = dayRouteLinks(g.day, g.stops);
+      const roww = el('div','ac-row'); roww.style.margin='-2px 0 9px';
+      links.forEach(l=>{
+        roww.appendChild(mkLink('mini daylink', l.url, (links.length>1 ? l.label+' · ' : '')+'구글맵으로 이 날 동선 열기 ↗'));
+      });
+      wrap.appendChild(roww);
+      appendDayStart(wrap, g, seq);
+    }
 
-    row.appendChild(body);
-    wrap.appendChild(row);
+    /* ---- 그 날 장소들 ---- */
+    g.stops.forEach((s, i)=>{
+      const p = s.p; const c = catOf(p.cat);
+      const no = seq.get(p.id);
+      if(i > 0) wrap.appendChild(renderLeg(g.stops[i-1].p, p, seq.get(g.stops[i-1].p.id), no));
+      const row = el('div','stop');
+      const idx = el('div','idx', String(no)); idx.style.background=c.c;
+      row.appendChild(idx);
+
+      const body = el('div','body');
+      body.appendChild(el('div','nm', p.nameKo));
+      body.appendChild(el('div','zh', p.nameZh));
+
+      const ctr = el('div','controls');
+      // day
+      const sel = document.createElement('select');
+      DAYS.forEach(d=>{ const o=document.createElement('option'); o.value=d; o.textContent = d? dayLabel(d) : '날짜 미정'; sel.appendChild(o); });
+      sel.value = normDay(LS.get('day_'+p.id));
+      sel.onchange = ()=>{ LS.set('day_'+p.id, sel.value); markManual(); renderMap(); renderPlan(); };
+      ctr.appendChild(sel);
+      // time
+      const tm = document.createElement('input'); tm.type='time';
+      tm.value = LS.get('time_'+p.id)||'';
+      tm.onchange = ()=>{ LS.set('time_'+p.id, tm.value); markManual(); renderMap(); };
+      ctr.appendChild(tm);
+      // order
+      const ord = el('div','ord');
+      const up = el('button',null,'↑'); up.title='위로';
+      up.onclick = ()=> moveStop(p.id,-1);
+      const dn = el('button',null,'↓'); dn.title='아래로';
+      dn.onclick = ()=> moveStop(p.id,1);
+      ord.appendChild(up); ord.appendChild(dn);
+      ctr.appendChild(ord);
+      body.appendChild(ctr);
+
+      // remember preview
+      const kv = el('div','kv', (moveInfo(p)) );
+      body.appendChild(kv);
+
+      // spend (가계부): 위안으로 적으면 옆에 헌국돈, 위 가계부에 자동 합산
+      const sp = el('div','spend');
+      sp.appendChild(el('span','spendk','지출'));
+      const spIn = document.createElement('input'); spIn.type='number'; spIn.inputMode='decimal'; spIn.step='0.1'; spIn.min='0';
+      spIn.placeholder='0'; spIn.value = LS.get('spend_'+p.id) || '';
+      spIn.setAttribute('aria-label', p.nameKo+' 지출(위안)');
+      const spKr = el('span','spendkr'); spKr.id = 'spendKr_'+p.id;
+      spKr.textContent = spendOf(p.id) ? wonText(spendOf(p.id)) : '—';
+      const updSpend = ()=>{
+        const v = parseFloat(spIn.value);
+        const cny = (isFinite(v) && v>0) ? v : 0;
+        if(cny) LS.set('spend_'+p.id, String(cny)); else LS.del('spend_'+p.id);
+        spKr.textContent = cny ? wonText(cny) : '—';
+        renderBudget();
+      };
+      spIn.oninput = updSpend; spIn.onchange = updSpend;
+      sp.appendChild(spIn);
+      sp.appendChild(el('span','cny','元'));
+      sp.appendChild(spKr);
+      body.appendChild(sp);
+
+      // memo (user text → textContent)
+      const memo = document.createElement('textarea');
+      memo.placeholder = '친구에게 같이 보낼 메모 (예: 예약 18:00, 성게만두 3인분)';
+      memo.value = LS.get('memo_'+p.id) || '';
+      memo.dataset.memoFor = p.id;
+      memo.oninput = ()=>{ LS.set('memo_'+p.id, memo.value); };
+      body.appendChild(memo);
+
+      const linkrow = el('div','controls');
+      const mapBtn = el('button','mini','지도 보기');
+      mapBtn.onclick = ()=> openDetail(p.id);
+      linkrow.appendChild(mapBtn);
+      if(p.lat){
+        const am = mkLink('mini amap', amapMarkerUrl(p), '고덕지도 ↗');
+        am.title = '고덕지도에서 ' + p.nameKo + ' 열기';
+        linkrow.appendChild(am);
+      }
+      const rm = el('button','mini','찜 해제');
+      rm.onclick = ()=>{ toggleFav(p.id); };
+      linkrow.appendChild(rm);
+      body.appendChild(linkrow);
+
+      row.appendChild(body);
+      wrap.appendChild(row);
+    });
+
+    if(g.day) appendDayEnd(wrap, g, seq);
   });
 }
 
-/* 구간 커넥터: 숙소(★)→1번, 1번→2번 … */
-function renderLeg(prev, cur, i){
+/* ---------- 일차 시작 카드 (🏨 숙소 출발, 1일차는 ✈️ 공항 도착 선택) ---------- */
+function anchorCard(cls, ico){
+  const card = el('div','anchorcard'+(cls?' '+cls:''));
+  card.appendChild(el('div','ac-ico', ico));
+  const body = el('div','ac-body');
+  card.appendChild(body);
+  return {card:card, body:body};
+}
+function appendDayStart(wrap, g, seq){
+  const first = g.stops[0].p;
+  const firstNo = seq.get(first.id);
+  const isFirstDay = (g.day === DAY_KEYS[0]);
+
+  /* 1일차를 공항 도착으로 시작하는 모드 */
+  if(isFirstDay && arrivalFromAirport()){
+    const a = anchorCard('air','✈️');
+    const top = el('div','ac-top');
+    top.appendChild(el('b',null,'대련 공항 도착 → 숙소'));
+    top.appendChild(el('span','dh-sub', AIRPORT.nameZh));
+    a.body.appendChild(top);
+    a.body.appendChild(el('div','ac-zh', AIRPORT.nameKo+' · '+AIRPORT.addrZh));
+    const ea = legEstimate(AIRPORT, HOTEL);
+    a.body.appendChild(el('div','ac-mv', '공항에서 숙소까지 '+(ea? '🚕 차 약 '+ea.taxi+'분 · 🚇 지하철 2호선 (약 '+fmtDist(ea.d)+')' : '이동시간 계산 불가')));
+    const row = el('div','ac-row');
+    row.appendChild(mkLink('mini', gmapsDirUrl(AIRPORT, HOTEL, 'driving'), '구글맵 길찾기 ↗'));
+    row.appendChild(mkLink('mini amap', amapNavUrl(AIRPORT, HOTEL), '고덕지도 길찾기 ↗'));
+    const off = el('button','mini','🏨 숙소 출발로');
+    off.type='button';
+    off.onclick = ()=>{ LS.set('day1_airport','0'); renderPlan(); };
+    row.appendChild(off);
+    a.body.appendChild(row);
+    wrap.appendChild(a.card);
+  }
+
+  /* 숙소 출발 */
+  const c = anchorCard('start','🏨');
+  const top = el('div','ac-top');
+  top.appendChild(el('b',null,'숙소 출발'));
+  top.appendChild(el('span','dh-sub','숙소 ★ '+hotelShort()));
+  c.body.appendChild(top);
+  const est = legEstimate(HOTEL, first);
+  c.body.appendChild(el('div','ac-mv', firstNo+'번까지 '+(est? '🚶 도보 약 '+est.walk+'분 · 🚕 차 약 '+est.taxi+'분 (약 '+fmtDist(est.d)+')' : '위치 미확인 — 이동시간 계산 불가')));
+  const row = el('div','ac-row');
+  if(est){
+    row.appendChild(mkLink('mini', gmapsDirUrl(HOTEL, first, est.d>=2.5?'transit':'walking'), (est.d>=2.5?'🚇':'🚶')+' 길찾기 ↗'));
+    if(first.lat) row.appendChild(mkLink('mini amap', amapMarkerUrl(first), '고덕지도 ↗'));
+  }
+  if(isFirstDay && !arrivalFromAirport()){
+    const on = el('button','mini','✈️ 공항 도착으로 시작');
+    on.type='button';
+    on.onclick = ()=>{ LS.set('day1_airport','1'); renderPlan(); };
+    row.appendChild(on);
+  }
+  c.body.appendChild(row);
+  wrap.appendChild(c.card);
+}
+
+/* ---------- 일차 끝 카드 (🏨 숙소 복귀 / 마지막 날 ✈️ 공항 도착) ---------- */
+function appendDayEnd(wrap, g, seq){
+  const last = g.stops[g.stops.length-1].p;
+  const lastNo = seq.get(last.id);
+  const endP = dayEndPoint(g.day);
+
+  if(endP === AIRPORT){
+    const est = legEstimate(last, AIRPORT);
+    const c = anchorCard('air end','✈️');
+    const top = el('div','ac-top');
+    top.appendChild(el('b',null,'대련 저우쉐이쯔 국제공항 도착'));
+    c.body.appendChild(top);
+    c.body.appendChild(el('div','ac-zh', '大连周水子国际机场 · '+AIRPORT.addrZh));
+    c.body.appendChild(el('div','ac-sub', '지하철 2호선 机场역 A출구가 터미널 앞 · 시내에서 차 30분 안팎'));
+    c.body.appendChild(el('div','ac-mv', lastNo+'번에서 '+(est? '🚕 차 약 '+est.taxi+'분 · 🚇 지하철 2호선 (약 '+fmtDist(est.d)+')' : '이동시간 계산 불가')));
+    const row = el('div','ac-row');
+    row.appendChild(mkLink('mini', 'https://www.google.com/maps/search/?api=1&query='+AIRPORT.lat+','+AIRPORT.lng, '구글맵 ↗'));
+    row.appendChild(mkLink('mini amap', amapMarkerUrl(AIRPORT), '고덕지도 ↗'));
+    const nav = mkLink('mini amap', amapNavUrl(last, AIRPORT), '고덕지도 길찾기 ↗');
+    nav.title = '고덕지도에서 마지막 장소 → 공항 길찾기';
+    row.appendChild(nav);
+    if(est) row.appendChild(mkLink('mini', gmapsDirUrl(last, AIRPORT, 'driving'), '구글맵 차 길찾기 ↗'));
+    const sw = el('button','mini','🏨 숙소 복귀로');
+    sw.type='button';
+    sw.onclick = ()=>{ LS.set('last_end','hotel'); renderPlan(); };
+    row.appendChild(sw);
+    c.body.appendChild(row);
+    wrap.appendChild(c.card);
+    return;
+  }
+
+  const est = legEstimate(last, HOTEL);
+  const c = anchorCard('end','🏨');
+  const top = el('div','ac-top');
+  top.appendChild(el('b',null,'숙소 복귀'));
+  top.appendChild(el('span','dh-sub','숙소 ★ '+hotelShort()));
+  c.body.appendChild(top);
+  c.body.appendChild(el('div','ac-mv', lastNo+'번에서 '+(est? '🚶 도보 약 '+est.walk+'분 · 🚕 차 약 '+est.taxi+'분 (약 '+fmtDist(est.d)+')' : '위치 미확인 — 이동시간 계산 불가')));
+  const row = el('div','ac-row');
+  if(est) row.appendChild(mkLink('mini', gmapsDirUrl(last, HOTEL, est.d>=2.5?'transit':'walking'), (est.d>=2.5?'🚇':'🚶')+' 길찾기 ↗'));
+  if(g.day === lastDayKey()){
+    const sw = el('button','mini','✈️ 공항으로 마무리');
+    sw.type='button';
+    sw.onclick = ()=>{ LS.set('last_end','airport'); renderPlan(); };
+    row.appendChild(sw);
+  }
+  c.body.appendChild(row);
+  wrap.appendChild(c.card);
+}
+
+/* 구간 커넥터: 1번 → 2번 … (숙소 출발·복귀는 일차 시작/끝 카드가 맡는다) */
+function renderLeg(prev, cur, fromNo, toNo){
   const leg = el('div','leg');
   const rail = el('div','rail');
-  rail.appendChild(el('span', null, i===0 ? '★' : String(i)));
+  rail.appendChild(el('span', null, String(fromNo)));
   leg.appendChild(rail);
 
   const bar = el('div','bar');
-  const fromName = (prev.id==='hotel') ? '숙소 ★' : (i+'번');
-  bar.appendChild(el('div','from', fromName+' → '+(i+1)+'번'));
+  bar.appendChild(el('div','from', fromNo+'번 → '+toNo+'번'));
 
   const est = legEstimate(prev, cur);
   if(!est){
@@ -2787,7 +3100,7 @@ function renderLeg(prev, cur, i){
     gm.className='gm'; gm.target='_blank'; gm.rel='noopener noreferrer';
     gm.href = gmapsDirUrl(prev, cur, mode);
     gm.textContent = (mode==='walking' ? '🚶' : '🚇') + ' 길찾기';
-    gm.title = '구글맵에서 ' + fromName + ' → ' + (i+1) + '번 (' + (mode==='walking'?'도보':'대중교통') + ') 길찾기';
+    gm.title = '구글맵에서 ' + fromNo + '번 → ' + toNo + '번 (' + (mode==='walking'?'도보':'대중교통') + ') 길찾기';
     bar.appendChild(gm);
   }
   leg.appendChild(bar);
@@ -2795,15 +3108,20 @@ function renderLeg(prev, cur, i){
 }
 
 function moveStop(id, dir){
-  const list = PLACES.filter(p=>isFav(p.id))
-    .map(p=>({id:p.id,pos:parseInt(LS.get('pos_'+p.id),10)||1000}))
-    .sort((a,b)=>a.pos-b.pos)
-    .map(x=>x.id);
-  const i = list.indexOf(id);
-  const j = i+dir;
-  if(i<0||j<0||j>=list.length) return;
-  const tmp = list[i]; list[i] = list[j]; list[j] = tmp;
-  list.forEach((pid,idx)=> LS.set('pos_'+pid, String(idx+1)));
+  /* 같은 날 안에서만 위아래로 옮긴다 — 날짜를 바꾸려면 카드의 날짜 선택을 쓴다 */
+  const groups = planDayGroups();
+  const g = groups.filter(x=>x.stops.some(s=>s.p.id===id))[0];
+  if(!g) return;
+  const ids = g.stops.map(s=>s.p.id);
+  const i = ids.indexOf(id), j = i + dir;
+  if(i < 0 || j < 0 || j >= ids.length) return;
+  const tmp = ids[i]; ids[i] = ids[j]; ids[j] = tmp;
+  const ordered = [];
+  groups.forEach(x=>{
+    if(x === g) ids.forEach(pid=>ordered.push(pid));
+    else x.stops.forEach(s=>ordered.push(s.p.id));
+  });
+  ordered.forEach((pid,idx)=> LS.set('pos_'+pid, String(idx+1)));
   markManual();
   renderPlan(); renderMap();
 }
@@ -2850,39 +3168,67 @@ function buildText(mode){
   if(!total){
     out.push('아직 담은 곳이 없어요.');
   }
-  const dayOrder = DAY_KEYS.concat(['']);
-  dayOrder.forEach(day=>{
-    const group = rows.filter(r=>r.day===day);
-    if(!group.length) return;
-    out.push('▍'+(day||'날짜 미정')+(day?'':' — 나중에 정할 곳'));
-    group.forEach((r,i)=>{
-      const n = rows.indexOf(r)+1;
-      const prev = (r.idx===0) ? HOTEL : rows[r.idx-1].p;
-      const est = legEstimate(prev, r.p);
-      if(est) out.push('   ↳ 이동: 도보 약 '+est.walk+'분 / 차 약 '+est.taxi+'분 (약 '+fmtDist(est.d)+')');
-      else out.push('   ↳ 이동: 위치 미확인 — 이동시간 계산 불가');
-      const head = (r.time? r.time+' · ' : '') + r.p.nameKo + (mode==='card' ? '' : ' ['+r.cat+']');
+  const groups = planDayGroups();
+  const seq = new Map();
+  groups.forEach(g=>g.stops.forEach(s=>{ seq.set(s.p.id, seq.size + 1); }));
+  groups.forEach(g=>{
+    const day = g.day;
+    const endP = day ? dayEndPoint(day) : null;
+    out.push('▍'+(day||'날짜 미정')+(day?' · '+g.stops.length+'곳':' — 나중에 정할 곳'));
+    if(day){
+      if(day === DAY_KEYS[0] && arrivalFromAirport()){
+        const ea = legEstimate(AIRPORT, HOTEL);
+        out.push('   ✈️ 대련 공항 도착 → 🏨 숙소'+(ea? ' (차 약 '+ea.taxi+'분 · 지하철 2호선, 약 '+fmtDist(ea.d)+')':''));
+      }
+      const ef = legEstimate(HOTEL, g.stops[0].p);
+      out.push('    숙소 출발 → '+seq.get(g.stops[0].p.id)+'번 '+(ef? '(도보 약 '+ef.walk+'분 / 차 약 '+ef.taxi+'분)':''));
+    }
+    g.stops.forEach((s,i)=>{
+      const p = s.p;
+      const n = seq.get(p.id);
+      const time = LS.get('time_'+p.id)||'';
+      const memo = LS.get('memo_'+p.id)||'';
+      if(i>0){
+        const est = legEstimate(g.stops[i-1].p, p);
+        if(est) out.push('   ↳ 이동: 도보 약 '+est.walk+'분 / 차 약 '+est.taxi+'분 (약 '+fmtDist(est.d)+')');
+        else out.push('   ↳ 이동: 위치 미확인 — 이동시간 계산 불가');
+      }
+      const head = (time? time+' · ' : '') + p.nameKo + (mode==='card' ? '' : ' ['+catOf(p.cat).ko+']');
       out.push((mode==='card'? '· ' : (n+'. ')) + head);
       if(mode!=='card'){
-        out.push('   '+r.p.nameZh);
-        if(r.p.addrZh) out.push('   '+r.p.addrZh);
-        if(r.p.hours) out.push('   영업: '+r.p.hours);
-        if(r.memo) out.push('   메모: '+r.memo);
-        const l = mapsLink(r.p); if(l) out.push('   지도: '+l);
-        (r.p.rev||[]).slice(0,1).forEach(v=>out.push('   후기: '+v.u));
+        out.push('   '+p.nameZh);
+        if(p.addrZh) out.push('   '+p.addrZh);
+        if(p.hours) out.push('   영업: '+p.hours);
+        if(memo) out.push('   메모: '+memo);
+        const l = mapsLink(p); if(l) out.push('   지도: '+l);
+        (p.rev||[]).slice(0,1).forEach(v=>out.push('   후기: '+v.u));
       }else{
-        out.push('   '+r.p.nameZh+' · '+(r.p.addrZh||''));
-        if(r.memo) out.push('   메모: '+r.memo);
+        out.push('   '+p.nameZh+' · '+(p.addrZh||''));
+        if(memo) out.push('   메모: '+memo);
       }
     });
+    if(day){
+      const last = g.stops[g.stops.length-1].p;
+      const ee = legEstimate(last, endP);
+      if(endP === AIRPORT){
+        out.push('   ✈️ 대련 저우쉐이쯔 국제공항 도착 (大连周水子国际机场 · '+AIRPORT.addrZh+')');
+        out.push('   ↳ 이동: 차 약 '+(ee? ee.taxi : '—')+'분 · 지하철 2호선 공항역'+(ee? ' (약 '+fmtDist(ee.d)+')':''));
+      }else{
+        out.push('   🏨 숙소 복귀'+(ee? ' (도보 약 '+ee.walk+'분 / 차 약 '+ee.taxi+'분, 약 '+fmtDist(ee.d)+')':''));
+      }
+    }
     out.push('');
   });
   const allMemo = $('#allMemo').value.trim();
   if(allMemo){ out.push('▍전체 메모'); out.push(allMemo); out.push(''); }
-  const chunks = routeChunks();
-  if(chunks.length){
-    out.push('▍구글맵 동선');
-    chunks.forEach(c=>out.push((chunks.length>1 ? c.label+' : ' : '') + gmapsRouteUrl(c.from, c.stops)));
+  const dayLinks = [];
+  groups.forEach(g=>{
+    if(!g.day) return;
+    dayRouteLinks(g.day, g.stops).forEach(l=>dayLinks.push((g.day === lastDayKey() && dayEndPoint(g.day)===AIRPORT ? g.day+' 숙소→…→공항' : g.day+' 숙소→…→숙소')+(l.label? ' ('+l.label+')':'')+' : '+l.url));
+  });
+  if(dayLinks.length){
+    out.push('▍구글맵 동선 (일차별)');
+    dayLinks.forEach(l=>out.push(l));
     out.push('');
   }
   out.push('— 대련! 여행 미니맵');
@@ -3181,7 +3527,8 @@ function notesHtml(){
     <li><b>카페·디저트·과일 9곳을 새로 넣었습니다</b>: 타라오지 에그타르트(파빌리온 B1), 모어요거트(파빌리온 B1), 62 라운지(파빌리온 62층 전망), 시소커피(동관지에), 홀리랜드 베이커리(톈진제), 구위 자오스(남산루 빵집), 과일가게 수이궈짠(톈진제), 코펜하겐·OMO(브런치, 2020년 후기). 모두 한국인 후기가 확인된 곳이고, 후기가 오래된 곳은 <b>"오래된 후기"</b> 태그를 달았습니다.</li>
     <li><b>인스타그램 후기에서 더한 곳</b>: #대련여행·#대련맛집 태그의 한국인 릴스를 훑어 <b>마루볜볜 촨촨샹(중산광장)</b>, <b>백년탄향 훠궈(중산점)</b>, <b>야인목방 젤라또(파빌리온 B1)</b>, <b>젤라또 바이 선데이·싼뚜이 커피(남산로)</b>, <b>고라리조트 찜질방</b> 5곳을 더했습니다. 인스타 릴스·유튜브·최근 네이버 후기가 겹쳐 영업과 위치가 확인된 곳만 넣었습니다. 인스타에만 언급되고 위치·영업이 확인되지 않은 곳(파빌리온 5층 하우스키야키, 올림피아66 희가 샤브샤브, 4천원 미용실 TC造型 등)은 넣지 않았고, 동관지에 카드에는 거리 안 가게 목록(黑爪 향수, Darling Zakka, PUUI, Pop Slice 등)을 적었습니다.</li>
     <li><b>카드 사진</b>: 사진마다 <b>그 가게·그 메뉴가 맞는 것을 눈으로 확인</b>해 넣었습니다(예: 시딩은 성게만두, 타라오지는 갓 구운 에그타르트, 홀리랜드는 매장 간판). 12월 보강에서는 한국 블로그에 더해 <b>따종디엔핑·바이두 콘텐츠·웨이보·바이두백과 같은 중국 현지 공개 이미지</b>까지 넓혀 글로벌 본점·마루볜볜·백년탄향·야인목방·젤라또 바이 선데이·디맨·See.u·星冉·승리광장 지하 입구·후중톈·고라리조트에 실제 매장 사진을 붙였습니다. 워터마크나 글자가 잔뜩 얹힌 홍보 배너는 걸러냈고, 확대해 봐도 그 가게라고 단정하기 어려운 KILALA·출장 도우인 메이크업·밍지카오위·천후촨은 사진 없이 카테고리 타일을 둡니다. 사진 출처는 상세 화면 사진 아래에 적었습니다.</li>
-    <li><b>동선 지도</b>: 핀·라벨·경로를 화면 픽셀 기준으로 다시 그려 확대해도 같은 크기로 보이게 했고, <b>찜한 곳이 생기면 '내 동선' 보기로 자동 전환</b>해 숙소+찜한 곳만 꽉 차게 보여 줍니다. 구글맵 임베드는 핀 1개만 지원해 동선을 지도 안에 그릴 수 없으므로, 대신 <b>구글맵 길찾기 딥링크</b>(동선 탭 상단 전체/날짜별, 각 구간 커넥터)를 넣었습니다.</li>
+    <li><b>동선 지도</b>: 핀·라벨·경로를 화면 픽셀 기준으로 다시 그려 확대해도 같은 크기로 보이게 했고, <b>찜한 곳이 생기면 '내 동선' 보기로 자동 전환</b>해 숙소+찜한 곳만 꽉 차게 보여 줍니다. 구글맵 임베드는 핀 1개만 지원해 동선을 지도 안에 그릴 수 없으므로, 대신 <b>구글맵 길찾기 딥링크</b>(일차별 동선 전체·구간 커넥터)를 넣었습니다.</li>
+    <li><b>일차별 동선</b>: 매일 <b>🏨 숙소 출발 → 그 날 장소들 → 🏨 숙소 복귀</b>로 짜고(첫 장소까지·마지막 장소에서 숙소까지 도보·차 시간 표시), <b>마지막 날만 🏨 숙소 출발 → ✈️ 대련 저우쉐이쯔 국제공항(大连周水子国际机场 · 辽宁省大连市甘井子区迎客路100号) 도착</b>으로 끝납니다. 공항 카드에는 구글맵·고덕지도 버튼과 마지막 장소에서 공항까지 차·지하철 2호선 안내가 붙습니다. '구글맵으로 이 날 동선 열기'는 숙소→장소들→숙소(마지막 날은 공항) 순서의 다중 경유지 링크이고, 지도의 일차별 색선도 같은 순서로 이어집니다. 1일차 시작은 기본 '숙소 출발'이고 [✈️ 공항 도착으로 시작]으로 바꿀 수 있으며, 마지막 날 끝도 [🏨 숙소 복귀로] 바꿀 수 있습니다. 이 선택은 그 기기에만 저장됩니다.</li>
     <li><b>이동시간</b>: 두 좌표 사이 직선거리(Haversine)에 도로 보정을 곱한 <b>예상치</b>입니다. 도보 4.5km/h, 차 21km/h + 정차·승하차 3분, 2.5km 이상은 차·지하철 권장. 실제 도로·신호·시간대에 따라 달라집니다.</li>
     <li><b>헤어메이크업</b>: 한국인 후기가 확인된 곳은 DiMan·출장 메이크업·See.u 정도. See.u는 공개된 주소를 찾지 못해 지도 핀을 찍지 않았습니다.</li>
     <li><b>미용실</b>: 이번에 성별·연령 제한을 풀고 다시 찾았지만, 대련에서 커트·파마를 받은 한국인 후기는 여전히 확인되지 않았습니다(일본인·교민의 일본어 블로그만 나옴). FAVIS는 '헤드스파' 후기 중심, KILALA는 일본인 거주자용이라 <b>한국인 후기 없음</b>을 표시했습니다.</li>
