@@ -25,6 +25,7 @@ f.addEventListener('load', ()=>{
         w.localStorage.setItem('dm.spend_'+x[0],x[3]);
       });
       w.localStorage.setItem('dm.party','3');
+      w.localStorage.setItem('dm.manual_edited','1');
       w.switchTab('plan');
       w.renderPlan(); w.renderBudget(); w.renderCheckBadge();
     }
@@ -34,6 +35,8 @@ f.addEventListener('load', ()=>{
     if(q.get('open')==='focus'){ w.openCnCard(); w.cnFocus = 0; w.renderCn(); }
     if(q.get('open')==='check') w.openCheckSheet();
     if(q.get('open')==='detail') w.openDetail(q.get('id')||'xiding');
+    const y = parseInt(q.get('y')||'0',10);
+    if(y) setTimeout(()=>w.scrollTo(0,y), 120);
   }catch(e){ document.title = 'ERR '+e.message; }
 });
 </script>
