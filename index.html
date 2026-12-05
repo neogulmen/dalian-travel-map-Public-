@@ -66,8 +66,7 @@ h1 .zh{display:block; font-family:"Bodoni Moda", serif; font-size:.38em; letter-
 .anchor-main{flex:1 1 0; min-width:0}
 .anchor b{font-size:14.5px; display:block; line-height:1.35; letter-spacing:-.02em; word-break:keep-all}
 .anchor span{font-size:12px; color:var(--ink2); display:block; line-height:1.45; margin-top:1px}
-.anchor .dates{margin-left:auto; text-align:right; font-size:11.5px; color:var(--ink2); white-space:nowrap}
-.anchor .dates b{font-family:"Bodoni Moda",serif; font-size:15px; color:var(--bamboo-deep)}
+.anchor .anchor-tag{margin-left:auto; text-align:right; font-size:10.5px; font-weight:700; letter-spacing:.04em; color:var(--bamboo-deep); white-space:nowrap; border:1px solid #CFE5D7; background:var(--bamboo-soft); border-radius:100px; padding:3px 9px}
 .fxnote{margin:12px 0 0; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
   font-size:12px; color:var(--ink2); line-height:1.5}
 .fxnote .rate{display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line);
@@ -110,7 +109,6 @@ h1 .zh{display:block; font-family:"Bodoni Moda", serif; font-size:.38em; letter-
 .wx-row{display:grid; grid-template-columns:78px 1fr; gap:8px; font-size:11.5px; line-height:1.5; min-width:0}
 .wx-row .k{color:var(--bamboo-deep); font-weight:700}
 .wx-row .v{color:var(--ink); word-break:keep-all}
-.wx-note{font-size:11px; color:var(--ink2); margin:9px 0 0; line-height:1.55; position:relative}
 .wx-src{font-size:9.5px; color:var(--ink3); margin:6px 0 0; position:relative}
 .wx-src a{color:inherit; text-decoration:none; border-bottom:1px dotted var(--line)}
 .wx-src .afl{font-size:11px}
@@ -361,11 +359,9 @@ svg.map{display:block; background:
 @media (max-width:560px){
   .anchor{flex-wrap:wrap; align-items:flex-start}
   .anchor .anchor-side{width:100%; margin-left:0; flex-direction:row; align-items:center; justify-content:space-between; gap:10px; padding-top:10px; border-top:1px dashed var(--line)}
-  .anchor .anchor-side .dates{text-align:left}
-  .anchor .dates br{display:none}
-  .anchor .dates b{display:inline}
+  .anchor .anchor-side .anchor-tag{text-align:left}
 }
-.anchor .anchor-side .dates{margin-left:0; text-align:right}
+.anchor .anchor-side .anchor-tag{margin-left:0; text-align:right}
 .hotelbtn{font-size:11.5px; font-weight:700; padding:5px 10px; border-radius:100px; border:1px solid #BFDECB; color:var(--bamboo-deep); background:var(--bamboo-soft); white-space:nowrap}
 .hotelbtn:active{background:#DCEFE3}
 .hlist{display:flex; flex-direction:column; gap:6px; max-height:44vh; overflow:auto; margin-top:9px; border:1px solid var(--line2); border-radius:12px; padding:6px; background:var(--paper2)}
@@ -456,7 +452,7 @@ svg.map.picking{cursor:crosshair}
 
 <div class="wrap">
   <header class="top">
-    <div class="eyebrow">Dalian pocket map · 2026.12.21–23</div>
+    <div class="eyebrow">DALIAN POCKET MAP · 大連 여행 가이드</div>
     <div class="hero-head">
       <div class="panda-mark" aria-hidden="true">
         <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -505,7 +501,7 @@ svg.map.picking{cursor:crosshair}
         <span id="anchorNote">중산광장역(2호선) 도보 1분 · 2025년 오픈</span>
       </div>
       <div class="anchor-side">
-        <div class="dates"><b>12/21</b><br>– 12/23</div>
+        <span class="anchor-tag">기준 숙소</span>
         <button class="hotelbtn" id="hotelChange" type="button">숙소 변경</button>
       </div>
     </div>
@@ -534,7 +530,6 @@ svg.map.picking{cursor:crosshair}
       <div class="wx-row"><span class="k">😷 미세먼지</span><span class="v">보통 · AQI 62, PM2.5 44㎍/㎥ (12/5 19:00 발표)</span></div>
       <div class="wx-row"><span class="k">🧣 한마디</span><span class="v">내일 최고 1도까지 뚝 떨어져요. 패딩·목도리 꼭 챙기세요!</span></div>
     </div>
-    <p class="wx-note">12/21~23 여행 날짜 예보는 아직 10일 밖이라 안 나와요. 출발 전에 최신으로 다시 알려줄게요.</p>
     <p class="wx-src"><a href="https://developer.apple.com/weatherkit/data-source-attribution/" target="_blank" rel="noopener noreferrer"><span class="afl">&#xF8FF;</span> Weather</a> · 대기질 중국 대기질 실시간 air-level.com</p>
   </section>
 
@@ -614,7 +609,7 @@ svg.map.picking{cursor:crosshair}
 
     <div class="field" style="margin-top:16px">
       <div class="k">전체 메모 — 친구에게 함께 보낼 내용</div>
-      <textarea class="allmemo" id="allMemo" placeholder="예) 첫날은 중산광장 근처로, 둘째 날 오전은 동항. 네일은 12/22 저녁으로 예약함."></textarea>
+      <textarea class="allmemo" id="allMemo" placeholder="예) 첫날은 중산광장 근처로, 둘째 날 오전은 동항. 둘째 날 저녁은 네일 예약함."></textarea>
     </div>
 
     <div class="sharebox" id="routeShareBox">
@@ -733,7 +728,7 @@ const HOTEL_DEFAULT = {
   addrZh:'辽宁省大连市中山区中山路552号 中山广场2号附2号',
   note:'중산광장역(2호선) 도보 1분 · 2025년 오픈',
   lat:38.9226, lng:121.64398, prec:'주소 지오코딩(±100m)', mapsUrl:null,
-  hours:'24시간 프런트', price:'2박 3일 · 12/21–23',
+  hours:'24시간 프런트', price:'2박 3일',
   sum:'2025년 오픈. 중산광장 바로 옆, 중산광장역(2호선) 도보 1분. 시내 어디로든 출발점으로 가장 편한 위치.',
   rev:[{t:'Trip.com 호텔 정보 (4.7 · 2,406개 평가)', u:'https://hk.trip.com/hotels/dalian-hotel-detail-130109984/dalian-zhongshan-square-zhongshan-road-atour-s-hotel/'}],
   img:'images/zhongshan-square-2.jpg', imgCap:'호텔 앞 중산광장 · 사진 xiquinhosilva (CC BY 2.0)'
@@ -1384,6 +1379,9 @@ const LS = {
   set(k,v){ try{ localStorage.setItem('dm.'+k, v); }catch(e){} },
   del(k){ try{ localStorage.removeItem('dm.'+k); }catch(e){} }
 };
+/* 여행 날짜(개월/일)는 페이지에 남기지 않는다 — 동선은 일차로만 표기 */
+const DAY_KEYS = ['1일차','2일차','3일차'];
+function normDay(v){ const s = String(v==null?'':v); return DAY_KEYS.indexOf(s)>=0 ? s : ''; }
 const isFav  = id => LS.get('fav_'+id) === '1';
 const isDone = id => LS.get('done_'+id) === '1';
 
@@ -1495,7 +1493,7 @@ const KY_OF = 110.57;
 
 function planOrder(){
   const items = PLACES.filter(p=>isFav(p.id));
-  return items.map(p=>({p, pos:(parseInt(LS.get('pos_'+p.id),10)||1000), t:LS.get('time_'+p.id)||'', d:LS.get('day_'+p.id)||''}))
+  return items.map(p=>({p, pos:(parseInt(LS.get('pos_'+p.id),10)||1000), t:LS.get('time_'+p.id)||'', d:normDay(LS.get('day_'+p.id))}))
     .sort((a,b)=> a.pos-b.pos || 0);
 }
 
@@ -1941,8 +1939,8 @@ function renderRouteLinks(){
       (chunks.length>1 ? c.label+' · ' : '')+'구글맵 동선 열기', ' ↗'));
   });
   const all=planOrder().filter(s=>s.p.lat);
-  const withDay=['12/21','12/22','12/23'].map(d=>({
-    d:d, list: all.filter(s=>(LS.get('day_'+s.p.id)||'')===d).map(s=>s.p)
+  const withDay=DAY_KEYS.map(d=>({
+    d:d, list: all.filter(s=>normDay(LS.get('day_'+s.p.id))===d).map(s=>s.p)
   })).filter(x=>x.list.length);
   if(withDay.length>1 || (withDay.length===1 && withDay[0].list.length!==all.length)){
     withDay.forEach(x=>{
@@ -2094,7 +2092,7 @@ function toggleFav(id){
 /* =========================================================
    PLAN
    ========================================================= */
-const DAYS = ['', '12/21', '12/22', '12/23'];
+const DAYS = [''].concat(DAY_KEYS);
 
 function updatePlanBadge(){
   const n = PLACES.filter(p=>isFav(p.id)).length;
@@ -2105,10 +2103,11 @@ function renderPlan(){
   const wrap = $('#planList'); wrap.innerHTML='';
   const all = PLACES.filter(p=>isFav(p.id));
   if(all.length){
-    const cnt = { '12/21':0, '12/22':0, '12/23':0, '':0 };
-    all.forEach(p=>{ const d = LS.get('day_'+p.id)||''; cnt[d] = (cnt[d]||0)+1; });
+    const cnt = { '':0 };
+    DAY_KEYS.forEach(k=>{ cnt[k]=0; });
+    all.forEach(p=>{ const d = normDay(LS.get('day_'+p.id)); cnt[d] = (cnt[d]||0)+1; });
     const parts = [];
-    ['12/21','12/22','12/23'].forEach(d=>{ if(cnt[d]) parts.push(d+' '+cnt[d]+'곳'); });
+    DAY_KEYS.forEach(d=>{ if(cnt[d]) parts.push(d+' '+cnt[d]+'곳'); });
     if(cnt['']) parts.push('미정 '+cnt['']+'곳');
     $('#planStat').textContent = all.length+'곳 · '+parts.join(' · ');
   } else {
@@ -2141,7 +2140,7 @@ function renderPlan(){
     // day
     const sel = document.createElement('select');
     DAYS.forEach(d=>{ const o=document.createElement('option'); o.value=d; o.textContent = d||'날짜 미정'; sel.appendChild(o); });
-    sel.value = LS.get('day_'+p.id)||'';
+    sel.value = normDay(LS.get('day_'+p.id));
     sel.onchange = ()=>{ LS.set('day_'+p.id, sel.value); renderMap(); };
     ctr.appendChild(sel);
     // time
@@ -2244,7 +2243,7 @@ function sortByTime(){
   const list = PLACES.filter(p=>isFav(p.id));
   const dayIdx = d => DAYS.indexOf(d) === -1 ? 9 : (DAYS.indexOf(d)===0?4:DAYS.indexOf(d)-1);
   list.sort((a,b)=>{
-    const da = dayIdx(LS.get('day_'+a.id)||''), db = dayIdx(LS.get('day_'+b.id)||'');
+    const da = dayIdx(normDay(LS.get('day_'+a.id))), db = dayIdx(normDay(LS.get('day_'+b.id)));
     if(da!==db) return da-db;
     const ta = LS.get('time_'+a.id)||'99:99', tb = LS.get('time_'+b.id)||'99:99';
     return ta.localeCompare(tb);
@@ -2262,7 +2261,7 @@ function planRows(){
     .sort((a,b)=>a.pos-b.pos)
     .map((s,idx)=>({
       p:s.p, idx,
-      day: LS.get('day_'+s.p.id)||'',
+      day: normDay(LS.get('day_'+s.p.id)),
       time: LS.get('time_'+s.p.id)||'',
       memo: LS.get('memo_'+s.p.id)||'',
       cat: catOf(s.p.cat).ko
@@ -2275,12 +2274,12 @@ function buildText(mode){
   const total = rows.length;
   out.push('🗺️ 대련 2박3일 · 내 동선');
   out.push('숙소 ★ '+HOTEL.nameKo+(HOTEL.addrZh? ' ('+HOTEL.addrZh+')':''));
-  out.push('12/21 – 12/23 · 총 '+total+'곳');
+  out.push('2박 3일 · 총 '+total+'곳');
   out.push('');
   if(!total){
     out.push('아직 담은 곳이 없어요.');
   }
-  const dayOrder = ['12/21','12/22','12/23',''];
+  const dayOrder = DAY_KEYS.concat(['']);
   dayOrder.forEach(day=>{
     const group = rows.filter(r=>r.day===day);
     if(!group.length) return;
@@ -2553,7 +2552,7 @@ function notesHtml(){
     <li><b>헤어메이크업</b>: 한국인 후기가 확인된 곳은 DiMan·출장 메이크업·See.u 정도. See.u는 공개된 주소를 찾지 못해 지도 핀을 찍지 않았습니다.</li>
     <li><b>미용실</b>: 이번에 성별·연령 제한을 풀고 다시 찾았지만, 대련에서 커트·파마를 받은 한국인 후기는 여전히 확인되지 않았습니다(일본인·교민의 일본어 블로그만 나옴). FAVIS는 '헤드스파' 후기 중심, KILALA는 일본인 거주자용이라 <b>한국인 후기 없음</b>을 표시했습니다.</li>
     <li><b>네일</b>: 星冉은 실제 한국인 후기(2026.6·7)가 있고, 승리광장 지점은 상권 후기만 확인되어 따로 표시했습니다. 星冉과 가격표(자석 108·원컬러 150위안~)가 같은 샵에서 가격 안내가 어긋났다는 비추천 후기도 있어 미리 가격을 확정하라고 적었습니다.</li>
-    <li>영업시간은 후기 작성 시점 기준입니다. 12월 말 운영은 <b>따종디엔핑</b>에서 한 번 더 확인하세요.</li>
+    <li>영업시간은 후기 작성 시점 기준입니다. 방문 전 <b>따종디엔핑</b>에서 한 번 더 확인하세요.</li>
     <li><b>가격 환산</b>: 2026-12-05 기준 <b>1위안 ≈ 197.5원</b>. 출처는 한국경제 CNY/KRW 고시 197.50원, xe.com 미드마켓 197.61원, 중국은행 한국지점 현찰 살 때 203.32원입니다. 화면의 한국돈은 고시 환율로 계산한 참고값이고, 실제 카드·알리페이 결제나 현찰 환전은 수수료·환율 때문에 조금 더 나올 수 있어요.</li>
     <li>이번에 보강한 곳은 시딩·루왕자이·밍지카오위·천후촨·허띠우이즈시에 인민로점과 마사지·헤드스파·네일입니다. 허띠우이즈시에 <b>글로벌 본점</b>은 이번에도 한국인 후기가 확인되지 않아 중국 후기·매체로만 채웠습니다.</li>
     <li><b>소품/선물 7곳</b>을 새로 넣었습니다: 동관지에 소품샵 거리, 블랜버니(차 선물), 猫的天空之城 동방수성점, 미니소·KKV·팝마트(파빌리온), 러시아거리 곰돌이 서점. 마그넷·키링·엽서·과자·차 같은 선물용 품목 위주이고, 파빌리온 3곳은 같은 건물이라 핀을 살짝 흘어 놓았습니다(점선이 실제 건물 위치). 가게별 좌표가 구글에 없는 곳은 거리 좌표를 쓰고 카드에 그렇게 적었습니다. 가격은 후기 시점 기준이라 매장에서 다시 확인하세요.</li>
@@ -2618,7 +2617,7 @@ function normalizeHotel(o){
     prec: cleanStr(o.prec,70) || '직접 지정한 위치',
     mapsUrl:null,
     hours: cleanStr(o.hours,40) || '체크인 시간은 예약 내역 확인',
-    price:'2박 3일 · 12/21–23',
+    price:'2박 3일',
     sum: cleanStr(o.sum,400) || '내가 지도에서 지정한 숙소입니다. 이 위치를 기준으로 목록 정렬·모든 카드의 도보·차 시간·동선 첫 구간이 계산됩니다.',
     rev:[], img:'', imgCap:'',
     rat:null, ratBasis:'내가 지정한 숙소 위치', ratWhy:'거리와 이동시간은 이 좌표를 기준으로 다시 계산됩니다'
@@ -3177,7 +3176,7 @@ const IS_PUBLIC_WEB = (typeof location!=='undefined') && /github\.io$/i.test(Str
   });
 })();
 const B64C = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-const DAY_LIST = ['', '12/21','12/22','12/23'];
+const DAY_LIST = [''].concat(DAY_KEYS);
 
 function utf8Bytes(str){
   const s = String(str), out=[];
@@ -3282,7 +3281,7 @@ function decodeRouteCode(code){
       lat: numOk(lat,90) ? round6(lat) : null,
       lng: numOk(lng,180) ? round6(lng) : null,
       cat: cat,
-      day: DAY_LIST[d] || '',
+      day: normDay(DAY_LIST[d]),
       time: /^([01]?\d|2[0-3]):[0-5]\d$/.test(time) ? time : '',
       memo: cleanStr(a[7],300)
     });
@@ -3386,7 +3385,7 @@ function snapshotPlan(){
   const snap = { allmemo: LS.get('allmemo')||'', items: [] };
   PLACES.forEach(p=>{
     if(isFav(p.id)) snap.items.push({
-      id:p.id, pos:LS.get('pos_'+p.id)||'', day:LS.get('day_'+p.id)||'',
+      id:p.id, pos:LS.get('pos_'+p.id)||'', day:normDay(LS.get('day_'+p.id)),
       time:LS.get('time_'+p.id)||'', memo:LS.get('memo_'+p.id)||''
     });
   });
@@ -3698,7 +3697,7 @@ function init(){
     }).join('');
     const html = `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>대련 동선</title>
 <style>body{font-family:-apple-system,Pretendard,sans-serif;max-width:640px;margin:0 auto;padding:24px;line-height:1.6;color:#1B241E;background:#F4F9F6}h1{font-size:22px}li{margin-bottom:12px}span{font-size:13px;color:#55655B}em{font-size:13px;color:#C93F32}</style></head>
-<body><h1>대련 2박3일 · 내 동선</h1><p>12/21–23 · 숙소 아투어 S 호텔 다롄 중산광장</p><ol>${body}</ol><p>${escapeHtml($('#allMemo').value.trim())}</p></body></html>`;
+<body><h1>대련 2박3일 · 내 동선</h1><p>숙소 아투어 S 호텔 다롄 중산광장</p><ol>${body}</ol><p>${escapeHtml($('#allMemo').value.trim())}</p></body></html>`;
     download('대련-동선.html', html, 'text/html;charset=utf-8');
   };
 
