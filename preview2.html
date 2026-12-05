@@ -4,18 +4,24 @@
 <script>
 const v = new URLSearchParams(location.search).get('v');
 const f = document.getElementById('f');
+function clearFavs(w){
+  w.PLACES.forEach(p=>{ w.LS.set('fav_'+p.id,'0'); w.LS.del('pos_'+p.id); });
+  w.renderList(); w.renderPlan(); w.renderMap(); w.updatePlanBadge();
+}
 f.addEventListener('load', ()=>{
   const w = f.contentWindow;
   try{
     if(v==='detail') w.openDetail('xiding');
     if(v==='detail2') w.openDetail('holiland');
+    if(v==='detail3') w.openDetail('moomoo') || w.openDetail('diman');
     if(v==='plan'){
-      w.toggleFav('xiding'); w.toggleFav('holiland');
+      w.toggleFav('xiding'); w.toggleFav('holiland'); w.toggleFav('xinxing');
       w.LS.set('day_xiding','12/21'); w.LS.set('time_xiding','14:00'); w.LS.set('memo_xiding','성게만두 3인분');
       w.switchTab('plan');
     }
-    if(v==='hotel') w.openHotelSheet && w.openHotelSheet();
-    if(v==='add') w.openPlaceSheet && w.openPlaceSheet();
+    if(v==='reset') clearFavs(w);
+    if(v==='hotel'){ w.openHotelSheet(); }
+    if(v==='add'){ w.openPlaceSheet(); }
   }catch(e){ document.title = 'ERR '+e.message; }
 });
 </script></body></html>
