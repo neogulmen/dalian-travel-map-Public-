@@ -63,7 +63,8 @@ h1 .zh{display:block; font-family:"Bodoni Moda", serif; font-size:.38em; letter-
 .anchor .star{flex:0 0 auto; width:42px; height:42px; border-radius:14px; display:grid; place-items:center;
   background:var(--bamboo-soft); color:var(--bamboo-deep); font-size:17px; overflow:hidden}
 .anchor .star svg{width:30px; height:30px; display:block}
-.anchor b{font-size:14.5px; display:block; line-height:1.35; letter-spacing:-.02em}
+.anchor-main{flex:1 1 auto; min-width:0}
+.anchor b{font-size:14.5px; display:block; line-height:1.35; letter-spacing:-.02em; word-break:keep-all}
 .anchor span{font-size:12px; color:var(--ink2); display:block; line-height:1.45; margin-top:1px}
 .anchor .dates{margin-left:auto; text-align:right; font-size:11.5px; color:var(--ink2); white-space:nowrap}
 .anchor .dates b{font-family:"Bodoni Moda",serif; font-size:15px; color:var(--bamboo-deep)}
@@ -97,6 +98,10 @@ h1 .zh{display:block; font-family:"Bodoni Moda", serif; font-size:.38em; letter-
 .wx-cond span{font-size:11px; color:var(--ink2); margin-top:1px}
 .wx-cond span b{font-size:11px; color:var(--bamboo-deep); font-weight:700}
 .wx-hl{display:flex; gap:10px; margin-left:auto}
+@media (max-width:440px){
+  .wx-hl{width:100%; margin-left:0; margin-top:9px}
+  .wx-hl div{flex:1 1 0; min-width:0}
+}
 .wx-hl div{text-align:center; min-width:46px; background:var(--bamboo-soft); border-radius:12px; padding:5px 8px}
 .wx-hl span{display:block; font-size:10px; color:var(--ink2)}
 .wx-hl b{display:block; font-weight:800; font-size:15px; line-height:1.25; color:var(--ink)}
@@ -186,7 +191,7 @@ svg.map{display:block; background:
 .card h3{font-size:16.5px; line-height:1.3; flex:1 1 auto; min-width:0; word-break:keep-all}
 .card .zh{font-size:11.5px; color:var(--ink2); margin:4px 0 0; word-break:keep-all}
 .card .meta{display:flex; gap:6px; flex-wrap:wrap; margin-top:9px}
-.tag{font-size:11px; color:var(--ink2); border:1px solid transparent; padding:2.5px 8px; border-radius:100px; background:var(--paper2)}
+.tag{font-size:11px; color:var(--ink2); border:1px solid transparent; padding:2.5px 8px; border-radius:100px; background:var(--paper2); flex:0 0 auto; white-space:nowrap}
 .tag.warn{color:#8A5A0C; border-color:#F0D8A8; background:#FFF6E3}
 .tag.dist{color:var(--bamboo-deep); border-color:#CBE3D5; background:var(--bamboo-soft); font-weight:700}
 .card .sum{font-size:13px; color:var(--ink2); margin-top:8px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
@@ -200,7 +205,7 @@ svg.map{display:block; background:
 .rate.none .n{font-weight:700; font-size:12px; color:var(--ink2)}
 .rwhy{font-size:11.5px; color:var(--ink2); margin-top:3px; line-height:1.5; word-break:keep-all}
 .ratebox{display:flex; gap:12px; align-items:center; background:linear-gradient(180deg,#F8FCF9,#F1F8F3); border:1px solid var(--line); border-radius:14px; padding:11px 13px; margin-top:12px}
-.ratebox .big{font-family:var(--sans); font-weight:800; font-size:24px; line-height:1; color:var(--bamboo-deep); white-space:nowrap; letter-spacing:-.03em}
+.ratebox .big{font-family:var(--sans); font-weight:800; font-size:24px; line-height:1; color:var(--ink); white-space:nowrap; letter-spacing:-.03em}
 .ratebox .big small{font-size:12px; color:var(--ink2); font-weight:600; font-family:var(--sans)}
 .ratebox .txt{min-width:0}
 .ratebox .txt b{display:block; font-size:12px; color:var(--ink); margin-bottom:2px}
@@ -347,6 +352,12 @@ svg.map{display:block; background:
 
 /* ---------- 숙소 변경 · 동선 공유 링크 · 친구 동선 비교 ---------- */
 .anchor .anchor-side{margin-left:auto; display:flex; flex-direction:column; align-items:flex-end; gap:7px; flex:0 0 auto}
+@media (max-width:560px){
+  .anchor{flex-wrap:wrap; align-items:flex-start}
+  .anchor .anchor-side{width:100%; margin-left:0; flex-direction:row; align-items:center; justify-content:space-between; gap:10px; padding-top:10px; border-top:1px dashed var(--line)}
+  .anchor .anchor-side .dates{text-align:left}
+  .anchor .dates br{display:none}
+}
 .anchor .anchor-side .dates{margin-left:0; text-align:right}
 .hotelbtn{font-size:11.5px; font-weight:700; padding:5px 10px; border-radius:100px; border:1px solid #BFDECB; color:var(--bamboo-deep); background:var(--bamboo-soft); white-space:nowrap}
 .hotelbtn:active{background:#DCEFE3}
@@ -481,7 +492,7 @@ svg.map.picking{cursor:crosshair}
         <ellipse cx="16" cy="21" rx="1.7" ry="1.2" fill="#26312A"/>
         <path d="M13.8 23 Q16 24.8 18.2 23" fill="none" stroke="#26312A" stroke-width=".9" stroke-linecap="round"/>
       </svg></div>
-      <div style="min-width:0">
+      <div class="anchor-main">
         <b id="anchorName">아투어 S 호텔 다롄 중산광장</b>
         <span id="anchorZh">大连中山广场中山路亚朵S酒店 · 中山广场2号附2号</span>
         <span id="anchorNote">중산광장역(2호선) 도보 1분 · 2025년 오픈</span>
@@ -1641,7 +1652,7 @@ function drawSea(svg, pr, mk){
   const d=dLine+' L'+pr.x(right).toFixed(1)+' '+pr.y(far).toFixed(1)+
           ' L'+pr.x(left).toFixed(1)+' '+pr.y(far).toFixed(1)+' Z';
   const sea=mk('path',{d});
-  sea.style.fill='var(--sky)';
+  sea.style.fill='#CDE8F8';
   svg.appendChild(sea);
   const line=mk('path',{d:dLine, fill:'none', 'stroke-width':'1.6'});
   line.style.stroke='#B6DCEF';
