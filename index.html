@@ -43,12 +43,12 @@ a{color:var(--bamboo)}
 header.top{padding:20px 0 0; position:relative}
 .eyebrow{display:flex; align-items:center; gap:8px; font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--bamboo-deep); font-weight:700}
 .eyebrow::before{content:""; width:20px; height:2px; border-radius:2px; background:var(--bamboo)}
-.hero-head{display:flex; align-items:center; gap:12px; margin-top:12px}
+.hero-head{display:flex; align-items:center; gap:14px; margin-top:12px}
 h1{font-size:clamp(29px,7.4vw,42px); line-height:1.1; margin:0; min-width:0}
 h1 .zh{display:block; font-family:"Bodoni Moda", serif; font-size:.38em; letter-spacing:.3em; color:var(--ink2); font-weight:400; margin-top:9px}
 .panda-mark{flex:0 0 auto; width:92px; height:92px; pointer-events:none}
 .panda-mark svg{width:100%; height:100%; display:block}
-.lede{color:var(--ink2); font-size:13.5px; line-height:1.68; max-width:54ch; margin:12px 0 0}
+.lede{color:var(--ink2); font-size:13.5px; line-height:1.7; max-width:56ch; margin:12px 0 0; word-break:keep-all}
 @media (max-width:380px){
   h1{font-size:26px}
   .panda-mark{width:78px; height:78px}
@@ -97,7 +97,7 @@ h1 .zh{display:block; font-family:"Bodoni Moda", serif; font-size:.38em; letter-
 .wx-cond span{font-size:11px; color:var(--ink2); margin-top:1px}
 .wx-cond span b{font-size:11px; color:var(--bamboo-deep); font-weight:700}
 .wx-hl{display:flex; gap:10px; margin-left:auto}
-.wx-hl div{text-align:center; min-width:38px; background:var(--bamboo-soft); border-radius:12px; padding:5px 6px}
+.wx-hl div{text-align:center; min-width:46px; background:var(--bamboo-soft); border-radius:12px; padding:5px 8px}
 .wx-hl span{display:block; font-size:10px; color:var(--ink2)}
 .wx-hl b{display:block; font-weight:800; font-size:15px; line-height:1.25; color:var(--ink)}
 .wx-line{font-size:12.5px; line-height:1.55; color:var(--ink); margin:10px 0 0; position:relative}
@@ -206,7 +206,7 @@ svg.map{display:block; background:
 .ratebox .txt b{display:block; font-size:12px; color:var(--ink); margin-bottom:2px}
 .ratebox .txt span{font-size:11.5px; color:var(--ink2); line-height:1.5; display:block}
 .ratebox.none .big{font-size:13px; font-weight:700; color:var(--ink2)}
-.card .acts{display:flex; gap:6px; margin-top:12px; align-items:center}
+.card .acts{display:flex; gap:6px; margin-top:auto; padding-top:12px; align-items:center}
 .mini{border:1px solid var(--line); background:var(--card); color:var(--ink2); font-size:11.5px; font-weight:600; padding:5px 10px; border-radius:100px}
 .mini:active{background:var(--paper2)}
 .heart{margin-left:auto; width:34px;height:34px;border-radius:50%; border:1px solid var(--line); background:var(--card); display:grid;place-items:center; font-size:15px; color:var(--ink2)}
@@ -2079,7 +2079,7 @@ function renderPlan(){
     if(cnt['']) parts.push('미정 '+cnt['']+'곳');
     $('#planStat').textContent = all.length+'곳 · '+parts.join(' · ');
   } else {
-    $('#planStat').textContent = '아직 담은 곳이 없어요';
+    $('#planStat').textContent = '0곳';
   }
   renderPlanMap();
 
