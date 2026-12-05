@@ -141,7 +141,11 @@ h1 .zh{display:block; font-family:"Bodoni Moda", serif; font-size:.38em; letter-
 .mapcard{background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow-soft); overflow:hidden; margin-top:6px}
 .maphead{display:flex; align-items:center; gap:8px; padding:13px 14px 7px}
 .maphead h2{font-size:15.5px}
-.maphead .hint{font-size:11px; color:var(--ink2); margin-left:auto; text-align:right; max-width:56%}
+.maphead .hint{font-size:11px; color:var(--ink2); margin-left:auto; text-align:right; max-width:56%; word-break:keep-all}
+@media (max-width:520px){
+  .maphead{flex-wrap:wrap}
+  .maphead .hint{max-width:100%; flex:1 1 100%; margin-left:0; text-align:left; margin-top:1px}
+}
 .mapbtns{display:flex; gap:6px; padding:2px 12px 10px; overflow-x:auto; scrollbar-width:none}
 .mapbtns::-webkit-scrollbar{display:none}
 .mapbtns button{flex:0 0 auto; font-size:12px; font-weight:700; padding:7px 12px; border-radius:100px; border:1px solid var(--line); background:var(--card); color:var(--ink2)}
@@ -152,8 +156,8 @@ h1 .zh{display:block; font-family:"Bodoni Moda", serif; font-size:.38em; letter-
 svg.map{display:block; background:
       radial-gradient(circle at 16% 20%, rgba(45,122,77,.07), transparent 54%),
       radial-gradient(circle at 84% 76%, rgba(212,236,250,.55), transparent 52%),
-      repeating-linear-gradient(0deg, transparent 0 39px, rgba(27,58,40,.055) 39px 40px),
-      repeating-linear-gradient(90deg, transparent 0 39px, rgba(27,58,40,.055) 39px 40px),
+      repeating-linear-gradient(0deg, transparent 0 39px, rgba(27,58,40,.075) 39px 40px),
+      repeating-linear-gradient(90deg, transparent 0 39px, rgba(27,58,40,.075) 39px 40px),
       #F4F9F6;
   }
 .mapctl{position:absolute; right:10px; bottom:12px; display:flex; flex-direction:column; gap:6px; z-index:3}
@@ -240,7 +244,7 @@ svg.map{display:block; background:
   font-family:inherit; font-size:12.5px; color:var(--ink); background:var(--paper2);
   border:1px solid var(--line); border-radius:9px; padding:6px 8px; min-width:0
 }
-.stop input[type=time]{width:96px}
+.stop input[type=time]{width:110px}
 .stop textarea{width:100%; margin-top:7px; min-height:34px; resize:vertical; line-height:1.45}
 .kv{font-size:11px; color:var(--ink2); margin-top:5px; word-break:break-all}
 .ord{display:flex; gap:4px; margin-left:auto}
@@ -275,7 +279,7 @@ svg.map{display:block; background:
 .mmhead span{font-size:11px; color:var(--ink2); margin-left:auto}
 .mmwrap{position:relative; height:clamp(340px,88vw,430px); overflow:hidden; background:#F4F9F6; border-top:1px solid var(--line2); border-bottom:1px solid var(--line2)}
 #planMap{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:block;
-    background: radial-gradient(circle at 28% 26%, rgba(45,122,77,.07), transparent 55%), radial-gradient(circle at 80% 82%, rgba(212,236,250,.5), transparent 50%), repeating-linear-gradient(0deg, transparent 0 39px, rgba(27,58,40,.05) 39px 40px), repeating-linear-gradient(90deg, transparent 0 39px, rgba(27,58,40,.05) 39px 40px), #F4F9F6}
+    background: radial-gradient(circle at 28% 26%, rgba(45,122,77,.07), transparent 55%), radial-gradient(circle at 80% 82%, rgba(212,236,250,.5), transparent 50%), repeating-linear-gradient(0deg, transparent 0 39px, rgba(27,58,40,.07) 39px 40px), repeating-linear-gradient(90deg, transparent 0 39px, rgba(27,58,40,.07) 39px 40px), #F4F9F6}
 .gmrow{display:flex; flex-wrap:wrap; gap:7px; align-items:center; padding:11px 13px 13px}
 .allmemo{width:100%; min-height:70px; font-family:inherit; font-size:13px; line-height:1.55; color:var(--ink);
   background:var(--card); border:1px solid var(--line); border-radius:12px; padding:11px 12px; resize:vertical; margin-top:6px}
@@ -1615,7 +1619,11 @@ function drawLabels(svg, pr, items, pinHit){
       {x: it.cx + gap,     y: it.cy - h/2},
       {x: it.cx - gap - w, y: it.cy - h/2},
       {x: it.cx - w/2,     y: it.cy - gap - h},
-      {x: it.cx - w/2,     y: it.cy + gap}
+      {x: it.cx - w/2,     y: it.cy + gap},
+      {x: it.cx + gap,     y: it.cy + 7},
+      {x: it.cx - gap - w, y: it.cy + 7},
+      {x: it.cx + gap,     y: it.cy - gap - h},
+      {x: it.cx - gap - w, y: it.cy - gap - h}
     ];
     let pick=null;
     for(const c of cands){
@@ -1627,8 +1635,18 @@ function drawLabels(svg, pr, items, pinHit){
     }
     if(!pick){
       if(!it.force) return;
-      const c=cands[0];
-      pick={x:Math.max(3,Math.min(pr.W-w-3,c.x)), y:Math.max(3,Math.min(pr.H-h-3,c.y)), w, h};
+      let best=null, bestCost=1e9;
+      for(const c of cands){
+        const r={x:Math.max(3,Math.min(pr.W-w-3,c.x)), y:Math.max(3,Math.min(pr.H-h-3,c.y)), w, h};
+        let cost=0;
+        placed.forEach(p=>{ if(overlap(p,r,3)) cost+=10; });
+        pinHit.forEach(p=>{
+          const nx=Math.max(r.x, Math.min(p.x, r.x+r.w)), ny=Math.max(r.y, Math.min(p.y, r.y+r.h));
+          if(Math.hypot(p.x-nx, p.y-ny) < p.r+1) cost+=3;
+        });
+        if(cost<bestCost){ bestCost=cost; best=r; }
+      }
+      pick=best;
     }
     placed.push(pick);
     const g=mk('g',{});
