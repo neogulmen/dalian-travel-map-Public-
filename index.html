@@ -488,6 +488,8 @@ svg.map.picking{cursor:crosshair}
 .toolbtn{display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line); background:var(--card); border-radius:100px; padding:8px 13px;
   font-size:12.5px; font-weight:700; color:var(--ink); box-shadow:var(--shadow-soft)}
 .toolbtn .tem{font-size:14px; line-height:1}
+.toolbtn .tem.seal{width:19px; height:19px; border-radius:6px; background:var(--red); color:#fff; font-size:11px; font-weight:800;
+  display:grid; place-items:center; font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",var(--sans); line-height:1}
 .toolbtn:active{background:var(--paper2)}
 .toolbtn .tbadge{font-size:10.5px; font-weight:800; color:var(--bamboo-deep); background:var(--bamboo-soft); border-radius:100px; padding:1px 7px}
 .toolbtn .tbadge.full{background:var(--bamboo); color:#fff}
@@ -655,7 +657,7 @@ a.btn,a.pill,a.mini{display:inline-flex; align-items:center; gap:4px}
 
   <!-- ===== 여행 도구 ===== -->
   <div class="toolstrip" id="toolStrip" aria-label="여행 도구">
-    <button class="toolbtn" id="openCnCard" type="button"><span class="tem" aria-hidden="true">🇨🇳</span><span>주문·택시 카드</span></button>
+    <button class="toolbtn" id="openCnCard" type="button"><span class="tem seal" aria-hidden="true">中</span><span>주문·택시 카드</span></button>
     <button class="toolbtn" id="openCheck" type="button"><span class="tem" aria-hidden="true">✅</span><span>여행 체크리스트</span><span class="tbadge" id="checkBadge"></span></button>
   </div>
 
