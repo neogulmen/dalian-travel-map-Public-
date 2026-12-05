@@ -505,11 +505,11 @@ a.btn,a.pill,a.mini{display:inline-flex; align-items:center; gap:4px}
   padding:13px 14px 12px; box-shadow:var(--shadow-soft); margin:0 0 12px}
 .budget .bhead{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
 .budget .bhead b{font-size:13.5px; letter-spacing:-.02em}
-.budget .bhead .bsub{font-size:10.5px; color:var(--ink3)}
 .budget .bparty{margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:800; color:var(--bamboo-deep)}
 .budget .bparty select{font-family:inherit; font-size:12.5px; font-weight:700; color:var(--ink); background:var(--paper);
   border:1px solid var(--line); border-radius:9px; padding:4px 7px; min-width:0}
 .btotal{display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:10px}
+@media (min-width:600px){ .btotal{grid-template-columns:repeat(2, minmax(0, 250px))} .bnum b{font-size:22px} }
 .bnum{background:var(--bamboo-soft); border:1px solid #DCEFE2; border-radius:13px; padding:9px 11px; min-width:0}
 .bnum span{display:block; font-size:10px; font-weight:800; color:var(--bamboo-deep); letter-spacing:.05em}
 .bnum b{display:block; font-family:"JetBrains Mono", ui-monospace, monospace; font-size:19px; font-weight:700; letter-spacing:-.03em; line-height:1.25; margin-top:1px; color:var(--ink); white-space:nowrap}
