@@ -977,7 +977,7 @@ const AIRPORT = {
   addrZh:'辽宁省大连市甘井子区迎客路100号',
   lat:38.965556, lng:121.538333,
   hours:'지하철 2호선 机场역 A출구가 터미널 앞',
-  mapsUrl:'https://www.google.com/maps/search/?api=1&query=38.965556,121.538333'
+  mapsUrl:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('大连周水子国际机场')
 };
 
 const CATS = [
@@ -1938,11 +1938,20 @@ function planDayGroups(){
 function usesAirportEnd(){
   return planDayGroups().some(g=>g.day && dayEndPoint(g.day) === AIRPORT);
 }
-/* 숙소 → 경유지들 → 종착지(숙소 또는 공항) 구글맵 링크 */
+/* 구글맵에 넘길 지점 표기 — 공항은 좌표 대신 정식 명칭으로 넘겨야
+   구글이 공항 자체를 목적지로 잡는다(좌표만 넘기면 터미널 안 식당으로 잡힘). */
+function gmapsRef(p){
+  return (p && p.id === 'airport' && p.nameZh)
+    ? encodeURIComponent(p.nameZh)
+    : Number(p.lat).toFixed(6)+','+Number(p.lng).toFixed(6);
+}
+function gmapsRefQuery(p){
+  return 'https://www.google.com/maps/search/?api=1&query='+
+    ((p && p.id === 'airport' && p.nameZh) ? encodeURIComponent(p.nameZh) : Number(p.lat).toFixed(6)+','+Number(p.lng).toFixed(6));
+}
 function gmapsLoopUrl(origin, via, dest, mode){
-  const pt = p => Number(p.lat).toFixed(6)+','+Number(p.lng).toFixed(6);
-  const parts = ['api=1', 'origin='+pt(origin), 'destination='+pt(dest)];
-  if(via && via.length) parts.push('waypoints='+encodeURIComponent(via.map(pt).join('|')));
+  const parts = ['api=1', 'origin='+gmapsRef(origin), 'destination='+gmapsRef(dest)];
+  if(via && via.length) parts.push('waypoints='+via.map(gmapsRef).join('%7C'));
   parts.push('travelmode='+(mode||'driving'));
   return 'https://www.google.com/maps/dir/?'+parts.join('&');
 }
@@ -2377,8 +2386,8 @@ function gmapsRouteUrl(from, stops){
   return 'https://www.google.com/maps/dir/'+pts.join('/');
 }
 function gmapsDirUrl(a, b, mode){
-  const o=Number(a.lat).toFixed(6)+','+Number(a.lng).toFixed(6);
-  const d=Number(b.lat).toFixed(6)+','+Number(b.lng).toFixed(6);
+  const o=gmapsRef(a);
+  const d=gmapsRef(b);
   return 'https://www.google.com/maps/dir/?api=1&origin='+o+'&destination='+d+'&travelmode='+(mode||'walking');
 }
 function gmapsSearchUrl(q){
@@ -3032,7 +3041,7 @@ function appendDayEnd(wrap, g, seq){
     c.body.appendChild(el('div','ac-sub', '지하철 2호선 机场역 A출구가 터미널 앞 · 시내에서 차 30분 안팎'));
     c.body.appendChild(el('div','ac-mv', lastNo+'번에서 '+(est? '🚕 차 약 '+est.taxi+'분 · 🚇 지하철 2호선 (약 '+fmtDist(est.d)+')' : '이동시간 계산 불가')));
     const row = el('div','ac-row');
-    row.appendChild(mkLink('mini', 'https://www.google.com/maps/search/?api=1&query='+AIRPORT.lat+','+AIRPORT.lng, '구글맵 ↗'));
+    row.appendChild(mkLink('mini', gmapsRefQuery(AIRPORT), '구글맵 ↗'));
     row.appendChild(mkLink('mini amap', amapMarkerUrl(AIRPORT), '고덕지도 ↗'));
     const nav = mkLink('mini amap', amapNavUrl(last, AIRPORT), '고덕지도 길찾기 ↗');
     nav.title = '고덕지도에서 마지막 장소 → 공항 길찾기';
