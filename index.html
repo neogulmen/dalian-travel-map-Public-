@@ -482,6 +482,116 @@ svg.map.picking{cursor:crosshair}
 .menu-note{margin:9px 0 0;font-size:10.5px;line-height:1.55;color:var(--ink3);word-break:keep-all}
 @media (max-width:430px){ .menu-row{grid-template-columns:1fr 76px;gap:10px} .menu-thumb{width:76px;height:76px;border-radius:11px} .menu-name b{font-size:14.5px} .menu-name .kr{font-size:11.5px} .menu-desc{font-size:11.5px} }
 @media (max-width:359px){ .menu-row{grid-template-columns:1fr 64px;gap:9px} .menu-thumb{width:64px;height:64px} .menu-name b{font-size:14px} }
+
+/* ---------- 여행 도구 (큰 글씨 카드 · 체크리스트) ---------- */
+.toolstrip{display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 0}
+.toolbtn{display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line); background:var(--card); border-radius:100px; padding:8px 13px;
+  font-size:12.5px; font-weight:700; color:var(--ink); box-shadow:var(--shadow-soft)}
+.toolbtn .tem{font-size:14px; line-height:1}
+.toolbtn:active{background:var(--paper2)}
+.toolbtn .tbadge{font-size:10.5px; font-weight:800; color:var(--bamboo-deep); background:var(--bamboo-soft); border-radius:100px; padding:1px 7px}
+.toolbtn .tbadge.full{background:var(--bamboo); color:#fff}
+.toolbtn .tbadge:empty{display:none}
+
+a.btn,a.pill,a.mini,a.gmlink{text-decoration:none}
+a.btn,a.pill,a.mini{display:inline-flex; align-items:center; gap:4px}
+
+/* ---------- 가계부 · N빵 ---------- */
+.budget{background:linear-gradient(180deg,#FFFFFF 0%,#FBFEFC 100%); border:1px solid var(--line); border-radius:18px;
+  padding:13px 14px 12px; box-shadow:var(--shadow-soft); margin:0 0 12px}
+.budget .bhead{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.budget .bhead b{font-size:13.5px; letter-spacing:-.02em}
+.budget .bhead .bsub{font-size:10.5px; color:var(--ink3)}
+.budget .bparty{margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:800; color:var(--bamboo-deep)}
+.budget .bparty select{font-family:inherit; font-size:12.5px; font-weight:700; color:var(--ink); background:var(--paper);
+  border:1px solid var(--line); border-radius:9px; padding:4px 7px; min-width:0}
+.btotal{display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:10px}
+.bnum{background:var(--bamboo-soft); border:1px solid #DCEFE2; border-radius:13px; padding:9px 11px; min-width:0}
+.bnum span{display:block; font-size:10px; font-weight:800; color:var(--bamboo-deep); letter-spacing:.05em}
+.bnum b{display:block; font-family:"JetBrains Mono", ui-monospace, monospace; font-size:19px; font-weight:700; letter-spacing:-.03em; line-height:1.25; margin-top:1px; color:var(--ink); white-space:nowrap}
+.bnum em{font-style:normal; display:block; font-size:10.5px; color:var(--ink2); margin-top:1px; white-space:nowrap}
+.bnum.per{background:var(--red-soft); border-color:#F2D6D1}
+.bnum.per span{color:var(--red)}
+.bdays{display:flex; gap:6px; flex-wrap:wrap; margin-top:9px}
+.bday{display:inline-flex; align-items:baseline; gap:6px; border:1px dashed var(--line); background:var(--paper); border-radius:100px; padding:4px 10px; font-size:10.5px; color:var(--ink2)}
+.bday b{font-size:10.5px; color:var(--bamboo-deep); font-weight:800}
+.bday.undecided b{color:var(--ink3)}
+.bempty{font-size:11px; color:var(--ink3); line-height:1.5}
+.bnote{margin:9px 0 0; font-size:10.5px; color:var(--ink3); line-height:1.55; word-break:keep-all}
+.budget .bnum.per b{font-size:17px}
+@media (max-width:359px){ .bnum b{font-size:17px} .bnum em{font-size:10px} }
+
+/* 동선 카드 안 지출 칸 */
+.stop .spend{display:flex; align-items:center; gap:6px; margin-top:8px; flex-wrap:wrap;
+  background:var(--paper); border:1px solid var(--line2); border-radius:11px; padding:5px 9px}
+.stop .spend .spendk{font-size:10px; font-weight:800; letter-spacing:.07em; color:var(--bamboo-deep)}
+.stop .spend input{width:72px; border:1px solid var(--line); border-radius:8px; background:var(--card); padding:4px 7px;
+  font-family:"JetBrains Mono", ui-monospace, monospace; font-size:12.5px; color:var(--ink); text-align:right}
+.stop .spend .cny{font-size:11px; color:var(--ink2); margin-left:-2px}
+.stop .spend .spendkr{margin-left:auto; font-size:11px; font-weight:700; color:var(--bamboo-deep); white-space:nowrap}
+
+/* ---------- 중국어 큰 글씨 카드 ---------- */
+.cntabs{display:flex; gap:5px; margin:12px 0 0; background:var(--paper2); border-radius:100px; padding:4px}
+.cntabs button{flex:1 1 0; border:0; background:transparent; padding:8px 10px; border-radius:100px; font-size:12.5px; font-weight:700; color:var(--ink2)}
+.cntabs button.on{background:var(--card); color:var(--bamboo-deep); box-shadow:0 1px 4px rgba(24,58,38,.1)}
+.phr-list{display:flex; flex-direction:column; gap:8px; margin-top:12px}
+.phr{display:block; width:100%; text-align:left; background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:10px 13px 11px; box-shadow:0 2px 8px rgba(24,58,38,.04)}
+.phr:active{background:var(--paper2)}
+.phr .phr-ko{display:block; font-size:11px; font-weight:700; color:var(--ink2)}
+.phr .phr-zh{display:block; font-size:clamp(22px,6.4vw,28px); font-weight:800; line-height:1.3; margin-top:2px; color:var(--ink);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",var(--sans)}
+.focuscard{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px 16px 20px; margin-top:12px;
+  text-align:center; box-shadow:var(--shadow-soft)}
+.fc-ko{font-size:12.5px; font-weight:800; color:var(--bamboo-deep)}
+.fc-zh{font-size:clamp(34px,10.5vw,46px); font-weight:800; line-height:1.3; margin-top:8px; word-break:keep-all;
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",var(--sans)}
+.fc-py{font-size:12px; color:var(--ink3); margin-top:8px}
+.focus-acts{display:flex; gap:7px; flex-wrap:wrap; margin-top:12px}
+.cn-tip{margin:10px 0 0; font-size:10.5px; color:var(--ink3); line-height:1.55}
+.cnsel{display:flex; gap:8px; align-items:center; margin-top:12px}
+.cnselk{font-size:10.5px; font-weight:800; color:var(--bamboo-deep); letter-spacing:.05em; white-space:nowrap}
+.cnsel select{flex:1 1 auto; min-width:0; font-family:inherit; font-size:13px; font-weight:700; color:var(--ink);
+  background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 9px}
+.taxicard{margin-top:10px; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:17px 15px 16px;
+  text-align:center; box-shadow:var(--shadow-soft)}
+.txk{font-size:10.5px; font-weight:800; color:var(--bamboo-deep); letter-spacing:.05em}
+.tx-ko{font-size:16px; font-weight:800; margin-top:7px; line-height:1.35; letter-spacing:-.02em; word-break:keep-all}
+.tx-zh{font-size:clamp(26px,7.6vw,34px); font-weight:800; margin-top:5px; line-height:1.3; word-break:keep-all;
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",var(--sans)}
+.tx-addr{font-size:12.5px; color:var(--ink2); margin-top:8px; line-height:1.55; word-break:keep-all}
+.tx-ph{margin-top:12px; padding-top:10px; border-top:1px dashed var(--line); font-size:16px; font-weight:800;
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",var(--sans)}
+.tx-from{margin:9px 0 0; font-size:10.5px; color:var(--ink3); text-align:center; line-height:1.5}
+
+/* ---------- 여행 체크리스트 ---------- */
+.chk-top{display:flex; align-items:center; gap:10px; margin-top:12px}
+.chk-num{font-size:12px; font-weight:800; color:var(--bamboo-deep); white-space:nowrap}
+.chk-bar{flex:1 1 auto; height:7px; border-radius:100px; background:var(--paper2); overflow:hidden; border:1px solid var(--line2)}
+.chk-bar i{display:block; height:100%; background:linear-gradient(90deg,#8FC5A4,#2D7A4D); border-radius:100px}
+.chk-list{margin-top:10px; display:flex; flex-direction:column; gap:7px}
+.chk-row{display:flex; align-items:stretch; gap:4px; background:var(--card); border:1px solid var(--line);
+  border-radius:14px; box-shadow:0 2px 8px rgba(24,58,38,.04); min-width:0}
+.chk-row.on{background:var(--bamboo-soft); border-color:#CFE5D7}
+.chk-tap{flex:1 1 auto; min-width:0; display:flex; gap:10px; align-items:flex-start; text-align:left; background:transparent; border:0; padding:10px 11px}
+.chk-mark{flex:0 0 auto; width:22px; height:22px; border-radius:50%; border:1.6px solid #C9DED1; background:var(--card);
+  display:grid; place-items:center; font-size:12px; font-weight:900; color:#fff; margin-top:1px}
+.chk-row.on .chk-mark{background:var(--bamboo); border-color:var(--bamboo)}
+.chk-tx{min-width:0}
+.chk-tx b{display:block; font-size:13px; font-weight:700; line-height:1.4; letter-spacing:-.01em; word-break:keep-all}
+.chk-row.on .chk-tx b{color:var(--bamboo-deep)}
+.chk-tx span{display:block; font-size:10.5px; color:var(--ink2); line-height:1.5; margin-top:2px; word-break:keep-all}
+.chk-rm{flex:0 0 auto; width:30px; border:0; background:transparent; color:var(--ink3); font-size:12px}
+.chk-add{display:flex; gap:6px; margin-top:10px}
+.chk-add input{flex:1 1 auto; min-width:0; font-family:inherit; font-size:12.5px; color:var(--ink);
+  background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 10px}
+.chk-add .btn{flex:0 0 auto}
+.chk-note{margin:10px 0 0; font-size:10.5px; color:var(--ink3); line-height:1.55; word-break:keep-all}
+
+/* 고덕지도 바로 열기 */
+.maplinks2{display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:8px}
+.maplinks2 a{font-size:12.5px}
+.pill.amap,.mini.amap{background:var(--bamboo-soft); border-color:#CFE5D7; color:var(--bamboo-deep)}
 </style>
 </head>
 <body>
@@ -542,6 +652,12 @@ svg.map.picking{cursor:crosshair}
       </div>
     </div>
   </header>
+
+  <!-- ===== 여행 도구 ===== -->
+  <div class="toolstrip" id="toolStrip" aria-label="여행 도구">
+    <button class="toolbtn" id="openCnCard" type="button"><span class="tem" aria-hidden="true">🇨🇳</span><span>주문·택시 카드</span></button>
+    <button class="toolbtn" id="openCheck" type="button"><span class="tem" aria-hidden="true">✅</span><span>여행 체크리스트</span><span class="tbadge" id="checkBadge"></span></button>
+  </div>
 
   <!-- ===== 오늘의 대련 날씨 ===== -->
   <section class="wx" id="wxCard" aria-label="오늘의 대련 날씨">
@@ -642,6 +758,19 @@ svg.map.picking{cursor:crosshair}
         <button class="btn mini" id="tripClear" type="button">날짜 지우기</button>
       </div>
       <p class="thint" id="tripHint"></p>
+    </div>
+    <div class="budget" id="budgetCard">
+      <div class="bhead">
+        <b>여행 가계부 · N빵</b>
+        <span class="bsub">카드의 지출 칸에 적으면 바로 합산</span>
+        <span class="bparty"><label for="partySel">인원</label><select id="partySel" aria-label="함께 가는 인원"></select></span>
+      </div>
+      <div class="btotal">
+        <div class="bnum"><span>총 지출</span><b id="bTotalCny">¥0</b><em id="bTotalKrw">—</em></div>
+        <div class="bnum per"><span>1인당</span><b id="bPerCny">¥0</b><em id="bPerKrw">—</em></div>
+      </div>
+      <div class="bdays" id="bDays"></div>
+      <p class="bnote" id="bHint">1위안 ≈ 197.5원 · <b>이 기기에만</b> 저장되고 공유 링크에는 들어가지 않아요.</p>
     </div>
     <div class="planhead">
       <span class="cnt" id="planStat"></span>
@@ -748,6 +877,39 @@ svg.map.picking{cursor:crosshair}
       <button class="close" id="hotelClose" aria-label="닫기">✕</button>
     </div>
     <div id="hotelBody"></div>
+  </div>
+</aside>
+
+<!-- 중국어 큰 글씨 카드 -->
+<div class="scrim" id="cnScrim"></div>
+<aside class="sheet" id="cnSheet" aria-modal="true" role="dialog" aria-label="중국어 큰 글씨 카드">
+  <div class="grab"></div>
+  <div class="inner">
+    <div class="head">
+      <div style="min-width:0">
+        <h2>중국어 큰 글씨 카드</h2>
+        <div class="zhbig" id="cnSub">직원·기사님께 화면을 그대로 보여주세요</div>
+      </div>
+      <button class="close" id="cnClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="cntabs" id="cnTabs"></div>
+    <div id="cnBody"></div>
+  </div>
+</aside>
+
+<!-- 여행 체크리스트 -->
+<div class="scrim" id="checkScrim"></div>
+<aside class="sheet" id="checkSheet" aria-modal="true" role="dialog" aria-label="여행 체크리스트">
+  <div class="grab"></div>
+  <div class="inner">
+    <div class="head">
+      <div style="min-width:0">
+        <h2>중국 여행 체크리스트</h2>
+        <div class="zhbig" id="checkSub">출국 전에 하나씩 체크해 두세요</div>
+      </div>
+      <button class="close" id="checkClose" aria-label="닫기">✕</button>
+    </div>
+    <div id="checkBody"></div>
   </div>
 </aside>
 
@@ -1969,6 +2131,26 @@ function gmapsDirUrl(a, b, mode){
 function gmapsSearchUrl(q){
   return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 }
+/* ---------- 고덕지도(Amap, 高德地图) 딥링크 ----------
+   좌표는 우리 쪽이 WGS84(구글 기준)라 coordinate=wgs84를 붙여 고덕지도가
+   GCJ02로 알아서 변환하게 한다. 앱이 깔려 있으면 callnative=1로 앱을 연다. */
+function amapZhName(p){ return String((p && (p.nameZh || p.nameKo)) || '').trim(); }
+function amapMarkerUrl(p){
+  if(!p || !p.lat || !p.lng) return amapSearchUrl(amapZhName(p));
+  const pos = Number(p.lng).toFixed(6)+','+Number(p.lat).toFixed(6);
+  return 'https://uri.amap.com/marker?position='+pos+'&name='+encodeURIComponent(amapZhName(p))+'&coordinate=wgs84&callnative=1';
+}
+function amapSearchUrl(q){
+  return 'https://ditu.amap.com/search?query='+encodeURIComponent(String(q||''));
+}
+function amapNavUrl(from, to){
+  if(!to || !to.lat) return amapSearchUrl(amapZhName(to));
+  const f = (from && from.lat)
+    ? Number(from.lng).toFixed(6)+','+Number(from.lat).toFixed(6)+','+encodeURIComponent(amapZhName(from))
+    : '';
+  const t = Number(to.lng).toFixed(6)+','+Number(to.lat).toFixed(6)+','+encodeURIComponent(amapZhName(to));
+  return 'https://uri.amap.com/navigation'+(f?'?from='+f+'&to='+t:'?to='+t)+'&mode=car&coordinate=wgs84&callnative=1';
+}
 function routeChunks(){
   const stops = planOrder().filter(s=>s.p.lat).map(s=>s.p);
   const out=[]; let from=HOTEL, i=0;
@@ -2186,6 +2368,53 @@ function updatePlanBadge(){
   $('#planCount').textContent = n? String(n) : '';
 }
 
+/* ---------- 여행 가계부 · N빵 (위안 입력 → 헌국돈·1인당 자동 계산) ---------- */
+function spendOf(id){ const v = parseFloat(LS.get('spend_'+id)); return (isFinite(v) && v>0) ? v : 0; }
+function partySize(){ const n = parseInt(LS.get('party'),10); return (n>=1 && n<=10) ? n : 2; }
+function fmtCny(v){
+  const n = Math.round(Number(v)*10)/10;
+  if(!isFinite(n) || n<=0) return '¥0';
+  const s = (n===Math.round(n)) ? String(Math.round(n)) : n.toFixed(1);
+  const parts = s.split('.');
+  return '¥' + commaKR(parts[0]) + (parts[1] ? '.'+parts[1] : '');
+}
+function budgetSummary(){
+  const byDay = { '':0 }; DAY_KEYS.forEach(k=>{ byDay[k]=0; });
+  let total = 0, count = 0;
+  PLACES.filter(p=>isFav(p.id)).forEach(p=>{
+    const s = spendOf(p.id); if(!s) return;
+    total += s; count++;
+    const d = normDay(LS.get('day_'+p.id));
+    byDay[d] = (byDay[d]||0) + s;
+  });
+  const party = partySize();
+  return { total:Math.round(total*10)/10, byDay:byDay, count:count, party:party, per:Math.round((total/party)*10)/10 };
+}
+function renderBudget(){
+  if(!$('#budgetCard')) return;
+  const b = budgetSummary();
+  const tC=$('#bTotalCny'), tK=$('#bTotalKrw'), pC=$('#bPerCny'), pK=$('#bPerKrw'), days=$('#bDays'), sel=$('#partySel');
+  if(sel && sel.value !== String(b.party)) sel.value = String(b.party);
+  if(tC) tC.textContent = fmtCny(b.total);
+  if(tK) tK.textContent = b.total ? wonText(b.total) : '—';
+  if(pC) pC.textContent = fmtCny(b.per);
+  if(pK) pK.textContent = b.per ? wonText(b.per) : '—';
+  if(days){
+    days.innerHTML='';
+    let any=false;
+    DAY_KEYS.concat(['']).forEach(d=>{
+      const v = b.byDay[d]||0;
+      if(!v) return;
+      any = true;
+      const chip = el('span','bday'+(d?'':' undecided'));
+      chip.appendChild(el('b',null, d||'날짜 미정'));
+      chip.appendChild(el('span',null, fmtCny(v)+' · '+wonText(v)));
+      days.appendChild(chip);
+    });
+    if(!any) days.appendChild(el('span','bempty','아직 적은 지출이 없어요 — 동선 카드의 지출 칸에 위안으로 적어 보세요.'));
+  }
+}
+
 /* =========================================================
    최초 1회 최적 동선 추천 (사용자가 손대면 다시는 덮어쓰지 않음)
    ========================================================= */
@@ -2298,9 +2527,9 @@ function renderPlan(){
     $('#planStat').textContent = '0곳';
   }
   renderPlanMap();
+  renderBudget();
 
   if(state.incoming) renderFriendSection();
-
   if(!all.length){
     const em = el('div','empty'); em.innerHTML = emptyArt()+'<b>아직 담은 곳이 없어요</b>목록에서 ♡를 누르면 여기서 순서·날짜·시간·메모를 정리할 수 있어요.'; wrap.appendChild(em);
     return;
@@ -2346,6 +2575,28 @@ function renderPlan(){
     const kv = el('div','kv', (moveInfo(p)) );
     body.appendChild(kv);
 
+    // spend (가계부): 위안으로 적으면 옆에 헌국돈, 위 가계부에 자동 합산
+    const sp = el('div','spend');
+    sp.appendChild(el('span','spendk','지출'));
+    const spIn = document.createElement('input');
+    spIn.type='number'; spIn.inputMode='decimal'; spIn.step='0.1'; spIn.min='0';
+    spIn.placeholder='0'; spIn.value = LS.get('spend_'+p.id) || '';
+    spIn.setAttribute('aria-label', p.nameKo+' 지출(위안)');
+    const spKr = el('span','spendkr'); spKr.id = 'spendKr_'+p.id;
+    spKr.textContent = spendOf(p.id) ? wonText(spendOf(p.id)) : '—';
+    const updSpend = ()=>{
+      const v = parseFloat(spIn.value);
+      const cny = (isFinite(v) && v>0) ? v : 0;
+      if(cny) LS.set('spend_'+p.id, String(cny)); else LS.del('spend_'+p.id);
+      spKr.textContent = cny ? wonText(cny) : '—';
+      renderBudget();
+    };
+    spIn.oninput = updSpend; spIn.onchange = updSpend;
+    sp.appendChild(spIn);
+    sp.appendChild(el('span','cny','元'));
+    sp.appendChild(spKr);
+    body.appendChild(sp);
+
     // memo (user text → textContent)
     const memo = document.createElement('textarea');
     memo.placeholder = '친구에게 같이 보낼 메모 (예: 예약 18:00, 성게만두 3인분)';
@@ -2358,6 +2609,11 @@ function renderPlan(){
     const mapBtn = el('button','mini','지도 보기');
     mapBtn.onclick = ()=> openDetail(p.id);
     linkrow.appendChild(mapBtn);
+    if(p.lat){
+      const am = mkLink('mini amap', amapMarkerUrl(p), '고덕지도 ↗');
+      am.title = '고덕지도에서 ' + p.nameKo + ' 열기';
+      linkrow.appendChild(am);
+    }
     const rm = el('button','mini','찜 해제');
     rm.onclick = ()=>{ toggleFav(p.id); };
     linkrow.appendChild(rm);
@@ -2550,6 +2806,7 @@ function catPlaceholder(p){
 function openDetail(id){
   const p = (id==='hotel') ? HOTEL : byId(id); if(!p) return;
   currentDetail = id;
+  LS.set('last_place', id);
   const c = (p.cat==='hotel') ? {ko:'숙소', c:'var(--ink)'} : catOf(p.cat);
   $('#dName').textContent = p.nameKo;
   $('#dZh').textContent = p.nameZh;
@@ -2705,13 +2962,27 @@ function openDetail(id){
       const note = el('div','cmpnote','앱 속 지도는 피클 앱에서만 열려요. 웹에서는 아래 구글 지도 링크를 사용하세요.');
       fM.appendChild(note);
     }
+    const mrow = el('div','maplinks2');
     const link = mapsLink(p);
     if(link){
       const a = document.createElement('a');
       a.href = link; a.target='_blank'; a.rel='noopener noreferrer';
       a.textContent = '구글 지도에서 열기 ↗';
-      a.style.cssText='display:inline-block;margin-top:8px;font-size:12.5px';
-      fM.appendChild(a);
+      mrow.appendChild(a);
+    }
+    if(p.lat){
+      const am = mkLink('pill amap', amapMarkerUrl(p), '🧭 고덕지도에서 열기');
+      am.title = '고덕지도(高德地图)에서 ' + p.nameKo + ' 열기';
+      mrow.appendChild(am);
+    }
+    if(p.nameZh){
+      const as = mkLink('pill', amapSearchUrl(p.nameZh), '고덕지도 검색');
+      as.title = '핀이 어긋날 때 중국어 상호로 다시 찾기';
+      mrow.appendChild(as);
+    }
+    if(mrow.children.length){
+      fM.appendChild(mrow);
+      if(p.lat) fM.appendChild(el('p','cn-tip','고덕지도는 중국 현지 지도예요. 핀이 어긋나면 [고덕지도 검색]으로 중국어 상호를 다시 찾아보세요.'));
     }
     body.appendChild(fM);
   } else {
@@ -2729,6 +3000,9 @@ function openDetail(id){
     a.target='_blank'; a.rel='noopener noreferrer';
     a.className = 'btn accent'; a.textContent='지도에서 보기 ↗';
     fl.appendChild(a);
+    const am = mkLink('btn', amapMarkerUrl(HOTEL), '고덕지도 ↗');
+    am.title = '고덕지도(高德地图)에서 숙소 열기';
+    fl.appendChild(am);
     fl.appendChild(el('div','note','숙소 주소는 기사님께 보여주거나 디디 목적지로 입력하세요'));
     body.appendChild(fl);
     $('#scrim').classList.add('on'); $('#sheet').classList.add('on'); $('#sheet').scrollTop=0;
@@ -2791,6 +3065,10 @@ function notesHtml(){
     <li><b>숙소 변경</b>: 상단 숙소 배지 옆 <b>숙소 변경</b> 버튼에서 ① 대련 호텔·역·상권 26곳 중 선택(모두 구글 지도로 좌표 확인) ② 구글맵 링크나 좌표 붙여넣기 ③ 지도에서 직접 찍기 중 골라 바꿀 수 있습니다. 바꾸면 목록의 "숙소 가까운 순" 정렬, 모든 카드·상세의 도보·차 시간, 동선 첫 구간과 구글맵 길찾기 출발지가 새 숙소 기준으로 즉시 다시 계산됩니다. 바꾼 숙소는 이 기기에 저장되고 버튼 하나로 아투어 S 기본값으로 돌릴 수 있어요.</li>
     <li><b>내 동선 공유 링크</b>: 동선 탭의 <b>내 동선 공유 링크 만들기</b>를 누르면 지금 동선(순서·날짜·시간·메모·숙소)이 링크(#route=...)에 담깁니다. 링크를 연 사람은 자기 동선과 나란히 비교해 보고, 겹치는 곳·내 것만·친구 것만·시간/순서/메모 차이를 확인한 뒤 "없는 곳만 추가" 또는 "덮어쓰기"로 가져올 수 있어요. 링크에 담긴 글자는 화면에 글자로만 그리고(HTML로 해석하지 않음), 80곳·메모 300자로 잘라 받습니다.</li>
     <li><b>내 장소 추가</b>: 목록 위 <b>＋ 내 장소 추가</b>에서 이름·카테고리·위치(구글맵 링크 붙여넣기 또는 지도에서 찍기)를 넣으면 기본 장소와 똑같이 지도 핀·목록·숙소 거리·찜·동선·상세·삭제가 모두 동작합니다. 추가한 장소는 이 기기에만 저장되고(dm.custom_places), 상세 화면에서 지울 수 있어요. 공유 링크에도 함께 담기고, 친구가 "내 목록에 없는 곳만 추가"로 가져올 때 친구가 만든 장소도 내 장소 목록에 함께 담깁니다(상세에서 지울 수 있음).</li>
+    <li><b>고덕지도(Amap)</b>: 상세 화면과 내 동선 카드의 [지도 보기] 옆에 <b>고덕지도</b> 버튼을 넣었습니다. 좌표는 구글 기준(WGS84)이라 고덕지도 공식 파라미터(coordinate=wgs84)로 넘겨 현지 좌표(GCJ02)로 자동 변환됩니다. 핀이 어긋나면 [고덕지도 검색]으로 중국어 상호를 다시 찾으세요.</li>
+    <li><b>가계부·N빵</b>: 동선 카드마다 지출(위안)을 적으면 위의 가계부에 총 지출·일차별 합계·1인당 금액이 바로 계산됩니다. 인원은 1~10명(기본 2명)이고, 기록은 이 기기에만 저장돼 공유 링크에는 들어가지 않아요.</li>
+    <li><b>중국어 큰 글씨 카드</b>: 위 [주문·택시 카드] 버튼 하나로 주문 문장(이거 주세요·고수 빼기·안 맵게·얼음 빼기·계산·화장실)과 기사님께 보여줄 도착지(중국어 상호·현지 주소)를 크게 띄울 수 있습니다.</li>
+    <li><b>여행 체크리스트</b>: 알리페이·위챗페이 등록, 디디 연동, 고덕지도 설치, eSIM·로밍, 여권·바우처, 보조배터리 등 출국 전 준비를 담았습니다. 항목을 직접 추가·삭제할 수 있고 체크 상태는 이 기기에 저장됩니다.</li>
     <li>사진이 없는 곳(밍지카오위·천후촨·글로벌 본점, 뷰티·마사지·스파 대부분)은 엉뚱한 사진 대신 카테고리 타일을 둡니다. 실제 사진은 각 카드의 후기 링크에서 볼 수 있어요.</li>
   </ul>`;
 }
@@ -3849,6 +4127,260 @@ function renderFriendSection(){
 }
 
 /* =========================================================
+   중국어 큰 글씨 카드 (직원·기사님께 보여주기)
+   ========================================================= */
+const CN_PHRASES = [
+  {zh:'请给我这个', ko:'이거 주세요', py:'qǐng gěi wǒ zhège'},
+  {zh:'不要香菜', ko:'고수 빼주세요', py:'bú yào xiāngcài'},
+  {zh:'不要辣', ko:'안 맵게 해주세요', py:'bú yào là'},
+  {zh:'微辣', ko:'조금만 맵게 해주세요', py:'wēi là'},
+  {zh:'去冰', ko:'얼음 빼주세요', py:'qù bīng'},
+  {zh:'买单', ko:'계산할게요', py:'mǎi dān'},
+  {zh:'洗手间在哪里？', ko:'화장실 어디예요?', py:'xǐshǒujiān zài nǎlǐ'},
+  {zh:'请给我一杯水', ko:'물 한 잔 주세요', py:'qǐng gěi wǒ yì bēi shuǐ'},
+  {zh:'打包', ko:'포장해 주세요', py:'dǎ bāo'},
+  {zh:'可以用微信支付吗？', ko:'위챗페이 돼요?', py:'kěyǐ yòng Wēixìn zhīfù ma'}
+];
+let cnMode = 'order', cnFocus = -1, cnPlaceId = null;
+
+function cnHotel(){ return {id:'hotel', nameKo:HOTEL.nameKo, nameZh:HOTEL.nameZh, addrZh:HOTEL.addrZh, lat:HOTEL.lat, lng:HOTEL.lng}; }
+function cnPlaceList(){
+  const out = [cnHotel()];
+  PLACES.filter(p=>p.lat && isFav(p.id)).forEach(p=>out.push(p));
+  PLACES.filter(p=>p.lat && !isFav(p.id)).forEach(p=>out.push(p));
+  return out;
+}
+function cnPlace(){
+  if(!cnPlaceId || cnPlaceId==='hotel') return cnHotel();
+  return byId(cnPlaceId) || cnHotel();
+}
+function defaultCnPlace(){
+  const lp = LS.get('last_place');
+  if(lp==='hotel') return 'hotel';
+  if(lp && byId(lp) && byId(lp).lat) return lp;
+  const fav = PLACES.filter(p=>isFav(p.id) && p.lat)[0];
+  return fav ? fav.id : 'hotel';
+}
+function renderCnTabs(){
+  const box = $('#cnTabs'); if(!box) return;
+  box.innerHTML='';
+  [['order','🍽 주문'],['taxi','🚕 택시·주소']].forEach(d=>{
+    const b = el('button', cnMode===d[0]?'on':'', d[1]);
+    b.type='button';
+    b.onclick = ()=>{ cnMode=d[0]; cnFocus=-1; renderCn(); };
+    box.appendChild(b);
+  });
+}
+function renderCnOrder(body){
+  const list = el('div','phr-list');
+  CN_PHRASES.forEach((ph,i)=>{
+    const card = el('button','phr');
+    card.type='button';
+    card.appendChild(el('span','phr-ko', ph.ko));
+    card.appendChild(el('span','phr-zh', ph.zh));
+    card.onclick = ()=>{ cnFocus=i; renderCn(); };
+    list.appendChild(card);
+  });
+  body.appendChild(list);
+  body.appendChild(el('p','cn-tip','카드를 누르면 한 문장만 더 크게 보여 줄 수 있어요.'));
+}
+function renderCnFocus(body){
+  const ph = CN_PHRASES[cnFocus];
+  if(!ph){ cnFocus=-1; renderCnOrder(body); return; }
+  const box = el('div','focuscard');
+  box.appendChild(el('div','fc-ko', ph.ko));
+  box.appendChild(el('div','fc-zh', ph.zh));
+  if(ph.py) box.appendChild(el('div','fc-py', ph.py));
+  body.appendChild(box);
+  const acts = el('div','focus-acts');
+  const back = el('button','btn','← 목록'); back.type='button';
+  back.onclick = ()=>{ cnFocus=-1; renderCn(); };
+  acts.appendChild(back);
+  const nxt = el('button','btn','다음 →'); nxt.type='button';
+  nxt.onclick = ()=>{ cnFocus=(cnFocus+1)%CN_PHRASES.length; renderCn(); };
+  acts.appendChild(nxt);
+  const cp = el('button','btn accent','중국어만 복사'); cp.type='button';
+  cp.onclick = ()=> copyText(ph.zh, '중국어를 복사했어요 — 메시지로 보내도 돼요');
+  acts.appendChild(cp);
+  body.appendChild(acts);
+  body.appendChild(el('p','cn-tip','직원에게 이 화면을 그대로 보여 주세요.'));
+}
+function renderCnTaxi(body){
+  const chip = el('div','cnsel');
+  chip.appendChild(el('span','cnselk','도착지'));
+  const sel = document.createElement('select');
+  sel.id='cnPlaceSel';
+  cnPlaceList().forEach(p=>{
+    const o = document.createElement('option');
+    o.value = p.id;
+    o.textContent = (p.id==='hotel' ? '★ 숙소 · ' : (isFav(p.id) ? '♥ ' : '')) + p.nameKo;
+    sel.appendChild(o);
+  });
+  if(!cnPlaceId) cnPlaceId = defaultCnPlace();
+  sel.value = (cnPlaceId==='hotel' || !byId(cnPlaceId)) ? 'hotel' : cnPlaceId;
+  sel.onchange = ()=>{ cnPlaceId = sel.value; LS.set('last_place', cnPlaceId); renderCn(); };
+  chip.appendChild(sel);
+  body.appendChild(chip);
+
+  const p = cnPlace();
+  const box = el('div','taxicard');
+  box.appendChild(el('div','txk','기사님, 여기로 가주세요'));
+  box.appendChild(el('div','tx-ko', p.nameKo));
+  if(p.nameZh) box.appendChild(el('div','tx-zh', p.nameZh));
+  if(p.addrZh) box.appendChild(el('div','tx-addr', p.addrZh));
+  box.appendChild(el('div','tx-ph', '请带我去这个地方'));
+  body.appendChild(box);
+  body.appendChild(el('p','tx-from', '출발 · 숙소 '+(HOTEL.nameKo||'')+(HOTEL.addrZh?' ('+HOTEL.addrZh+')':'')));
+
+  const acts = el('div','focus-acts');
+  const cp = el('button','btn accent','📋 상호·주소 복사'); cp.type='button';
+  cp.onclick = ()=> copyText(((p.nameZh||p.nameKo)+'\n'+(p.addrZh||'')).trim(), '기사님께 보여줄 상호·주소를 복사했어요');
+  acts.appendChild(cp);
+  if(p.lat){
+    const nav = mkLink('btn amap', amapNavUrl(HOTEL, p), '고덕지도 길찾기 ↗');
+    nav.title = '고덕지도로 숙소 → ' + p.nameKo + ' 차량 길찾기';
+    acts.appendChild(nav);
+    if(p.id!=='hotel') acts.appendChild(mkLink('btn', gmapsDirUrl(HOTEL, p, 'driving'), '구글맵 길찾기 ↗'));
+  }
+  body.appendChild(acts);
+  body.appendChild(el('p','cn-tip','주소를 복사해 디디추싱(DiDi) 목적지 칸에 붙여넣어도 돼요.'));
+}
+function renderCn(){
+  const body = $('#cnBody'); if(!body) return;
+  renderCnTabs();
+  body.innerHTML='';
+  if(cnFocus>=0){ renderCnFocus(body); return; }
+  if(cnMode==='taxi'){ renderCnTaxi(body); return; }
+  renderCnOrder(body);
+}
+function openCnCard(mode){
+  cnMode = (mode==='taxi') ? 'taxi' : 'order';
+  cnFocus = -1;
+  cnPlaceId = defaultCnPlace();
+  renderCn();
+  $('#cnScrim').classList.add('on');
+  $('#cnSheet').classList.add('on');
+  const sh = $('#cnSheet'); if(sh) sh.scrollTop = 0;
+  document.body.style.overflow='hidden';
+}
+function closeCnCard(){
+  $('#cnScrim').classList.remove('on');
+  $('#cnSheet').classList.remove('on');
+  document.body.style.overflow='';
+}
+
+/* =========================================================
+   중국 여행 체크리스트 (기기 저장 · 항목 직접 추가)
+   ========================================================= */
+const CHECK_DEFAULT = [
+  {id:'pay', em:'💳', t:'알리페이·위챗페이 카드 등록', d:'한국 카드를 미리 등록해 두면 가게·택시 결제가 빨라요.'},
+  {id:'didi', em:'🚕', t:'디디추싱(DiDi) 연동', d:'앱 설치 후 알리페이·위챗으로 로그인. 한국 번호로도 호출돼요.'},
+  {id:'amap', em:'🗺️', t:'고덕지도 앱 설치', d:'중국 현지 길찾기·택시 호출은 고덕지도가 가장 정확해요.'},
+  {id:'net', em:'📶', t:'eSIM·로밍 개통', d:'구글·유튜브·인스타는 현지에서 막혀요. 로밍·eSIM을 미리 준비하세요.'},
+  {id:'docs', em:'🛂', t:'여권·항공권·호텔 바우처', d:'여권 유효기간 6개월 이상, 예약 이름이 여권과 같은지 확인해요.'},
+  {id:'battery', em:'🔋', t:'보조배터리 기내 수하물', d:'리튬배터리는 위탁 수하물에 못 넣어요. 100Wh 이하(보통 20,000mAh)는 기내 반입.'},
+  {id:'cash', em:'💴', t:'현금·소액 동전 준비', d:'노점·화장실 등 소액 결제용. 큰 지폐만 있으면 거스름돈이 없을 수 있어요.'},
+  {id:'med', em:'💊', t:'상비약·마스크', d:'두통약·소화제·밴드. 중국 약국에서 원하는 약을 찾기 어려울 수 있어요.'},
+  {id:'trans', em:'🗣️', t:'중국어 번역 앱 오프라인 저장', d:'파파고·구글 번역은 현지에서 막힐 수 있어 오프라인 언어팩을 미리 받아 두세요.'}
+];
+function customChecks(){
+  try{
+    const a = JSON.parse(LS.get('checklist_custom')||'[]');
+    return Array.isArray(a) ? a.filter(x=>x && x.id && x.t).slice(0,30) : [];
+  }catch(e){ return []; }
+}
+function saveCustomChecks(a){ LS.set('checklist_custom', JSON.stringify(a.slice(0,30))); }
+function checkItems(){
+  return CHECK_DEFAULT.concat(customChecks().map(x=>({id:x.id, t:x.t, em:'📌', custom:true})));
+}
+const isChecked = id => LS.get('check_'+id) === '1';
+function checkProgress(){
+  const items = checkItems();
+  return { done: items.filter(x=>isChecked(x.id)).length, total: items.length };
+}
+function renderCheckBadge(){
+  const b = $('#checkBadge'); if(!b) return;
+  const p = checkProgress();
+  b.textContent = p.total ? (p.done+'/'+p.total) : '';
+  b.classList.toggle('full', p.total>0 && p.done===p.total);
+}
+function toggleCheck(id){
+  LS.set('check_'+id, isChecked(id) ? '0' : '1');
+  renderChecklist(); renderCheckBadge();
+}
+function addCheckItem(text){
+  const t = String(text==null?'':text).trim().slice(0,40);
+  if(!t) return false;
+  const list = customChecks();
+  list.push({id:'c'+Date.now().toString(36)+Math.floor(Math.random()*1000), t:t});
+  saveCustomChecks(list);
+  renderChecklist(); renderCheckBadge();
+  return true;
+}
+function removeCheckItem(id){
+  saveCustomChecks(customChecks().filter(x=>x.id!==id));
+  LS.del('check_'+id);
+  renderChecklist(); renderCheckBadge();
+}
+function renderChecklist(){
+  const box = $('#checkBody'); if(!box) return;
+  box.innerHTML='';
+  const p = checkProgress();
+  const top = el('div','chk-top');
+  top.appendChild(el('b','chk-num', p.done+' / '+p.total+' 완료'));
+  const bar = el('div','chk-bar');
+  const fill = el('i'); fill.style.width = (p.total ? Math.round(p.done*100/p.total) : 0)+'%';
+  bar.appendChild(fill);
+  top.appendChild(bar);
+  box.appendChild(top);
+
+  const list = el('div','chk-list');
+  checkItems().forEach(it=>{
+    const on = isChecked(it.id);
+    const row = el('div','chk-row'+(on?' on':'')+(it.custom?' custom':''));
+    const tap = el('button','chk-tap'); tap.type='button';
+    tap.setAttribute('aria-pressed', on?'true':'false');
+    tap.appendChild(el('span','chk-mark', on?'✓':''));
+    const tx = el('div','chk-tx');
+    tx.appendChild(el('b',null, (it.em?it.em+' ':'')+it.t));
+    if(it.d) tx.appendChild(el('span',null,it.d));
+    tap.appendChild(tx);
+    tap.onclick = ()=> toggleCheck(it.id);
+    row.appendChild(tap);
+    if(it.custom){
+      const rm = el('button','chk-rm','✕'); rm.type='button'; rm.title='이 항목 지우기';
+      rm.onclick = ()=> removeCheckItem(it.id);
+      row.appendChild(rm);
+    }
+    list.appendChild(row);
+  });
+  box.appendChild(list);
+
+  const add = el('div','chk-add');
+  const inp = document.createElement('input');
+  inp.id='checkAddInput'; inp.placeholder='+ 항목 직접 추가 (예: 우산 챙기기)'; inp.maxLength=40;
+  const ab = el('button','btn mini','추가'); ab.type='button';
+  const doAdd = ()=>{ if(addCheckItem(inp.value)) inp.value=''; else toast('항목을 먼저 적어 주세요'); };
+  ab.onclick = doAdd;
+  inp.onkeydown = e=>{ if(e && e.key==='Enter') doAdd(); };
+  add.appendChild(inp); add.appendChild(ab);
+  box.appendChild(add);
+  box.appendChild(el('p','chk-note','체크는 이 미니앱에 저장되고 공유 링크에는 들어가지 않아요. 항목을 다시 눌러 체크를 풀 수 있어요.'));
+}
+function openCheckSheet(){
+  renderChecklist();
+  $('#checkScrim').classList.add('on');
+  $('#checkSheet').classList.add('on');
+  const sh = $('#checkSheet'); if(sh) sh.scrollTop = 0;
+  document.body.style.overflow='hidden';
+}
+function closeCheckSheet(){
+  $('#checkScrim').classList.remove('on');
+  $('#checkSheet').classList.remove('on');
+  document.body.style.overflow='';
+}
+
+/* =========================================================
    INIT
    ========================================================= */
 function updateTripHint(){
@@ -3942,7 +4474,30 @@ function init(){
   $('#copyClose').onclick = closeCopy;
   $('#copyscrim').onclick = closeCopy;
   $('#scrim').onclick = closeDetail;
-  document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeDetail(); });
+
+  /* 여행 도구: 주문·택시 카드 · 체크리스트 */
+  const cnBtn = $('#openCnCard'); if(cnBtn) cnBtn.onclick = ()=> openCnCard();
+  const ckBtn = $('#openCheck'); if(ckBtn) ckBtn.onclick = openCheckSheet;
+  const cnC = $('#cnClose'); if(cnC) cnC.onclick = closeCnCard;
+  const cnSc = $('#cnScrim'); if(cnSc) cnSc.onclick = closeCnCard;
+  const ckC = $('#checkClose'); if(ckC) ckC.onclick = closeCheckSheet;
+  const ckSc = $('#checkScrim'); if(ckSc) ckSc.onclick = closeCheckSheet;
+  const psel = $('#partySel');
+  if(psel){
+    psel.innerHTML='';
+    for(let i=1;i<=10;i++){ const o=document.createElement('option'); o.value=String(i); o.textContent=i+'명'; psel.appendChild(o); }
+    psel.value = String(partySize());
+    psel.onchange = ()=>{ LS.set('party', psel.value); renderBudget(); };
+  }
+  renderBudget();
+  renderCheckBadge();
+
+  document.addEventListener('keydown', e=>{
+    if(e.key!=='Escape') return;
+    if($('#cnSheet').classList.contains('on')){ closeCnCard(); return; }
+    if($('#checkSheet').classList.contains('on')){ closeCheckSheet(); return; }
+    closeDetail();
+  });
 
   initTripUI();
   $('#sortTime').onclick = sortByTime;
