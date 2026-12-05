@@ -69,6 +69,36 @@
   .hero .cap{position:absolute; left:16px; right:16px; bottom:8px; font-size:10.5px; color:#fff; text-shadow:0 1px 6px rgba(0,0,0,.7)}
   @media (min-width:840px){ .hero{border-radius:var(--r); margin:16px 0 0} }
 
+  /* ---------- 오늘의 날씨 ---------- */
+  .wx{margin:16px 0 0; background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+    box-shadow:var(--shadow); padding:13px 14px 11px; position:relative; overflow:hidden}
+  .wx::after{content:""; position:absolute; right:-40px; top:-50px; width:150px; height:150px; border-radius:50%;
+    background:radial-gradient(circle, var(--accent-soft), transparent 70%); pointer-events:none}
+  .wx-top{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap}
+  .wx-eyebrow{font-size:12.5px; font-weight:700; letter-spacing:-.01em; color:var(--ink)}
+  .wx-when{margin-left:auto; font-size:10.5px; color:var(--ink2); white-space:nowrap}
+  .wx-main{display:flex; align-items:flex-end; gap:14px; margin-top:6px; flex-wrap:wrap}
+  .wx-now{display:flex; align-items:baseline; gap:9px; min-width:0}
+  .wx-temp{font-family:"Bodoni Moda",serif; font-size:46px; line-height:.92; letter-spacing:-.03em; color:var(--ink)}
+  .wx-temp span{font-size:24px; color:var(--ink2); margin-left:1px}
+  .wx-cond{display:flex; flex-direction:column; line-height:1.25; min-width:0}
+  .wx-cond b{font-size:14px; color:var(--ink)}
+  .wx-cond span{font-size:11px; color:var(--ink2); margin-top:1px}
+  .wx-cond span b{font-size:11px; color:var(--accent); font-weight:700}
+  .wx-hl{display:flex; gap:10px; margin-left:auto}
+  .wx-hl div{text-align:center; min-width:38px}
+  .wx-hl span{display:block; font-size:10px; color:var(--ink2)}
+  .wx-hl b{display:block; font-family:"Bodoni Moda",serif; font-size:16px; line-height:1.2; color:var(--ink)}
+  .wx-line{font-size:12.5px; line-height:1.5; color:var(--ink); margin:9px 0 0}
+  .wx-rows{margin-top:9px; border-top:1px dashed var(--line2); padding-top:8px; display:flex; flex-direction:column; gap:5px}
+  .wx-row{display:grid; grid-template-columns:74px 1fr; gap:8px; font-size:11.5px; line-height:1.45; min-width:0}
+  .wx-row .k{color:var(--ink2); font-weight:600}
+  .wx-row .v{color:var(--ink); word-break:keep-all}
+  .wx-note{font-size:11px; color:var(--ink2); margin:8px 0 0; line-height:1.5}
+  .wx-src{font-size:9.5px; color:var(--ink2); opacity:.85; margin:6px 0 0}
+  .wx-src a{color:inherit; text-decoration:none; border-bottom:1px dotted var(--line)}
+  .wx-src .afl{font-size:11px}
+
   /* ---------- sticky filters ---------- */
   .sticky{position:sticky; top:0; z-index:40; margin-top:14px; padding:10px 0 8px;
     background:linear-gradient(var(--paper) 72%, transparent); backdrop-filter:blur(8px)}
@@ -232,6 +262,15 @@
   .sharebox p{font-size:12.5px; color:var(--ink2); margin:0 0 10px}
   .sharebtns{display:flex; gap:6px; flex-wrap:wrap}
   .note{font-size:12px; color:var(--ink2)}
+
+  /* ---------- 만든 사람 ---------- */
+  .maker{margin:24px 0 0; padding:16px 10px 4px; border-top:1px solid var(--line); text-align:center}
+  .maker-name{font-size:12px; color:var(--ink2); margin:0; font-weight:600; letter-spacing:.02em}
+  .maker-note{font-size:12.5px; color:var(--ink); margin:5px 0 0; line-height:1.6}
+  .mailbtn{font:inherit; font-size:12.5px; font-weight:700; color:var(--teal); background:transparent;
+    border:0; border-bottom:1px solid var(--line); padding:0 1px; word-break:break-all; cursor:pointer}
+  .mailbtn:active{opacity:.6}
+  .maker-env{font-size:12px}
 
   /* ---------- notes ---------- */
   .notes{margin-top:22px; background:var(--paper2); border-radius:14px; padding:14px 15px; font-size:12.5px; color:var(--ink2)}
@@ -400,6 +439,33 @@
     </div>
   </header>
 
+  <!-- ===== 오늘의 대련 날씨 ===== -->
+  <section class="wx" id="wxCard" aria-label="오늘의 대련 날씨">
+    <div class="wx-top">
+      <div class="wx-eyebrow">🌤️ 오늘의 대련 날씨는?</div>
+      <span class="wx-when">12/5(토) 19:41 현지 기준</span>
+    </div>
+    <div class="wx-main">
+      <div class="wx-now">
+        <span class="wx-temp">0<span>°</span></span>
+        <div class="wx-cond"><b>흐림</b><span>체감 <b>-7°</b> · 바람 20km/h 북풍</span></div>
+      </div>
+      <div class="wx-hl">
+        <div><span>최고</span><b>9°</b></div>
+        <div><span>최저</span><b>-1°</b></div>
+        <div><span>습도</span><b>100%</b></div>
+      </div>
+    </div>
+    <p class="wx-line">오늘은 하루 종일 흐리고 비 소식이 있었어요. 지금은 0도, 바람 때문에 체감은 영하 7도까지 내려가요.</p>
+    <div class="wx-rows">
+      <div class="wx-row"><span class="k">☔ 비</span><span class="v">지금부터 밤사이엔 비 소식 없음 · 내일 오후 2~3시쯤 약한 비(8%) 가능</span></div>
+      <div class="wx-row"><span class="k">😷 미세먼지</span><span class="v">보통 · AQI 62, PM2.5 44㎍/㎥ (12/5 19:00 발표)</span></div>
+      <div class="wx-row"><span class="k">🧣 한마디</span><span class="v">내일 최고 1도까지 뚝 떨어져요. 패딩·목도리 꼭 챙기세요!</span></div>
+    </div>
+    <p class="wx-note">12/21~23 여행 날짜 예보는 아직 10일 밖이라 안 나와요. 출발 전에 최신으로 다시 알려줄게요.</p>
+    <p class="wx-src"><a href="https://developer.apple.com/weatherkit/data-source-attribution/" target="_blank" rel="noopener noreferrer"><span class="afl">&#xF8FF;</span> Weather</a> · 대기질 중국 대기질 실시간 air-level.com</p>
+  </section>
+
   <div class="friendbanner hidden" id="friendBanner"></div>
 
   <div class="hero">
@@ -514,6 +580,11 @@
   </section>
 
   <div class="notes" id="notesInline" style="margin-bottom:8px"></div>
+
+  <footer class="maker">
+    <p class="maker-name">만든 사람 · 심보경</p>
+    <p class="maker-note">정보 수정·추가 제보·문의는 <button type="button" class="mailbtn" id="mailBtn">ica13289@gmail.com</button>으로 편하게 보내주세요 <span class="maker-env">✉️</span></p>
+  </footer>
 </div>
 
 <!-- detail sheet -->
@@ -629,7 +700,7 @@ const PLACES = [
     ]
   },
   {
-    id:'xinxing', rat:4.5, ratBasis:'네이버 후기 3편 (구글 평점 없음)', ratWhy:'껍질 바삭·가성비 호평, 3일 중 두 번 방문 후기까지', cat:'food', nameKo:'신흥전승 오리구이', nameZh:'新兴传承烤鸭 (大连老街店)',
+    id:'xinxing', rat:4.5, ratBasis:'네이버 후기 3편 (구글 평점 없음)', ratWhy:'껍질 바삭·가성비 호평, 3일 중 두 번 방문 후기까지', img:'images/xinxing.jpg', imgCap:'갓 썬 베이징덕 · 사진 2tuss 블로그', cat:'food', nameKo:'신흥전승 오리구이', nameZh:'新兴传承烤鸭 (大连老街店)',
     addrZh:'辽宁省大连市中山区昆明街23号',
     lat:38.91844, lng:121.63768, prec:'주소 지오코딩 (구글 플레이스에도 등록)',
     mapsUrl:'https://maps.google.com/?cid=14206384058584342311',
@@ -640,7 +711,7 @@ const PLACES = [
       {t:'대련 2박3일 가족여행 — 신흥전승 오리 방문 (2026.9)', u:'https://m.blog.naver.com/youwon_park_/224397417632'}]
   },
   {
-    id:'mingji', rat:4.3, ratBasis:'네이버 후기 3편 (구글 평점 없음)', ratWhy:'바삭·촉촉하고 맵지 않다는 호평, 지점별 차이 주의', cat:'food', nameKo:'밍지 카오위 · 파빌리온점', nameZh:'鸣记脆皮烤鱼 (柏威年店)',
+    id:'mingji', rat:4.3, ratBasis:'네이버 후기 3편 (구글 평점 없음)', ratWhy:'바삭·촉촉하고 맵지 않다는 호평, 지점별 차이 주의', img:'images/mingji.jpg', imgCap:'취피카오위(烤鱼) · 사진 2tuss 블로그', cat:'food', nameKo:'밍지 카오위 · 파빌리온점', nameZh:'鸣记脆皮烤鱼 (柏威年店)',
     addrZh:'辽宁省大连市中山区中山路129-3号 柏威年 5층',
     lat:38.91791, lng:121.62707, prec:'쇼핑몰(柏威年) 좌표 · 매장은 5층',
     mapsUrl:'https://maps.google.com/?cid=8966042091850461306',
@@ -654,7 +725,7 @@ const PLACES = [
     ]
   },
   {
-    id:'qianhuchuan', rat:3.9, ratBasis:'네이버 후기 2편 (구글 평점 없음)', ratWhy:'성게덮밥·바지락 호평, 쭈꾸미·새우는 비추 — 호불호 갈림', cat:'food', nameKo:'천후촨 해산물 꼬치', nameZh:'千户川海鲜烧烤大牌档',
+    id:'qianhuchuan', rat:3.9, ratBasis:'네이버 후기 2편 (구글 평점 없음)', ratWhy:'성게덮밥·바지락 호평, 쭈꾸미·새우는 비추 — 호불호 갈림', img:'images/qianhuchuan.jpg', imgCap:'千户川 해산물 대패점 야경 · 사진 2tuss 블로그', cat:'food', nameKo:'천후촨 해산물 꼬치', nameZh:'千户川海鲜烧烤大牌档',
     addrZh:'辽宁省大连市中山区长江路28号 노보텔 1층',
     lat:38.920534, lng:121.644398, prec:'노보텔 호텔 좌표 기준 (매장은 1층)',
     mapsUrl:'https://maps.google.com/?cid=4130043000016019229',
@@ -793,7 +864,7 @@ const PLACES = [
     rev:[{t:'파빌리온 62층 62라운지 완벽 가이드 (2026.6)', u:'https://hiddenpictures.tistory.com/624'}]
   },
   {
-    id:'seesaw', rat:4.4, ratBasis:'네이버 후기 3편 (구글 평점 없음)', ratWhy:'동관지에 대표 카페, 커피 맛·쉴 자리 호평 — 다만 특별할 것까진 없다는 평도', cat:'cafe', nameKo:'시소커피 · 동관지에점', nameZh:'Seesaw Coffee (东关街店)',
+    id:'seesaw', rat:4.4, ratBasis:'네이버 후기 3편 (구글 평점 없음)', ratWhy:'동관지에 대표 카페, 커피 맛·쉴 자리 호평 — 다만 특별할 것까진 없다는 평도', img:'images/seesaw.jpg', imgCap:'시소커피 동관지에점 · 사진 diyoungishere 블로그', cat:'cafe', nameKo:'시소커피 · 동관지에점', nameZh:'Seesaw Coffee (东关街店)',
     addrZh:'辽宁省大连市西岗区 东关街历史文化街区',
     lat:38.92002, lng:121.621891, prec:'거리(东关街) 기준 좌표 · 매장 위치는 현장 확인',
     mapsUrl:null,
@@ -819,7 +890,7 @@ const PLACES = [
     rev:[{t:'대련 갤러리아 홀리랜드 수건케이크 후기 (2025.12)', u:'https://arohahero.tistory.com/174'}]
   },
   {
-    id:'guyu', rat:4.0, ratBasis:'네이버 후기 1편 (구글 평점 없음)', ratWhy:'빵 맛·입구 비주얼 호평, 내부 좌석이 적은 점은 아쉬움', cat:'cafe', nameKo:'구위 자오스 빵집', nameZh:'谷予朝食面包',
+    id:'guyu', rat:4.0, ratBasis:'네이버 후기 1편 (구글 평점 없음)', ratWhy:'빵 맛·입구 비주얼 호평, 내부 좌석이 적은 점은 아쉬움', img:'images/guyu.jpg', imgCap:'OTHER.Y 외관 · 사진 juho524 블로그', cat:'cafe', nameKo:'구위 자오스 빵집', nameZh:'谷予朝食面包',
     addrZh:'辽宁省大连市中山区 南山路 일대 (정확한 번지 미확인)',
     lat:null, lng:null, prec:'위치 미확인 (지도 핀 없음)',
     mapsUrl:null,
@@ -830,7 +901,7 @@ const PLACES = [
     rev:[{t:'대련 가볼만한곳 Best 7 — 감성조식베이커리 (2025.12)', u:'https://m.blog.naver.com/juho524/224098143913'}]
   },
   {
-    id:'fruit', rat:4.5, ratBasis:'네이버 후기 1편 (구글 평점 없음)', ratWhy:'깨끗하고 과일 퀄리티 높아 매일 방문했다는 후기, 하미과·적용과 추천', cat:'cafe', nameKo:'과일가게 수이궈짠 · 톈진제점', nameZh:'水果赞 (天津街店)',
+    id:'fruit', rat:4.5, ratBasis:'네이버 후기 1편 (구글 평점 없음)', ratWhy:'깨끗하고 과일 퀄리티 높아 매일 방문했다는 후기, 하미과·적용과 추천', img:'images/fruit.jpg', imgCap:'과일 진열 · 사진 jyangi_i 블로그', cat:'cafe', nameKo:'과일가게 수이궈짠 · 톈진제점', nameZh:'水果赞 (天津街店)',
     addrZh:'辽宁省大连市中山区 天津街 일대 (水果赞 天津街店 · 정확한 번지 미확인)',
     lat:null, lng:null, prec:'위치 미확인 (지도 핀 없음)',
     mapsUrl:null,
@@ -901,7 +972,7 @@ const PLACES = [
 
   /* ---------------- 미용실 ---------------- */
   {
-    id:'favis', rat:4.3, ratBasis:'네이버 후기 2편 (구글 평점 없음)', ratWhy:'헤드스파 60분 만족도 높음, 롤빗 스타일링은 아쉬움', cat:'hair', nameKo:'FAVIS 바이 리밍글 (헤드스파)', nameZh:'FAVIS by ReMINGLE (大连时代广场店)',
+    id:'favis', rat:4.3, ratBasis:'네이버 후기 2편 (구글 평점 없음)', ratWhy:'헤드스파 60분 만족도 높음, 롤빗 스타일링은 아쉬움', img:'images/favis.jpg', imgCap:'FAVIS by ReMINGLE 매장 · 사진 my2reh 블로그', cat:'hair', nameKo:'FAVIS 바이 리밍글 (헤드스파)', nameZh:'FAVIS by ReMINGLE (大连时代广场店)',
     addrZh:'辽宁省大连市中山区人民路50号 时代广场(Times Square) 2층 · 토리버치 매장 옆',
     lat:38.92425, lng:121.650158, prec:'타임스스퀘어 건물 좌표 · 매장은 2층',
     mapsUrl:'https://maps.google.com/?cid=16782355424567413360',
@@ -957,7 +1028,7 @@ const PLACES = [
 
   /* ---------------- 스파 ---------------- */
   {
-    id:'mantang', rat:4.6, ratBasis:'네이버 후기 3편 (구글 평점 없음)', ratWhy:'시설·과일·영화관 호평 만장일치, 입장료는 쿠폰이 필수', cat:'spa', nameKo:'만탕취안 (漫汤泉)', nameZh:'漫汤泉',
+    id:'mantang', rat:4.6, ratBasis:'네이버 후기 3편 (구글 평점 없음)', ratWhy:'시설·과일·영화관 호평 만장일치, 입장료는 쿠폰이 필수', img:'images/mantang.jpg', imgCap:'漫汤泉 내부 · 사진 aaaaaa0113 블로그', cat:'spa', nameKo:'만탕취안 (漫汤泉)', nameZh:'漫汤泉',
     addrZh:'辽宁省大连市中山区长江东路13号、15号 (中信丰悦城 4号楼 B1–2层)',
     lat:38.924586, lng:121.662509, prec:'中信丰悦城 건물 좌표 (지하철 港湾广场역 D출구)',
     mapsUrl:null,
@@ -971,7 +1042,7 @@ const PLACES = [
     ]
   },
   {
-    id:'shuijie', rat:4.2, ratBasis:'네이버 후기 1편 (구글 평점 없음)', ratWhy:'온천+찜질 59위안 실속형 호평, 시설은 오래된 편', cat:'spa', nameKo:'수이제 온천생활관', nameZh:'水街温泉生活馆 (嘉和大厦B座店)',
+    id:'shuijie', rat:4.2, ratBasis:'네이버 후기 1편 (구글 평점 없음)', ratWhy:'온천+찜질 59위안 실속형 호평, 시설은 오래된 편', img:'images/shuijie.jpg', imgCap:'水街 温泉生活馆 · 사진 juho524 블로그', cat:'spa', nameKo:'수이제 온천생활관', nameZh:'水街温泉生活馆 (嘉和大厦B座店)',
     addrZh:'辽宁省大连市中山区鲁迅路29-5号 嘉和大厦 B座 5楼',
     lat:38.91942, lng:121.65496, prec:'주소 지오코딩 (루쉰로 29-5)',
     mapsUrl:null,
@@ -994,7 +1065,7 @@ const PLACES = [
 
   /* ---------------- 마사지 ---------------- */
   {
-    id:'zoia', rat:4.6, ratBasis:'네이버 후기 2편 (구글 평점 없음)', ratWhy:'시설·프로젝터·무료 간식 호평, 재방문 100% 후기', cat:'massage', nameKo:'Zoia 卓亚养生 SPA', nameZh:'如壹·卓亚养生SPA按摩馆 (Zioa)',
+    id:'zoia', rat:4.6, ratBasis:'네이버 후기 2편 (구글 평점 없음)', ratWhy:'시설·프로젝터·무료 간식 호평, 재방문 100% 후기', img:'images/zoia.jpg', imgCap:'Zoia 룸 · 사진 jeeeunan 블로그', cat:'massage', nameKo:'Zoia 卓亚养生 SPA', nameZh:'如壹·卓亚养生SPA按摩馆 (Zioa)',
     addrZh:'노보텔 다롄 중산광장(长江路28号)과 같은 건물 2층 · 입구 다름 (매장 자체 번지는 미확인)',
     lat:38.920534, lng:121.644398, prec:'노보텔 건물 좌표 · 2층',
     mapsUrl:'https://maps.google.com/?cid=4130043000016019229',
@@ -1007,7 +1078,7 @@ const PLACES = [
     ]
   },
   {
-    id:'miaoshoutang', rat:4.3, ratBasis:'티스토리 후기 1편 (2026.12)', ratWhy:'야경·24시간 운영 호평, 간판이 작고 충전 유도는 주의', cat:'massage', nameKo:'먀오서우탕 (파빌리온점)', nameZh:'妙手堂·推拿·足道·经络SPA (柏威年店)',
+    id:'miaoshoutang', rat:4.3, ratBasis:'티스토리 후기 1편 (2026.12)', ratWhy:'야경·24시간 운영 호평, 간판이 작고 충전 유도는 주의', img:'images/miaoshoutang.jpg', imgCap:'妙手堂 룸 · 사진 chaosinder 티스토리', cat:'massage', nameKo:'먀오서우탕 (파빌리온점)', nameZh:'妙手堂·推拿·足道·经络SPA (柏威年店)',
     addrZh:'辽宁省大连市中山区中山路129-3号 柏威年 인근 고층건물 35층 3501호 (정확한 번지 미확인)',
     lat:38.91791, lng:121.62707, prec:'파빌리온 인근 건물 좌표 · 35층',
     mapsUrl:null,
@@ -1017,7 +1088,7 @@ const PLACES = [
     rev:[{t:'따종디엔핑 할인으로 다녀온 묘수당 후기 (2026.12)', u:'https://chaosinder.tistory.com/71'}]
   },
   {
-    id:'xinyejian', rat:4.4, ratBasis:'네이버 후기 2편 (구글 평점 없음)', ratWhy:'대련에서 받은 마사지 중 가장 좋았다는 호평, 밤 9시 이후 한산', cat:'massage', nameKo:'신예젠 족도 (민주광장점)', nameZh:'心野涧足道 (民主广场店)',
+    id:'xinyejian', rat:4.4, ratBasis:'네이버 후기 2편 (구글 평점 없음)', ratWhy:'대련에서 받은 마사지 중 가장 좋았다는 호평, 밤 9시 이후 한산', img:'images/xinyejian.jpg', imgCap:'心野涧足道 민주광장점 · 사진 ssoo_hui 블로그', cat:'massage', nameKo:'신예젠 족도 (민주광장점)', nameZh:'心野涧足道 (民主广场店)',
     addrZh:'辽宁省大连市中山区长江路128号',
     lat:38.92608, lng:121.64192, prec:'주소 지오코딩 (장강로 128)',
     mapsUrl:null,
@@ -1028,7 +1099,7 @@ const PLACES = [
       {t:'대련 마사지 4곳 비교 — 심야간족도 (2026.8)', u:'https://m.blog.naver.com/hohoj1/224392744920'}]
   },
   {
-    id:'oudi', rat:3.6, ratBasis:'네이버 후기 3편 (구글 평점 없음)', ratWhy:'체계적·한국어 메뉴 호평 vs 4명 중 3명 불만족 — 평가가 크게 갈림', cat:'massage', nameKo:'어우디 족도 (중산광장점)', nameZh:'鸥迪足道 (中山广场店)',
+    id:'oudi', rat:3.6, ratBasis:'네이버 후기 3편 (구글 평점 없음)', ratWhy:'체계적·한국어 메뉴 호평 vs 4명 중 3명 불만족 — 평가가 크게 갈림', img:'images/oudi.jpg', imgCap:'鸥迪足道 중산광장점 · 사진 un_a1004 블로그', cat:'massage', nameKo:'어우디 족도 (중산광장점)', nameZh:'鸥迪足道 (中山广场店)',
     addrZh:'辽宁省大连市中山区解放街9号 万达大厦 1층 공용부',
     lat:38.91793, lng:121.64614, prec:'주소 지오코딩 (지에팡제 9호 완다빌딩)',
     mapsUrl:null,
@@ -1044,7 +1115,7 @@ const PLACES = [
     ]
   },
   {
-    id:'shuyuan', rat:4.3, ratBasis:'네이버 후기 1편 (구글 평점 없음)', ratWhy:'1시간 80위안 가성비·친절 호평, 오피스텔 2502호 찾기 주의', cat:'massage', nameKo:'수위안 마사지 (청니8호)', nameZh:'舒元·按摩养生',
+    id:'shuyuan', rat:4.3, ratBasis:'네이버 후기 1편 (구글 평점 없음)', ratWhy:'1시간 80위안 가성비·친절 호평, 오피스텔 2502호 찾기 주의', img:'images/shuyuan.jpg', imgCap:'舒元 마사지 룸 · 사진 rhdwnqkrwltn 블로그', cat:'massage', nameKo:'수위안 마사지 (청니8호)', nameZh:'舒元·按摩养生',
     addrZh:'辽宁省大连市中山区青泥街8号 (丽兹호텔) 아파트 엘리베이터 2502호',
     lat:38.91786, lng:121.63488, prec:'거리 지오코딩 (칭니제 8호)',
     mapsUrl:null,
@@ -1054,7 +1125,7 @@ const PLACES = [
     rev:[{t:'대련 마사지·헤드스파·네일 총정리 (2026.9)', u:'https://m.blog.naver.com/rhdwnqkrwltn/224423162219'}]
   },
   {
-    id:'xiyuan', rat:4.0, ratBasis:'네이버 후기 1편 (구글 평점 없음)', ratWhy:'두피 케어 만족·잠이 솔솔, 드라이·스타일링은 없음', cat:'massage', nameKo:'시위안 두피 케어 (헤드스파)', nameZh:'熹源·头皮头疗疗愈空间 (大连裕景店)',
+    id:'xiyuan', rat:4.0, ratBasis:'네이버 후기 1편 (구글 평점 없음)', ratWhy:'두피 케어 만족·잠이 솔솔, 드라이·스타일링은 없음', img:'images/xiyuan.jpg', imgCap:'熹源 두피 케어 룸 · 사진 rhdwnqkrwltn 블로그', cat:'massage', nameKo:'시위안 두피 케어 (헤드스파)', nameZh:'熹源·头皮头疗疗愈空间 (大连裕景店)',
     addrZh:'辽宁省大连市中山区大公街7号 大连中心·裕景 裕濠座',
     lat:38.91802, lng:121.62784, prec:'유호좌 건물 좌표',
     mapsUrl:null,
@@ -1064,7 +1135,7 @@ const PLACES = [
     rev:[{t:'대련 마사지·헤드스파·네일 총정리 (2026.9)', u:'https://m.blog.naver.com/rhdwnqkrwltn/224423162219'}]
   },
   {
-    id:'suxi', rat:3.9, ratBasis:'네이버 후기 2편 (구글 평점 없음)', ratWhy:'아늑한 2인실·동물 호평 vs 기본만 해준다는 가족 후기', cat:'massage', nameKo:'SUXI 수시 두피 케어 (헤드스파)', nameZh:'素熙 古法疗愈头疗',
+    id:'suxi', rat:3.9, ratBasis:'네이버 후기 2편 (구글 평점 없음)', ratWhy:'아늑한 2인실·동물 호평 vs 기본만 해준다는 가족 후기', img:'images/suxi.jpg', imgCap:'SUXI 세면대 · 사진 syujin27 블로그', cat:'massage', nameKo:'SUXI 수시 두피 케어 (헤드스파)', nameZh:'素熙 古法疗愈头疗',
     addrZh:'辽宁省大连市中山区 大连中心·裕景 裕津座 3单元 4204室',
     lat:38.91732, lng:121.62949, prec:'유진좌(裕津座) 건물 좌표 · 42층 4204호',
     mapsUrl:null,
@@ -1075,7 +1146,7 @@ const PLACES = [
       {t:'가족 4인 방문 — 수시 헤어스파 후기 (2026.9)', u:'https://m.blog.naver.com/youwon_park_/224397417632'}]
   },
   {
-    id:'taihe', rat:4.5, ratBasis:'네이버 후기 1편 (2026.8)', ratWhy:'일주일 머릿결이 찰랑일 정도로 만족, 예약은 위챗', cat:'massage', nameKo:'태허환희 두피관리 (헤드스파)', nameZh:'太和欢喜头道·养身SPA',
+    id:'taihe', rat:4.5, ratBasis:'네이버 후기 1편 (2026.8)', ratWhy:'일주일 머릿결이 찰랑일 정도로 만족, 예약은 위챗', img:'images/taihe.jpg', imgCap:'太和欢喜 간판 · 사진 winterendezvous 블로그', cat:'massage', nameKo:'태허환희 두피관리 (헤드스파)', nameZh:'太和欢喜头道·养身SPA',
     addrZh:'辽宁省大连市中山区港盛路39号1门 (지하철 2호선 东港역 A출구 도보 310m)',
     lat:38.92754, lng:121.67916, prec:'거리 지오코딩(港盛路) · 동항역 A출구 도보 310m 기준',
     mapsUrl:null,
@@ -1085,7 +1156,7 @@ const PLACES = [
     rev:[{t:'대련 헤드스파 太和欢喜头道 후기 (2026.8)', u:'https://m.blog.naver.com/winterendezvous/224387808251'}]
   },
   {
-    id:'zhengyuan', rat:4.4, ratBasis:'네이버 후기 3편 (구글 평점 없음)', ratWhy:'한국어 메뉴판·가성비 호평, 다음 날 또 방문했다는 후기', cat:'massage', nameKo:'정원원 발마사지 (톈시점)', nameZh:'郑远元专业修脚房 (中山路天禧店)',
+    id:'zhengyuan', rat:4.4, ratBasis:'네이버 후기 3편 (구글 평점 없음)', ratWhy:'한국어 메뉴판·가성비 호평, 다음 날 또 방문했다는 후기', img:'images/zhengyuan.jpg', imgCap:'郑远元 톈시점 · 사진 yoonsh92 블로그', cat:'massage', nameKo:'정원원 발마사지 (톈시점)', nameZh:'郑远元专业修脚房 (中山路天禧店)',
     addrZh:'辽宁省大连市中山区中山路102号 1层1号 (러시아거리 근처)',
     lat:38.91872, lng:121.63539, prec:'주소 지오코딩(중산로 102호)',
     mapsUrl:null,
@@ -1099,7 +1170,7 @@ const PLACES = [
     ]
   },
   {
-    id:'dongguanjie', rat:4.6, ratBasis:'네이버 후기 5편+ (구글 평점 없음)', ratWhy:'"대련의 성수동" — 소품샵이 모여 있어 여행 필수 코스로 꼽히고, 저녁 조명이 예쁘다는 평', cat:'gift', nameKo:'동관지에 소품샵 거리', nameZh:'东关街 (동관지에)',
+    id:'dongguanjie', rat:4.6, ratBasis:'네이버 후기 5편+ (구글 평점 없음)', ratWhy:'"대련의 성수동" — 소품샵이 모여 있어 여행 필수 코스로 꼽히고, 저녁 조명이 예쁘다는 평', img:'images/dongguanjie.jpg', imgCap:'동관지에 거리 · 사진 diyoungishere 블로그', cat:'gift', nameKo:'동관지에 소품샵 거리', nameZh:'东关街 (동관지에)',
     addrZh:'辽宁省大连市西岗区 东关街 일대',
     lat:38.92002, lng:121.621891, prec:'구글 지도 · 동관지에 거리 좌표(가게별 ±100m)',
     mapsUrl:'https://www.google.com/maps/search/?api=1&query=38.92002,121.621891',
@@ -1114,7 +1185,7 @@ const PLACES = [
     ]
   },
   {
-    id:'blanbunny', rat:4.5, ratBasis:'네이버 후기 2편 (구글 평점 없음)', ratWhy:'시음 후 구매·한국어 표기·패키지 예뻐 선물용으로 호평, 가격은 55위안부터', cat:'gift', nameKo:'블랜버니 · 동관지에점 (차 선물)', nameZh:'布兰兔的植物庄园 (东关街店)',
+    id:'blanbunny', rat:4.5, ratBasis:'네이버 후기 2편 (구글 평점 없음)', ratWhy:'시음 후 구매·한국어 표기·패키지 예뻐 선물용으로 호평, 가격은 55위안부터', img:'images/blanbunny.jpg', imgCap:'布兰兔의植物庄园 · 사진 diyoungishere 블로그', cat:'gift', nameKo:'블랜버니 · 동관지에점 (차 선물)', nameZh:'布兰兔的植物庄园 (东关街店)',
     addrZh:'辽宁省大连市西岗区 东关街 내 (정확한 호수 미확인)',
     lat:38.92002, lng:121.621891, prec:'동관지에 거리 좌표(매장 ±100m)',
     mapsUrl:'https://www.google.com/maps/search/?api=1&query=38.92002,121.621891',
@@ -1127,7 +1198,7 @@ const PLACES = [
     ]
   },
   {
-    id:'momicafe', rat:4.5, ratBasis:'네이버 후기 2편 (구글 평점 없음)', ratWhy:'마그넷·키링 디자인이 안 뻔하고 가격이 착하다는 평, 포토존도 있음', cat:'gift', nameKo:'모미카페 · 猫的天空之城 (동방수성점)', nameZh:'猫的天空之城概念书店 (东方水城店)',
+    id:'momicafe', rat:4.5, ratBasis:'네이버 후기 2편 (구글 평점 없음)', ratWhy:'마그넷·키링 디자인이 안 뻔하고 가격이 착하다는 평, 포토존도 있음', img:'images/momicafe.jpg', imgCap:'猫空书店 동방수성점 · 사진 sally-li 블로그', cat:'gift', nameKo:'모미카페 · 猫的天空之城 (동방수성점)', nameZh:'猫的天空之城概念书店 (东方水城店)',
     addrZh:'辽宁省大连市中山区港浦路20号 东方水城 B16',
     lat:38.92617, lng:121.68525, prec:'동방수성(海昌·东方水城) 좌표 · B16 매장 ±100m',
     mapsUrl:'https://www.google.com/maps/search/?api=1&query=38.92617,121.68525',
@@ -1140,7 +1211,7 @@ const PLACES = [
     ]
   },
   {
-    id:'miniso', rat:4.4, ratBasis:'네이버 후기 3편 · 구글 몰 평점 4.6(51)', ratWhy:'저렴한 가격에 캐릭터 소품이 많아 기념품으로 호평, 사람 많고 품절은 단점', cat:'gift', nameKo:'미니소 · 파빌리온점', nameZh:'名创优品 (柏威年店)',
+    id:'miniso', rat:4.4, ratBasis:'네이버 후기 3편 · 구글 몰 평점 4.6(51)', ratWhy:'저렴한 가격에 캐릭터 소품이 많아 기념품으로 호평, 사람 많고 품절은 단점', img:'images/miniso.jpg', imgCap:'미니소 치이카와 굿즈 · 사진 izwithhappies 블로그', cat:'gift', nameKo:'미니소 · 파빌리온점', nameZh:'名创优品 (柏威年店)',
     addrZh:'辽宁省大连市中山区中山路129-3号 柏威年 B1',
     lat:38.91791, lng:121.627066, prec:'파빌리온 몰 좌표 · 지하 1층',
     mapsUrl:'https://www.google.com/maps/search/?api=1&query=38.91791,121.627066',
@@ -1154,7 +1225,7 @@ const PLACES = [
     ]
   },
   {
-    id:'kkv', rat:4.4, ratBasis:'네이버 후기 3편 · 구글 몰 평점 4.6(51)', ratWhy:'문구·간식·화장품·굿즈까지 "없는 게 없다"는 평, 가격대 낮음', cat:'gift', nameKo:'KKV · 파빌리온점', nameZh:'KKV (柏威年店)',
+    id:'kkv', rat:4.4, ratBasis:'네이버 후기 3편 · 구글 몰 평점 4.6(51)', ratWhy:'문구·간식·화장품·굿즈까지 "없는 게 없다"는 평, 가격대 낮음', img:'images/kkv.jpg', imgCap:'KKV 진열대 · 사진 izwithhappies 블로그', cat:'gift', nameKo:'KKV · 파빌리온점', nameZh:'KKV (柏威年店)',
     addrZh:'辽宁省大连市中山区中山路129-3号 柏威年 3층',
     lat:38.91791, lng:121.627066, prec:'파빌리온 몰 좌표 · 3층',
     mapsUrl:'https://www.google.com/maps/search/?api=1&query=38.91791,121.627066',
@@ -1168,7 +1239,7 @@ const PLACES = [
     ]
   },
   {
-    id:'popmart', rat:4.2, ratBasis:'네이버 후기 1편 · 구글 몰 평점 4.6(51)', ratWhy:'피규어 퀄리티는 확실하다는 평, 가격은 비싼 편·랜덤뽑기 위주', cat:'gift', nameKo:'팝마트 · 파빌리온점', nameZh:'泡泡玛特 (柏威年店)',
+    id:'popmart', rat:4.2, ratBasis:'네이버 후기 1편 · 구글 몰 평점 4.6(51)', ratWhy:'피규어 퀄리티는 확실하다는 평, 가격은 비싼 편·랜덤뽑기 위주', img:'images/popmart.jpg', imgCap:'POP MART 파빌리온 4층 · 사진 izwithhappies 블로그', cat:'gift', nameKo:'팝마트 · 파빌리온점', nameZh:'泡泡玛特 (柏威年店)',
     addrZh:'辽宁省大连市中山区中山路129-3号 柏威年 4층',
     lat:38.91791, lng:121.627066, prec:'파빌리온 몰 좌표 · 4층',
     mapsUrl:'https://www.google.com/maps/search/?api=1&query=38.91791,121.627066',
@@ -1180,7 +1251,7 @@ const PLACES = [
     ]
   },
   {
-    id:'bearbook', rat:4.3, ratBasis:'네이버 후기 1편 (구글 평점 없음)', ratWhy:'작가가 직접 그린 일러스트 기념품 — 러시아거리에서 특색 있는 마그넷', cat:'gift', flag:'2024년 후기', nameKo:'곰돌이 서점 (러시아거리)', nameZh:'熊孩子书店 (连海街店)',
+    id:'bearbook', rat:4.3, ratBasis:'네이버 후기 1편 (구글 평점 없음)', ratWhy:'작가가 직접 그린 일러스트 기념품 — 러시아거리에서 특색 있는 마그넷', img:'images/bearbook.jpg', imgCap:'熊孩子书店 · 사진 juho524 블로그', cat:'gift', flag:'2024년 후기', nameKo:'곰돌이 서점 (러시아거리)', nameZh:'熊孩子书店 (连海街店)',
     addrZh:'辽宁省大连市西岗区 连海街 (러시아풍정거리 내)',
     lat:38.9276, lng:121.636648, prec:'러시아풍정거리 좌표(매장 ±100m)',
     mapsUrl:'https://www.google.com/maps/search/?api=1&query=38.9276,121.636648',
@@ -1192,7 +1263,7 @@ const PLACES = [
     ]
   },
   {
-    id:'naiwan', rat:4.6, ratBasis:'네이버 후기 2편 (구글 평점 없음)', ratWhy:'추나·괄사 만족도 높고 다시 가고 싶다는 평 2편', cat:'massage', nameKo:'나이완 추나 마사지 (파빌리온점)', nameZh:'奈晚推拿·按摩新养生 (柏威年店)',
+    id:'naiwan', rat:4.6, ratBasis:'네이버 후기 2편 (구글 평점 없음)', ratWhy:'추나·괄사 만족도 높고 다시 가고 싶다는 평 2편', img:'images/naiwan.jpg', imgCap:'奈晚推拿 2503호 · 사진 kimyj0932 블로그', cat:'massage', nameKo:'나이완 추나 마사지 (파빌리온점)', nameZh:'奈晚推拿·按摩新养生 (柏威年店)',
     addrZh:'辽宁省大连市中山区 柏威年 쇼핑몰 바로 뒤 오피스텔 25층 (정확한 호수는 예약 채팅에서 확인)',
     lat:38.91791, lng:121.62707, prec:'파빌리온 인근 오피스텔 건물 좌표 · 25층',
     mapsUrl:null,
@@ -2937,6 +3008,25 @@ function savePlaceFromDraft(){
 const PUBLIC_BASE_URL = 'https://neogulmen.github.io/dalian-travel-map-Public-/';
 /* 배포된 웹(GitHub Pages)에서는 앱 전용 임베드 지도 경로가 없어 링크로 대신한다 */
 const IS_PUBLIC_WEB = (typeof location!=='undefined') && /github\.io$/i.test(String(location.hostname||''));
+
+/* ---------- 문의 메일: 웹(Pages)은 mailto 링크, 앱 화면은 주소 복사 ---------- */
+(function wireMailButton(){
+  let btn = null;
+  try{ btn = document.getElementById('mailBtn'); }catch(e){}
+  if(!btn) return;
+  if(IS_PUBLIC_WEB){
+    try{
+      const a = document.createElement('a');
+      a.className = 'mailbtn'; a.id = 'mailBtn';
+      a.href = 'mailto:ica13289@gmail.com';
+      a.textContent = 'ica13289@gmail.com';
+      if(btn.parentNode && btn.parentNode.replaceChild){ btn.parentNode.replaceChild(a, btn); return; }
+    }catch(e){}
+  }
+  btn.addEventListener('click', ()=>{
+    copyText('ica13289@gmail.com', '메일 주소를 복사했어요 — 메일 앱에 붙여넣어 보내주세요');
+  });
+})();
 const B64C = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const DAY_LIST = ['', '12/21','12/22','12/23'];
 
