@@ -1833,7 +1833,8 @@ function renderMap(){
   paintMap(v.bounds, v.scale, v.label);
   renderLegend();
   renderMapLinks();
-  document.querySelectorAll('#mapbtns button').forEach(b=>b.classList.toggle('on', b.dataset.view===state.view));
+  const shown = (state.view==='fit' && !PLACES.some(p=>isFav(p.id))) ? 'hotel' : state.view;
+  document.querySelectorAll('#mapbtns button').forEach(b=>b.classList.toggle('on', b.dataset.view===shown));
 }
 
 function setMapView(mode){
