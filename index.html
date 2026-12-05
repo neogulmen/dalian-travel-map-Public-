@@ -1,0 +1,3472 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>대련! 여행 미니맵</title>
+<style>
+  :root{
+    color-scheme: light dark;
+    --paper:#F7F1E5; --paper2:#EFE6D5; --card:#FFFDF7; --ink:#1D2930; --ink2:#5C6B72;
+    --line:#D8CCB8; --line2:#E7DECB;
+    --accent:#BE4E2A; --accent-soft:#F3DCCF; --teal:#2B6E6A;
+    --c-food:#BE4E2A; --c-cafe:#8E5A2E; --c-makeup:#A5447D; --c-hair:#6B57A4; --c-nail:#A8821F; --c-spa:#2B7C88; --c-massage:#4C7739; --c-gift:#A8455C;
+    --shadow:0 10px 30px rgba(60,44,24,.10), 0 2px 6px rgba(60,44,24,.06);
+    --r:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#121A1E; --paper2:#18232A; --card:#1A262C; --ink:#EFE7D7; --ink2:#9FAEAE;
+      --line:#2C3B42; --line2:#233138;
+      --accent:#E2784E; --accent-soft:#3A2519; --teal:#5FB7AE;
+      --c-food:#E2784E; --c-cafe:#CFA070; --c-makeup:#D07AB0; --c-hair:#9C8BD6; --c-nail:#D6B056; --c-spa:#5BB6C4; --c-massage:#84B36A; --c-gift:#E4879B;
+      --shadow:0 12px 30px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    font-size:15px; line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(28px + env(safe-area-inset-bottom));
+    overflow-x:hidden;
+  }
+  h1,h2,h3{font-family:Hahmlet, Pretendard, serif; margin:0; letter-spacing:-.02em; font-weight:800}
+  button{font-family:inherit; font-size:inherit; color:inherit; cursor:pointer}
+  a{color:var(--teal)}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 16px}
+  .mono{font-family:"JetBrains Mono", ui-monospace, monospace}
+
+  /* ---------- header ---------- */
+  header.top{padding:18px 0 0}
+  .eyebrow{display:flex; align-items:center; gap:8px; font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--ink2)}
+  .eyebrow::before{content:""; width:26px; height:1px; background:var(--accent)}
+  h1{font-size:clamp(30px,7.6vw,44px); line-height:1.08; margin:8px 0 6px}
+  h1 .zh{display:block; font-family:"Bodoni Moda", serif; font-size:.42em; letter-spacing:.32em; color:var(--ink2); font-weight:400; margin-top:8px}
+  .lede{color:var(--ink2); font-size:14px; max-width:46ch}
+
+  .anchor{
+    margin:16px 0 0; display:flex; gap:12px; align-items:center;
+    background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+    padding:12px 14px; box-shadow:var(--shadow);
+  }
+  .anchor .star{flex:0 0 auto; width:38px; height:38px; border-radius:12px; display:grid; place-items:center;
+    background:var(--accent); color:#fff; font-size:17px}
+  .anchor b{font-size:14.5px; display:block; line-height:1.3}
+  .anchor span{font-size:12px; color:var(--ink2); display:block; line-height:1.4}
+  .anchor .dates{margin-left:auto; text-align:right; font-size:11.5px; color:var(--ink2); white-space:nowrap}
+  .anchor .dates b{font-family:"Bodoni Moda",serif; font-size:15px; color:var(--ink)}
+  .fxnote{margin:12px 0 0; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    font-size:12px; color:var(--ink2); line-height:1.45}
+  .fxnote .rate{display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line);
+    background:var(--card); border-radius:100px; padding:5px 11px; color:var(--ink)}
+  .fxnote .rate b{font-family:"JetBrains Mono", ui-monospace, monospace; font-weight:600; font-size:11.5px; letter-spacing:-.01em}
+
+  .hero{margin:16px -16px 0; position:relative; overflow:hidden; border-radius:0}
+  .hero img{width:100%; height:clamp(140px,32vw,240px); object-fit:cover; display:block; filter:saturate(.95)}
+  .hero .cap{position:absolute; left:16px; right:16px; bottom:8px; font-size:10.5px; color:#fff; text-shadow:0 1px 6px rgba(0,0,0,.7)}
+  @media (min-width:840px){ .hero{border-radius:var(--r); margin:16px 0 0} }
+
+  /* ---------- sticky filters ---------- */
+  .sticky{position:sticky; top:0; z-index:40; margin-top:14px; padding:10px 0 8px;
+    background:linear-gradient(var(--paper) 72%, transparent); backdrop-filter:blur(8px)}
+  .chips{display:flex; gap:7px; overflow-x:auto; padding:2px 16px 6px; margin:0 -16px; scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto; border:1px solid var(--line); background:var(--card); color:var(--ink2);
+    padding:8px 13px; border-radius:100px; font-size:13px; white-space:nowrap; transition:.15s}
+  .chip b{font-weight:600; color:inherit; opacity:.65; font-size:11.5px; margin-left:3px}
+  .chip.on{background:var(--ink); color:var(--paper); border-color:var(--ink)}
+  .chip.on b{opacity:.8}
+  .subrow{display:flex; align-items:center; gap:10px; padding:4px 0 0; flex-wrap:wrap}
+  .toggle{display:inline-flex; align-items:center; gap:7px; font-size:12.5px; color:var(--ink2);
+    border:1px solid var(--line); background:var(--card); padding:6px 11px; border-radius:100px}
+  .toggle.on{color:var(--accent); border-color:var(--accent)}
+  .toggle .dot{width:9px;height:9px;border-radius:50%;background:var(--line)}
+  .toggle.on .dot{background:var(--accent)}
+  .seg{display:flex; gap:4px; margin-left:auto; background:var(--paper2); border-radius:100px; padding:3px}
+  .seg button{border:0; background:transparent; padding:6px 13px; border-radius:100px; font-size:12.5px; color:var(--ink2)}
+  .seg button.on{background:var(--card); color:var(--ink); box-shadow:0 1px 4px rgba(0,0,0,.08)}
+
+  /* ---------- map ---------- */
+  .mapcard{background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); overflow:hidden; margin-top:6px}
+  .maphead{display:flex; align-items:center; gap:8px; padding:12px 14px 6px}
+  .maphead h2{font-size:15px}
+  .maphead .hint{font-size:11px; color:var(--ink2); margin-left:auto; text-align:right; max-width:56%}
+  .mapbtns{display:flex; gap:6px; padding:2px 12px 10px; overflow-x:auto; scrollbar-width:none}
+  .mapbtns::-webkit-scrollbar{display:none}
+  .mapbtns button{flex:0 0 auto; font-size:12px; font-weight:600; padding:7px 12px; border-radius:100px; border:1px solid var(--line); background:transparent; color:var(--ink2)}
+  .mapbtns button.on{background:var(--ink); border-color:var(--ink); color:var(--paper)}
+  .mapwrap{position:relative; background:var(--paper2); border-top:1px solid var(--line2)}
+  .mapscroll{overflow:auto; height:clamp(430px,108vw,560px); -webkit-overflow-scrolling:touch; overscroll-behavior:contain; scrollbar-width:thin}
+  .mapscroll::-webkit-scrollbar{height:7px;width:7px}
+  svg.map{display:block; background:
+      radial-gradient(circle at 18% 24%, rgba(43,110,106,.13), transparent 52%),
+      radial-gradient(circle at 82% 70%, rgba(190,78,42,.10), transparent 48%),
+      repeating-linear-gradient(0deg, transparent 0 39px, rgba(0,0,0,.045) 39px 40px),
+      repeating-linear-gradient(90deg, transparent 0 39px, rgba(0,0,0,.045) 39px 40px);
+  }
+  .mapctl{position:absolute; right:10px; bottom:12px; display:flex; flex-direction:column; gap:6px; z-index:3}
+  .mapctl button{width:42px;height:42px;border-radius:13px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:19px; font-weight:700; line-height:1; display:grid;place-items:center; box-shadow:0 3px 12px rgba(20,15,8,.18)}
+  .mapctl button.fit{width:auto; padding:0 13px; height:38px; font-size:12px; font-weight:700}
+  .mapctl button:active{transform:scale(.96)}
+  .mapmode{position:absolute; left:10px; bottom:12px; z-index:3; font-size:11px; font-weight:600; color:var(--ink2);
+    background:var(--card); border:1px solid var(--line); border-radius:100px; padding:5px 11px; box-shadow:0 2px 8px rgba(20,15,8,.10)}
+  .pinslayer{cursor:pointer}
+  .legend{display:flex; gap:12px; flex-wrap:wrap; padding:10px 14px; font-size:11.5px; color:var(--ink2); border-top:1px solid var(--line2)}
+  .legend i{display:inline-block; width:10px;height:10px;border-radius:50%; margin-right:5px; vertical-align:-1px}
+  .maplinks{display:flex; flex-wrap:wrap; gap:7px; align-items:center; padding:0 14px 13px}
+  .gmlink{display:inline-flex; align-items:center; gap:4px; font-size:12.5px; font-weight:600; text-decoration:none;
+    border:1px solid var(--teal); color:var(--teal); padding:8px 13px; border-radius:100px; background:transparent; white-space:nowrap}
+  .gmlink.primary{background:var(--teal); color:#fff; border-color:var(--teal)}
+  .gmlink small{font-weight:600; opacity:.85; font-size:11px}
+  .gmlink:active{opacity:.85}
+
+  /* ---------- list ---------- */
+  .sectitle{display:flex; align-items:baseline; gap:10px; margin:22px 0 10px}
+  .sectitle h2{font-size:19px}
+  .sectitle span{font-size:12px; color:var(--ink2)}
+  .grid{display:grid; grid-template-columns:1fr; gap:12px}
+  @media (min-width:700px){ .grid{grid-template-columns:1fr 1fr} }
+  @media (min-width:1000px){ .grid{grid-template-columns:1fr 1fr 1fr} }
+
+  .card{position:relative; background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+    padding:13px 14px 12px; box-shadow:0 1px 0 rgba(0,0,0,.02); transition:.15s; min-width:0}
+  .pline{margin:8px 0 0; padding-top:7px; border-top:1px dashed var(--line2);
+    font-size:12px; color:var(--ink2); line-height:1.5}
+  .card:active{transform:scale(.995)}
+  .card .row1{display:flex; gap:8px; align-items:flex-start}
+  .cat{font-size:10.5px; font-weight:600; letter-spacing:.02em; padding:3px 8px; border-radius:100px; color:#fff; flex:0 0 auto; margin-top:1px}
+  .card h3{font-size:16px; line-height:1.25; flex:1 1 auto; min-width:0; word-break:keep-all}
+  .card .zh{font-size:11.5px; color:var(--ink2); margin:4px 0 0; word-break:keep-all}
+  .card .meta{display:flex; gap:6px; flex-wrap:wrap; margin-top:9px}
+  .tag{font-size:11px; color:var(--ink2); border:1px solid var(--line2); padding:2px 7px; border-radius:6px; background:var(--paper)}
+  .tag.warn{color:#9A5B12; border-color:#E4C38E; background:#FBF0DC}
+  .tag.dist{color:var(--teal); border-color:var(--teal); background:transparent; font-weight:600}
+  @media (prefers-color-scheme: dark){ .tag.warn{color:#E9B978; border-color:#5A4526; background:#2A2216} }
+  .card .sum{font-size:13px; color:var(--ink2); margin-top:8px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
+  .card .photo{margin:9px -14px 0; overflow:hidden; background:var(--paper2); line-height:0}
+  .card .photo img{width:100%; aspect-ratio:16/10; object-fit:cover; display:block}
+  .rate{display:flex; align-items:baseline; gap:5px; flex-wrap:wrap; margin-top:9px}
+  .rate .n{font-family:"Bodoni Moda", serif; font-size:17px; line-height:1; color:var(--ink)}
+  .rate .star{font-size:12px; color:var(--accent)}
+  .rate .of{font-size:10.5px; color:var(--ink2)}
+  .rate .base{font-size:10.5px; color:var(--ink2); border-left:1px solid var(--line); padding-left:6px}
+  .rate.none .n{font-family:Pretendard,sans-serif; font-size:12px; font-weight:700; color:var(--ink2)}
+  .rwhy{font-size:11.5px; color:var(--ink2); margin-top:3px; line-height:1.45; word-break:keep-all}
+  .ratebox{display:flex; gap:12px; align-items:center; background:var(--paper2); border:1px solid var(--line2); border-radius:14px; padding:11px 13px; margin-top:12px}
+  .ratebox .big{font-family:"Bodoni Moda",serif; font-size:26px; line-height:1; color:var(--ink); white-space:nowrap}
+  .ratebox .big small{font-size:12px; color:var(--ink2); font-family:Pretendard,sans-serif}
+  .ratebox .txt{min-width:0}
+  .ratebox .txt b{display:block; font-size:12px; color:var(--ink); margin-bottom:2px}
+  .ratebox .txt span{font-size:11.5px; color:var(--ink2); line-height:1.45; display:block}
+  .ratebox.none .big{font-family:Pretendard,sans-serif; font-size:13px; font-weight:700; color:var(--ink2)}
+  .card .acts{display:flex; gap:6px; margin-top:11px; align-items:center}
+  .mini{border:1px solid var(--line); background:var(--paper); color:var(--ink2); font-size:11.5px; padding:5px 9px; border-radius:100px}
+  .mini:active{background:var(--paper2)}
+  .heart{margin-left:auto; width:34px;height:34px;border-radius:50%; border:1px solid var(--line); background:var(--paper); display:grid;place-items:center; font-size:15px; color:var(--ink2)}
+  .heart.on{background:var(--accent); border-color:var(--accent); color:#fff}
+  .donebtn{width:34px;height:34px;border-radius:50%; border:1px solid var(--line); background:var(--paper); display:grid;place-items:center; font-size:13px; color:var(--ink2)}
+  .donebtn.on{background:var(--teal); border-color:var(--teal); color:#fff}
+  .card.done{opacity:.72}
+  .card.done h3{text-decoration:line-through; text-decoration-thickness:1px}
+
+  /* ---------- plan ---------- */
+  .planhead{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:6px 0 12px}
+  .planhead .cnt{font-size:12.5px; color:var(--ink2)}
+  .planhead .tools{margin-left:auto; display:flex; gap:6px; flex-wrap:wrap}
+  .btn{border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:12.5px; padding:8px 12px; border-radius:100px}
+  .btn.solid{background:var(--ink); color:var(--paper); border-color:var(--ink)}
+  .btn.accent{background:var(--accent); border-color:var(--accent); color:#fff}
+  .btn:active{opacity:.85}
+
+  .stop{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:11px 12px; margin-bottom:9px; display:grid; grid-template-columns:34px 1fr; gap:10px; min-width:0}
+  .stop .idx{width:26px;height:26px;border-radius:50%; display:grid;place-items:center; color:#fff; font-size:12.5px; font-weight:700; font-family:"Bodoni Moda",serif}
+  .stop .body{min-width:0}
+  .stop .nm{font-size:14.5px; font-weight:600; line-height:1.25}
+  .stop .zh{font-size:11px; color:var(--ink2); margin-top:1px; word-break:keep-all}
+  .stop .controls{display:flex; gap:5px; flex-wrap:wrap; align-items:center; margin-top:8px}
+  .stop select,.stop input[type=time],.stop textarea{
+    font-family:inherit; font-size:12.5px; color:var(--ink); background:var(--paper);
+    border:1px solid var(--line); border-radius:8px; padding:6px 8px; min-width:0
+  }
+  .stop input[type=time]{width:96px}
+  .stop textarea{width:100%; margin-top:7px; min-height:34px; resize:vertical; line-height:1.4}
+  .kv{font-size:11px; color:var(--ink2); margin-top:5px; word-break:break-all}
+  .ord{display:flex; gap:4px; margin-left:auto}
+  .ord button{width:26px;height:26px;border-radius:7px; border:1px solid var(--line); background:var(--paper); color:var(--ink2); font-size:12px; line-height:1}
+  /* ---------- 구간 이동 커넥터 ---------- */
+  .leg{display:grid; grid-template-columns:34px 1fr; gap:10px; margin:-3px 0 9px; min-width:0}
+  .leg .rail{position:relative; display:flex; justify-content:center}
+  .leg .rail::before{content:""; position:absolute; top:-8px; bottom:-8px; left:50%; transform:translateX(-50%); border-left:1.5px dashed var(--line)}
+  .leg .rail span{position:relative; z-index:1; width:17px; height:17px; border-radius:50%; border:1px solid var(--line);
+    background:var(--card); display:grid; place-items:center; font-size:9px; color:var(--ink2); margin-top:9px; line-height:1}
+  .leg .bar{align-self:center; display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 8px; min-width:0;
+    border:1px dashed var(--line); background:var(--paper2); border-radius:12px; padding:7px 10px 6px}
+  .leg .bar .from{font-size:10.5px; color:var(--ink2); letter-spacing:.02em; white-space:nowrap}
+  .leg .bar .mv{font-size:12.5px; color:var(--ink); font-weight:600; word-break:keep-all}
+  .leg .bar .est{font-size:10px; color:var(--ink2); opacity:.85}
+  .leg .bar .gm{margin-left:auto; font-size:11px; font-weight:600; color:var(--teal); text-decoration:none;
+    border:1px solid var(--teal); border-radius:100px; padding:3px 9px; white-space:nowrap; align-self:center}
+  .leg .bar .gm:active{opacity:.8}
+  .leg .bar.far{border-style:solid; border-color:var(--accent); background:var(--accent-soft)}
+  .leg .bar.far .mv{color:var(--accent)}
+  .leg .bar.far .tip{font-size:10.5px; color:var(--accent); font-weight:700}
+  .leg .bar.unknown .mv{color:var(--ink2); font-weight:500}
+
+  .empty{background:var(--paper2); border:1px dashed var(--line); border-radius:14px; padding:22px 16px; text-align:center; color:var(--ink2); font-size:13px}
+  /* ---------- 동선 미니맵 ---------- */
+  .mmcard{background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); overflow:hidden; margin:2px 0 16px}
+  .mmhead{display:flex; align-items:center; gap:8px; padding:12px 14px 8px}
+  .mmhead b{font-size:15px; font-family:Hahmlet,Pretendard,serif; letter-spacing:-.02em}
+  .mmhead span{font-size:11px; color:var(--ink2); margin-left:auto}
+  .mmwrap{position:relative; height:clamp(340px,88vw,430px); overflow:hidden; background:var(--paper2); border-top:1px solid var(--line2); border-bottom:1px solid var(--line2)}
+  #planMap{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:block;
+      background: radial-gradient(circle at 30% 30%, rgba(43,110,106,.10), transparent 55%), repeating-linear-gradient(0deg, transparent 0 39px, rgba(0,0,0,.04) 39px 40px), repeating-linear-gradient(90deg, transparent 0 39px, rgba(0,0,0,.04) 39px 40px)}
+  .gmrow{display:flex; flex-wrap:wrap; gap:7px; align-items:center; padding:11px 13px 13px}
+  .allmemo{width:100%; min-height:70px; font-family:inherit; font-size:13px; line-height:1.5; color:var(--ink);
+    background:var(--card); border:1px solid var(--line); border-radius:12px; padding:11px 12px; resize:vertical; margin-top:6px}
+  .sharebox{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:14px}
+  .sharebox h3{font-size:15px; margin-bottom:4px}
+  .sharebox p{font-size:12.5px; color:var(--ink2); margin:0 0 10px}
+  .sharebtns{display:flex; gap:6px; flex-wrap:wrap}
+  .note{font-size:12px; color:var(--ink2)}
+
+  /* ---------- notes ---------- */
+  .notes{margin-top:22px; background:var(--paper2); border-radius:14px; padding:14px 15px; font-size:12.5px; color:var(--ink2)}
+  .notes b{color:var(--ink)}
+  .notes ul{padding-left:16px; margin:8px 0 0}
+  .notes li{margin-bottom:5px}
+
+  /* ---------- detail sheet ---------- */
+  .scrim{position:fixed; inset:0; background:rgba(15,18,20,.5); backdrop-filter:blur(2px); opacity:0; pointer-events:none; transition:.2s; z-index:60}
+  .scrim.on{opacity:1; pointer-events:auto}
+  .sheet{position:fixed; left:0; right:0; bottom:0; z-index:61; background:var(--paper);
+    border-radius:22px 22px 0 0; max-height:92vh; overflow:auto; transform:translateY(102%); transition:transform .26s cubic-bezier(.3,.9,.3,1);
+    padding-bottom:calc(20px + env(safe-area-inset-bottom)); box-shadow:0 -10px 40px rgba(0,0,0,.28)}
+  .sheet.on{transform:translateY(0)}
+  @media (min-width:760px){ .sheet{left:50%; transform:translate(-50%,102%); width:640px; bottom:0; border-radius:22px 22px 0 0} .sheet.on{transform:translate(-50%,0)} }
+  .sheet .grab{width:40px;height:4px;border-radius:4px;background:var(--line); margin:9px auto 0}
+  .sheet .inner{padding:6px 18px 8px}
+  .sheet .head{display:flex; gap:10px; align-items:flex-start; margin-top:6px}
+  .sheet h2{font-size:21px; line-height:1.2}
+  .sheet .zhbig{font-size:13px; color:var(--ink2); margin-top:3px}
+  .close{margin-left:auto; width:32px;height:32px;border-radius:50%; border:1px solid var(--line); background:var(--card); display:grid;place-items:center; flex:0 0 auto}
+  .media{margin:12px -18px 0; position:relative}
+  .media img{width:100%; height:190px; object-fit:cover; display:block}
+  .media .ph{height:170px; display:grid; place-items:center; background:var(--paper2); position:relative; overflow:hidden}
+  .media .ph svg{width:100%; height:100%}
+  .media .phtxt{position:absolute; bottom:8px; left:14px; right:14px; font-size:10.5px; color:var(--ink2); text-align:center}
+  .field{margin-top:12px}
+  .field .k{font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink2)}
+  .field .v{font-size:13.5px; line-height:1.5; word-break:keep-all}
+  .field .v.mono{font-family:"JetBrains Mono", ui-monospace, monospace; font-size:12.5px; word-break:break-all}
+  .copyrow{display:flex; gap:6px; flex-wrap:wrap; margin-top:7px}
+  .pill{border:1px solid var(--line); background:var(--card); font-size:11.5px; padding:6px 10px; border-radius:100px; color:var(--ink2); display:inline-flex; gap:5px; align-items:center}
+  .pill:active{background:var(--paper2)}
+  .revlist{display:flex; flex-direction:column; gap:6px; margin-top:7px}
+  .revlist a{font-size:12.5px; text-decoration:none; border-bottom:1px solid var(--line); padding-bottom:5px; display:block; word-break:break-all}
+  .revlist a span{color:var(--ink2); font-size:11px; display:block; margin-top:2px}
+  .mapframe{margin-top:10px; border-radius:12px; overflow:hidden; border:1px solid var(--line); background:var(--paper2)}
+  .mapframe iframe{width:100%; height:220px; border:0; display:block}
+  .sheet .floating{display:flex; gap:8px; margin-top:16px}
+
+
+  .copyscrim{position:fixed; inset:0; background:rgba(15,18,20,.45); opacity:0; pointer-events:none; transition:.2s; z-index:71}
+  .copyscrim.on{opacity:1; pointer-events:auto}
+  .copysheet{position:fixed; left:0; right:0; bottom:0; z-index:72; background:var(--paper);
+    border-radius:20px 20px 0 0; box-shadow:0 -10px 40px rgba(0,0,0,.3);
+    transform:translateY(102%); transition:transform .24s cubic-bezier(.3,.9,.3,1);
+    padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+  .copysheet.on{transform:translateY(0)}
+  .copysheet .inner{padding:8px 16px 10px}
+  .copysheet .ttl{font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink2)}
+  .copysheet textarea{width:100%; height:190px; margin-top:8px; font-family:inherit; font-size:13px; line-height:1.55;
+    color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 11px;
+    resize:none; user-select:text; -webkit-user-select:text; -webkit-touch-callout:default}
+  .copysheet .row{display:flex; gap:8px; align-items:center; margin-top:8px}
+  .copysheet .row .note{flex:1 1 auto; min-width:0}
+
+  /* ---------- 숙소 변경 · 동선 공유 링크 · 친구 동선 비교 ---------- */
+  .anchor .anchor-side{margin-left:auto; display:flex; flex-direction:column; align-items:flex-end; gap:7px; flex:0 0 auto}
+  .anchor .anchor-side .dates{margin-left:0; text-align:right}
+  .hotelbtn{font-size:11.5px; font-weight:700; padding:5px 10px; border-radius:100px; border:1px solid var(--accent); color:var(--accent); background:transparent; white-space:nowrap}
+  .hotelbtn:active{background:var(--accent-soft)}
+  .hlist{display:flex; flex-direction:column; gap:6px; max-height:44vh; overflow:auto; margin-top:9px; border:1px solid var(--line2); border-radius:12px; padding:6px; background:var(--paper2)}
+  .hrow{display:flex; align-items:center; gap:9px; text-align:left; width:100%; border:1px solid transparent; background:var(--card); border-radius:10px; padding:9px 10px; min-width:0}
+  .hrow:active{border-color:var(--accent)}
+  .hrow.on{border-color:var(--accent); background:var(--accent-soft)}
+  .hrow .hk{flex:0 0 auto; font-size:10px; font-weight:700; color:var(--ink2); border:1px solid var(--line); border-radius:100px; padding:2px 7px}
+  .hrow .hmain{min-width:0; flex:1 1 auto}
+  .hrow .hmain b{display:block; font-size:13.5px; line-height:1.3; word-break:keep-all}
+  .hrow .hmain i{display:block; font-style:normal; font-size:11px; color:var(--ink2); margin-top:2px; word-break:keep-all}
+  .hrow .hd{flex:0 0 auto; font-size:10.5px; font-weight:700; color:var(--teal); white-space:nowrap}
+  .hsearch{width:100%; margin-top:8px; font-family:inherit; font-size:13.5px; padding:9px 11px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink)}
+  .hsec{margin-top:16px; border-top:1px dashed var(--line); padding-top:13px}
+  .hsec h4{font-size:13px; margin:0 0 6px; letter-spacing:-.01em}
+  .hsec p{font-size:11.5px; color:var(--ink2); margin:0 0 8px; line-height:1.55}
+  .hfield{width:100%; font-family:inherit; font-size:13px; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); margin-top:6px}
+  textarea.hfield{min-height:66px; resize:vertical; line-height:1.45}
+  .hpreview{margin-top:8px; font-size:12px; color:var(--ink2); background:var(--paper2); border:1px solid var(--line2); border-radius:10px; padding:9px 10px; line-height:1.55; word-break:break-all}
+  .hpreview b{color:var(--ink); font-family:"JetBrains Mono",ui-monospace,monospace; font-size:11.5px}
+  .pickbar{position:absolute; left:10px; right:10px; bottom:10px; z-index:6; background:var(--card); border:1px solid var(--accent); border-radius:14px; box-shadow:0 8px 24px rgba(20,15,8,.22); padding:10px 12px}
+  .pickbar .pt{font-size:12px; color:var(--ink); line-height:1.45}
+  .pickbar .pt b{color:var(--accent)}
+  .pickbar .prow{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px}
+  .pickbar .prow .btn{font-size:12px; padding:7px 11px}
+  svg.map.picking{cursor:crosshair}
+  .friendbanner{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:12px; padding:11px 13px;
+    border:1px solid var(--accent); border-radius:14px; background:var(--accent-soft)}
+  .friendbanner .fb-text{flex:1 1 130px; min-width:0}
+  .friendbanner .fb-text b{display:block; font-size:13.5px; color:var(--accent)}
+  .friendbanner .fb-text span{display:block; font-size:11.5px; color:var(--ink2); margin-top:2px; word-break:keep-all}
+  .friendbanner .btn{font-size:12px; padding:7px 11px}
+  .friendbox{border:1px solid var(--accent); border-radius:var(--r); background:var(--card); padding:14px; margin:6px 0 16px; box-shadow:var(--shadow)}
+  .friendbox h3{font-size:16px; display:flex; align-items:center; gap:7px; flex-wrap:wrap}
+  .friendbox .who{font-size:11.5px; color:var(--ink2); margin-top:5px; line-height:1.55; word-break:keep-all}
+  .cmpsum{display:flex; gap:6px; flex-wrap:wrap; margin:11px 0 2px}
+  .cmpsum span{font-size:11.5px; border:1px solid var(--line); border-radius:100px; padding:4px 9px; color:var(--ink2)}
+  .cmpsum span.both{color:var(--teal); border-color:var(--teal); font-weight:700}
+  .cmpsum span.diff{color:var(--accent); border-color:var(--accent)}
+  .cmpfilter{display:flex; gap:5px; margin-top:9px; flex-wrap:wrap}
+  .cmpfilter button{font-size:11.5px; padding:5px 10px; border-radius:100px; border:1px solid var(--line); background:var(--paper); color:var(--ink2)}
+  .cmpfilter button.on{background:var(--ink); border-color:var(--ink); color:var(--paper)}
+  .cmprows{display:flex; flex-direction:column; gap:8px; margin-top:10px}
+  .cmprow{border:1px solid var(--line2); border-radius:12px; padding:9px 11px; background:var(--paper); min-width:0}
+  .cmprow.both{border-color:var(--teal); background:var(--paper2)}
+  .cmprow.mine{border-style:dashed}
+  .cmprow.friend{border-style:dashed; border-color:var(--accent)}
+  .cmphead{display:flex; align-items:center; gap:7px; min-width:0}
+  .cmphead b{font-size:13.5px; flex:1 1 auto; min-width:0; word-break:keep-all; line-height:1.3}
+  .cmpno{flex:0 0 auto; font-family:"Bodoni Moda",serif; font-size:12.5px; color:var(--ink2); min-width:16px}
+  .cmpchip{flex:0 0 auto; font-size:10px; font-weight:700; padding:2px 7px; border-radius:100px; border:1px solid var(--line); color:var(--ink2); white-space:nowrap}
+  .cmpchip.both{color:#fff; background:var(--teal); border-color:var(--teal)}
+  .cmpchip.friend{color:#fff; background:var(--accent); border-color:var(--accent)}
+  .cmpsides{display:grid; grid-template-columns:1fr; gap:5px 10px; margin-top:6px}
+  @media (min-width:640px){ .cmpsides{grid-template-columns:1fr 1fr} }
+  .cmpside{font-size:11.5px; color:var(--ink); line-height:1.5; word-break:keep-all; min-width:0}
+  .cmpside .k{display:inline-block; font-size:10px; font-weight:700; color:var(--ink2); background:var(--paper2); border:1px solid var(--line2); border-radius:5px; padding:1px 6px; margin-right:5px}
+  .cmpside.none{opacity:.5}
+  .cmptags{display:flex; gap:5px; flex-wrap:wrap; margin-top:6px}
+  .cmptags span{font-size:10px; color:var(--accent); border:1px solid var(--accent); border-radius:100px; padding:1px 7px}
+  .cmpacts{display:flex; gap:6px; flex-wrap:wrap; margin-top:12px; align-items:center}
+  .cmpacts .btn{font-size:12px; padding:8px 11px}
+  .cmpnote{font-size:11px; color:var(--ink2); margin-top:8px; line-height:1.55; word-break:keep-all}
+  .cmpnote b{color:var(--ink)}
+  .linkout{margin-top:9px}
+  .linkout input{width:100%; font-family:"JetBrains Mono",ui-monospace,monospace; font-size:11px; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--paper); color:var(--ink)}
+  .nickrow{display:flex; gap:6px; flex-wrap:wrap; align-items:center}
+  .nickrow input{font-family:inherit; font-size:13px; padding:7px 10px; border-radius:100px; border:1px solid var(--line); background:var(--paper); color:var(--ink); width:118px}
+  .nickrow label{font-size:12px; color:var(--ink2)}
+
+  .addbtn{margin-left:auto; font-size:12px; padding:6px 11px; white-space:nowrap}
+  .flabel{display:block; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink2); margin-top:11px}
+  .flabel b{color:var(--accent); font-weight:700}
+  .placeRow{display:flex; align-items:center; gap:8px; border:1px solid var(--line2); border-radius:10px; padding:8px 10px; margin-top:6px; background:var(--paper)}
+  .placeRow .pname{flex:1 1 auto; min-width:0; font-size:13px; word-break:keep-all}
+  .placeRow .pname i{display:block; font-style:normal; font-size:10.5px; color:var(--ink2); margin-top:2px}
+  .placeRow button{font-size:11px; padding:4px 9px; border-radius:100px; border:1px solid var(--line); background:var(--card); color:var(--ink2)}
+  .placeRow button.del{color:var(--accent); border-color:var(--accent)}
+  .promptlink{display:inline-block; margin-top:10px; font-size:11.5px; color:var(--teal); text-decoration:underline}
+  .pickedTag{font-size:11.5px; color:var(--teal); font-weight:700; margin-top:6px}
+
+  .toast{position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translate(-50%,20px);
+    background:var(--ink); color:var(--paper); font-size:12.5px; padding:9px 15px; border-radius:100px; opacity:0; pointer-events:none; transition:.2s; z-index:90; max-width:86vw; text-align:center}
+  .toast.on{opacity:1; transform:translate(-50%,0)}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">Dalian pocket map · 2026.12.21–23</div>
+    <h1>대련! 여행 미니맵<span class="zh">大連 · 中山廣場</span></h1>
+    <p class="lede">한국인 여행자 후기로 실제 확인한 식당·카페·디저트·소품/선물·헤메·미용실·네일·스파·마사지. 별점은 구글 지도 평점과 네이버 후기 호불호를 함께 반영했고, 목록은 숙소에서 가까운 순서입니다.</p>
+    <p class="fxnote"><span class="rate">💱 2026-12-05 · 1위안 <b>≈ 197.5원</b></span><span>모든 가격은 위안 옆에 한국돈으로도 적었습니다</span></p>
+
+    <div class="anchor" id="anchorCard" role="button" tabindex="0">
+      <div class="star">★</div>
+      <div style="min-width:0">
+        <b id="anchorName">아투어 S 호텔 다롄 중산광장</b>
+        <span id="anchorZh">大连中山广场中山路亚朵S酒店 · 中山广场2号附2号</span>
+        <span id="anchorNote">중산광장역(2호선) 도보 1분 · 2025년 오픈</span>
+      </div>
+      <div class="anchor-side">
+        <div class="dates"><b>12/21</b><br>– 12/23</div>
+        <button class="hotelbtn" id="hotelChange" type="button">숙소 변경</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="friendbanner hidden" id="friendBanner"></div>
+
+  <div class="hero">
+    <img src="images/zhongshan-square.jpg" alt="대련 중산광장">
+    <div class="cap">대련 중산광장 · 사진 xiquinhosilva (CC BY 2.0) · Wikimedia Commons</div>
+  </div>
+
+  <div class="sticky">
+    <div class="chips" id="chips"></div>
+    <div class="subrow">
+      <button class="toggle" id="favOnly"><i class="dot"></i>찜한 곳만</button>
+      <div class="seg">
+        <button id="tabList" class="on">장소</button>
+        <button id="tabPlan">내 동선 <b id="planCount"></b></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MAP ===== -->
+  <section id="mapSection">
+    <div class="mapcard">
+      <div class="maphead">
+        <h2>동선 지도</h2>
+        <span class="hint">핀을 누르면 상세 · 번호는 동선 순서 · 지도 안을 끌어 이동</span>
+      </div>
+      <div class="mapbtns" id="mapbtns">
+        <button data-view="fit" class="on">내 동선</button>
+        <button data-view="hotel">숙소 주변</button>
+        <button data-view="all">대련 전체</button>
+        <button data-view="donggang">동항(东港)</button>
+        <button data-view="west">시내 서쪽</button>
+      </div>
+      <div class="mapwrap" id="mapwrap">
+        <div class="mapscroll" id="mapscroll">
+          <svg class="map" id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="대련 장소 지도"></svg>
+        </div>
+        <div class="mapmode" id="mapMode">내 동선</div>
+        <div class="mapctl">
+          <button id="mZoomIn" aria-label="확대">＋</button>
+          <button id="mZoomOut" aria-label="축소">−</button>
+          <button id="mFit" class="fit" aria-label="내 동선에 맞추기">동선 맞춤</button>
+        </div>
+        <div class="pickbar hidden" id="pickBar"></div>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="maplinks" id="mapLinks"></div>
+    </div>
+  </section>
+
+  <!-- ===== LIST ===== -->
+  <section id="listSection">
+    <div class="sectitle"><h2>장소</h2><span id="listCount"></span><button class="btn addbtn" id="addPlaceBtn" type="button">＋ 내 장소 추가</button></div>
+    <div class="grid" id="list"></div>
+  </section>
+
+  <!-- ===== PLAN ===== -->
+  <section id="planSection" class="hidden">
+    <div class="sectitle"><h2>내 동선</h2><span>찜한 순서대로 · 날짜·시간·메모는 자동 저장</span></div>
+    <div class="mmcard" id="mmCard">
+      <div class="mmhead"><b>동선 한눈에</b><span id="mmCount"></span></div>
+      <div class="mmwrap" id="mmwrap"><svg id="planMap" role="img" aria-label="내 동선 지도"></svg></div>
+      <div class="gmrow" id="gmRoute"></div>
+    </div>
+    <div id="friendSection" class="friendbox hidden"></div>
+    <div class="planhead">
+      <span class="cnt" id="planStat"></span>
+      <div class="tools">
+        <button class="btn" id="addPlaceBtn2" type="button">＋ 내 장소</button>
+        <button class="btn" id="sortTime">시간순 정렬</button>
+        <button class="btn" id="clearAll">비우기</button>
+      </div>
+    </div>
+    <div id="planList"></div>
+
+    <div class="field" style="margin-top:16px">
+      <div class="k">전체 메모 — 친구에게 함께 보낼 내용</div>
+      <textarea class="allmemo" id="allMemo" placeholder="예) 첫날은 중산광장 근처로, 둘째 날 오전은 동항. 네일은 12/22 저녁으로 예약함."></textarea>
+    </div>
+
+    <div class="sharebox" id="routeShareBox">
+      <h3>내 동선 공유 링크 만들기</h3>
+      <p>링크 하나로 친구에게 내 동선을 그대로 보낼 수 있어요. 링크를 연 친구는 자기 동선과 나란히 비교해 보고, 마음에 들면 통째로 가져올 수 있어요. 앱에서도 웹에서도 같은 링크가 열립니다.</p>
+      <div class="nickrow">
+        <label for="nickInput">내 이름·별명</label>
+        <input id="nickInput" placeholder="예: 보경" maxlength="20" autocomplete="off">
+        <button class="btn accent" id="makeRouteLink" type="button">공유 링크 만들기</button>
+      </div>
+      <div class="linkout hidden" id="routeLinkOut">
+        <input id="routeLinkText" readonly spellcheck="false">
+        <div class="cmpacts">
+          <button class="btn accent" id="copyRouteLink" type="button">링크 복사</button>
+          <a class="btn" id="openRouteLink" target="_blank" rel="noopener noreferrer">새 창에서 열기 ↗</a>
+          <span class="cmpnote" id="routeLinkMeta" style="margin-top:0"></span>
+        </div>
+      </div>
+      <p class="note" style="margin-top:10px">링크에는 지금 동선(순서·날짜·시간·메모·숙소)이 담겨요. 나중에 동선을 고쳐도 이미 보낸 링크는 그때 내용 그대로랍니다.</p>
+    </div>
+
+    <div class="sharebox">
+      <h3>글로도 보내기</h3>
+      <p>아래 버튼은 이 화면에서 바로 복사돼요. 앱 자체를 통째로 보여주려면 오른쪽 위 <b>⋯ → Share</b>에서 <b>보기 전용 링크</b>(누구나 열람·저장 안 됨) 또는 <b>피클 초대</b>(함께 편집)를 켜면 됩니다.</p>
+      <div class="sharebtns">
+        <button class="btn accent" id="copyText">동선 텍스트 복사</button>
+        <button class="btn" id="copyCard">공유용 카드 복사</button>
+        <button class="btn" id="dlTxt">.txt 저장</button>
+        <button class="btn" id="dlHtml">.html 저장</button>
+      </div>
+      <p class="note" style="margin-top:10px">복사본에는 날짜·시간·메모·중국어 상호/주소·후기 링크와 구간별 이동시간(예상)이 함께 담깁니다.</p>
+    </div>
+
+    <div class="notes" id="notes"></div>
+  </section>
+
+  <div class="notes" id="notesInline" style="margin-bottom:8px"></div>
+</div>
+
+<!-- detail sheet -->
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" aria-modal="true" role="dialog">
+  <div class="grab"></div>
+  <div class="inner">
+    <div class="head">
+      <div style="min-width:0">
+        <h2 id="dName">—</h2>
+        <div class="zhbig" id="dZh">—</div>
+      </div>
+      <button class="close" id="dClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="media" id="dMedia"></div>
+    <div id="dBody"></div>
+  </div>
+</aside>
+
+<!-- place sheet -->
+<div class="scrim" id="placeScrim"></div>
+<aside class="sheet" id="placeSheet" aria-modal="true" role="dialog">
+  <div class="grab"></div>
+  <div class="inner">
+    <div class="head">
+      <div style="min-width:0">
+        <h2>내 장소 추가</h2>
+        <div class="zhbig" id="placeSub">구글맵 링크를 붙여넣거나 지도에서 찍으면 돼요</div>
+      </div>
+      <button class="close" id="placeClose" aria-label="닫기">✕</button>
+    </div>
+    <div id="placeBody"></div>
+  </div>
+</aside>
+
+<!-- hotel sheet -->
+<div class="scrim" id="hotelScrim"></div>
+<aside class="sheet" id="hotelSheet" aria-modal="true" role="dialog">
+  <div class="grab"></div>
+  <div class="inner">
+    <div class="head">
+      <div style="min-width:0">
+        <h2>숙소 바꾸기</h2>
+        <div class="zhbig" id="hotelCur">—</div>
+      </div>
+      <button class="close" id="hotelClose" aria-label="닫기">✕</button>
+    </div>
+    <div id="hotelBody"></div>
+  </div>
+</aside>
+
+<div class="copyscrim" id="copyscrim"></div>
+<div class="copysheet" id="copysheet">
+  <div class="grab" style="width:40px;height:4px;border-radius:4px;background:var(--line);margin:9px auto 0"></div>
+  <div class="inner">
+    <div class="ttl">복사할 내용</div>
+    <textarea id="copyArea" readonly spellcheck="false"></textarea>
+    <div class="row">
+      <p class="note" id="copyHint" style="font-size:12px;color:var(--ink2);margin:0"></p>
+      <button class="btn" id="copyClose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   DATA
+   ========================================================= */
+const HOTEL_DEFAULT = {
+  id:'hotel', cat:'hotel', rat:4.7, ratBasis:'트립닷컴 4.7(2,406)', ratWhy:'2025년 오픈·중산광장 도보 1분, 위치 만족도 높음', nameKo:'아투어 S 호텔 다롄 중산광장', nameZh:'大连中山广场中山路亚朵S酒店',
+  addrZh:'辽宁省大连市中山区中山路552号 中山广场2号附2号',
+  note:'중산광장역(2호선) 도보 1분 · 2025년 오픈',
+  lat:38.9226, lng:121.64398, prec:'주소 지오코딩(±100m)', mapsUrl:null,
+  hours:'24시간 프런트', price:'2박 3일 · 12/21–23',
+  sum:'2025년 오픈. 중산광장 바로 옆, 중산광장역(2호선) 도보 1분. 시내 어디로든 출발점으로 가장 편한 위치.',
+  rev:[{t:'Trip.com 호텔 정보 (4.7 · 2,406개 평가)', u:'https://hk.trip.com/hotels/dalian-hotel-detail-130109984/dalian-zhongshan-square-zhongshan-road-atour-s-hotel/'}],
+  img:'images/zhongshan-square-2.jpg', imgCap:'호텔 앞 중산광장 · 사진 xiquinhosilva (CC BY 2.0)'
+};
+/* 숙소는 바뀔 수 있다 — 저장된 커스텀 숙소가 있으면 init에서 HOTEL을 덮는다 */
+let HOTEL = Object.assign({}, HOTEL_DEFAULT);
+
+const CATS = [
+  {id:'food',   ko:'식당',       c:'var(--c-food)'},
+  {id:'cafe',   ko:'카페·디저트·과일', c:'var(--c-cafe)'},
+  {id:'makeup', ko:'헤메',       c:'var(--c-makeup)'},
+  {id:'hair',   ko:'미용실',     c:'var(--c-hair)'},
+  {id:'nail',   ko:'네일',       c:'var(--c-nail)'},
+  {id:'spa',    ko:'스파',       c:'var(--c-spa)'},
+  {id:'massage',ko:'마사지',     c:'var(--c-massage)'},
+  {id:'gift',   ko:'소품/선물',   c:'var(--c-gift)'}
+];
+const catOf = id => CATS.find(c=>c.id===id);
+
+const PLACES = [
+  /* ---------------- 식당 ---------------- */
+  {
+    id:'xiding', rat:4.4, ratBasis:'구글 4.7(66) · 네이버 후기 6편', ratWhy:'성게만두 만족·재방문 다수, 웨이팅과 기대만큼은 아니라는 평도', img:'images/xiding.jpg', cat:'food', nameKo:'시딩 성게만두 · 동항점', nameZh:'喜鼎海胆水饺 (东港店)',
+    addrZh:'辽宁省大连市中山区海之韵路49号 第B31幢1单元1跃3层1号',
+    lat:38.92615, lng:121.68832, prec:'구글 플레이스 (Xi Ding Hai Dan Dumplings)',
+    mapsUrl:'https://maps.google.com/?cid=17955694811660547480',
+    hours:'11:00–21:00 (브레이크 15:00–16:30)', price:'성게만두 18위안/2알 (약 3,600원) · 2인 200위안 안팎 (약 4만원) · 1인 서비스차지 10위안(약 2,000원) 별도',
+    sum:'대련 오면 1순위로 꼽히는 성게알 만두집. 만두 1인분이 2알이라 "4알 시키고 후회, 1인 3인분 하길" 후기가 반복됩니다. 성게 비린맛 없이 고소하고 만두피 쫄깃. 새우죽(48~58위안 · 약 9,500~1.1만원)과 새우배추볶음도 인기, 홀은 모던하고 깔끔. 다만 2026년 후기에는 "기대만큼은 아니었다", "성게가 향이 약하다"는 솔직한 평도 섞여 있습니다.',
+    tips:'예약은 안 되고 현장 대기. QR 대기표가 중국 번호 없으면 막히니 직원에게 종이 대기표를 달라고 하면 됩니다(2026.2 후기). 1인 10위안 서비스차지 포함. 동방수성 바로 앞·동항(东港)이라 숙소에서 차 12~15분. 브레이크 직후(16:30)나 늦은 저녁 마감 전이 대기가 짧다는 후기가 많습니다.',
+    rev:[
+      {t:'퇴근 후 세상 — 대련 맛집 5곳 총정리 (2025.10)', u:'https://m.blog.naver.com/2tuss/224029046713'},
+      {t:'성게만두 동강점 웨이팅 없이 먹은 후기 (2025.11)', u:'https://m.blog.naver.com/badasorihe02/224086301653'},
+      {t:'시딩 동방수성점 웨이팅·메뉴 후기 (2026.7)', u:'https://m.blog.naver.com/bv0810/224333812458'},
+      {t:'시딩 동강점, 기대 안해야 맛있다는 솔직 후기 (2026.5)', u:'https://m.blog.naver.com/gobyway/224281949587'},
+      {t:'시딩 동강점 — 종이 대기표·서비스차지 정보 (2026.2)', u:'https://m.blog.naver.com/daaonii/224187918470'},
+      {t:'시딩 성해광장점 혼밥 후기 (2026.1)', u:'https://m.blog.naver.com/with_gee/224162332601'}
+    ]
+  },
+  {
+    id:'xinxing', rat:4.5, ratBasis:'네이버 후기 3편 (구글 평점 없음)', ratWhy:'껍질 바삭·가성비 호평, 3일 중 두 번 방문 후기까지', cat:'food', nameKo:'신흥전승 오리구이', nameZh:'新兴传承烤鸭 (大连老街店)',
+    addrZh:'辽宁省大连市中山区昆明街23号',
+    lat:38.91844, lng:121.63768, prec:'주소 지오코딩 (구글 플레이스에도 등록)',
+    mapsUrl:'https://maps.google.com/?cid=14206384058584342311',
+    hours:'월–금 11:00–21:00 · 토–일 10:30–21:00', price:'오리 반마리 50위안 (약 9,900원) · 4인 108~146위안 (약 2.1~2.9만원)',
+    sum:'반마리 50위안(약 9,900원)에 먹는 베이징덕. 껍질이 한국·베이징에서 먹던 것보다 바삭했다는 후기, 3일 여행 중 두 번 방문한 사례도 있습니다. 남은 뼈로 탕/튀김 선택, 나머지는 테이블 QR 주문.',
+    tips:'예약 불가 → 15~16시 애매한 시간대가 대기 적음(주말 10~15분). 계산은 나가서.',
+    rev:[{t:'신흥전승 오리구이 두 번 방문 후기 (2025.9)', u:'https://m.blog.naver.com/nurimalo/223999651584'},
+      {t:'대련 2박3일 가족여행 — 신흥전승 오리 방문 (2026.9)', u:'https://m.blog.naver.com/youwon_park_/224397417632'}]
+  },
+  {
+    id:'mingji', rat:4.3, ratBasis:'네이버 후기 3편 (구글 평점 없음)', ratWhy:'바삭·촉촉하고 맵지 않다는 호평, 지점별 차이 주의', cat:'food', nameKo:'밍지 카오위 · 파빌리온점', nameZh:'鸣记脆皮烤鱼 (柏威年店)',
+    addrZh:'辽宁省大连市中山区中山路129-3号 柏威年 5층',
+    lat:38.91791, lng:121.62707, prec:'쇼핑몰(柏威年) 좌표 · 매장은 5층',
+    mapsUrl:'https://maps.google.com/?cid=8966042091850461306',
+    hours:'10:30–21:30', price:'농어 한 마리 3~4인 149위안 (약 2.9만원)',
+    sum:'농어를 통째로 튀겨 매운 양념에 끓이는 카오위. 겉은 바삭, 살은 촉촉하고 생각보다 맵지 않다는 평. 2명이면 한 마리로 충분, 순한 조개탕 하나 곁들이기. 한 명당 8만원이 안 되게 나온 후기도 있습니다.',
+    tips:'파빌리온 5층이라 쇼핑·더트리와 같은 동선. 지점이 여러 개니 동선에 맞는 지점 선택.',
+    rev:[
+      {t:'대련 미식여행 4곳 (2025.5)', u:'https://yomolabs.kr/dalian-gourmet-tour-must-visit-restaurants'},
+      {t:'대련 맛집 5곳 총정리 (2025.10)', u:'https://m.blog.naver.com/2tuss/224029046713'},
+      {t:'대련 2박3일 Day1 — 밍지카오위 방문 (2026.3)', u:'https://m.blog.naver.com/jjinn_r2c0rd/224230124531'}
+    ]
+  },
+  {
+    id:'qianhuchuan', rat:3.9, ratBasis:'네이버 후기 2편 (구글 평점 없음)', ratWhy:'성게덮밥·바지락 호평, 쭈꾸미·새우는 비추 — 호불호 갈림', cat:'food', nameKo:'천후촨 해산물 꼬치', nameZh:'千户川海鲜烧烤大牌档',
+    addrZh:'辽宁省大连市中山区长江路28号 노보텔 1층',
+    lat:38.920534, lng:121.644398, prec:'노보텔 호텔 좌표 기준 (매장은 1층)',
+    mapsUrl:'https://maps.google.com/?cid=4130043000016019229',
+    hours:'11:00–02:00', price:'성게비빔밥·꼬치·꿔바로우 1인 5~8만원',
+    sum:'새벽 2시까지 하는 해산물 꼬치·찜 대패. 검색해도 정보가 거의 없는 현지 맛집으로 소개됐고, 성게비빔밥·해산물찜·꿔바로우를 한 끼에 먹을 수 있습니다. 2026.9 후기에서는 바지락 볶음(매콤)과 성게덮밥이 추천, 쭈꾸미 요리는 식초맛이 강해 비추, 새우는 평범했다는 평. 숙소(중산광장)에서 노보텔까지 걸어 5분.',
+    tips:'늦은 밤 식사로 유일한 선택지에 가까움. 해산물은 시세·크기에 따라 가격이 달라지니 주문 전 메뉴판 확인. 자리 잡으면 메뉴판 사진 찍어 두고 직원에게 가리키면 편함.',
+    rev:[
+      {t:'대련 맛집 5곳 총정리 — 천후촨 (2025.10)', u:'https://m.blog.naver.com/2tuss/224029046713'},
+      {t:'대련 노보텔 옆 해산물·꼬치 천후촨 후기 (2026.9)', u:'https://www.trvlogue.com/ko/dalian-tianhuchuan-seafood'}
+    ]
+  },
+  {
+    id:'dadi', rat:4.3, ratBasis:'구글 4.9(10) · 네이버 후기 3편', ratWhy:'가성비·현지인 위주 호평, 궈바로우 부먹은 호불호', img:'images/dadi.jpg', cat:'food', nameKo:'따띠춘빙', nameZh:'大地春饼',
+    addrZh:'辽宁省大连市沙河口区东北路107号',
+    lat:38.910154, lng:121.603124, prec:'구글 플레이스 (Dadi Spring Pancake Restaurant)',
+    mapsUrl:'https://maps.google.com/?cid=2049945496720732273',
+    hours:'10:00–20:30', price:'2인 60~90위안 (약 1.2~1.8만원)',
+    sum:'춘빙(봄전병)에 꿔바로우·가지튀김을 싸 먹는 가성비 로컬 식당. 갔을 때 관광객은 없고 현지인만 있었다는 후기. 맛은 무난하지만 가격이 아주 착하고 양 많음. 2026.8 후기 기준 어향육슬 39위안·춘빙 10장 10위안·파채소스 3위안으로 혼밥 53위안(약 1만원). 궈바로우는 부먹이라 호불호가 갈린다는 평도 있습니다.',
+    tips:'시내 서쪽(沙河口)이라 서안로 야시장과 묶으면 동선이 좋음. 숙소에서 차 15분. 2인 이상이면 세트 할인권이 유리하니 결제 전 직원에게 사용 가능 여부 확인.',
+    rev:[
+      {t:'대련 맛집 5곳 총정리 — 따띠춘빙 (2025.10)', u:'https://m.blog.naver.com/2tuss/224029046713'},
+      {t:'따띠춘빙 동북로점 혼밥 후기 — 메뉴·가격 (2026.8)', u:'https://m.blog.naver.com/challiya/224380044425'},
+      {t:'따띠춘빙 황허루점 방문기 (2018)', u:'https://m.blog.naver.com/miraeroac/221194485742'}
+    ]
+  },
+  {
+    id:'luwangzhai', rat:4.2, ratBasis:'네이버 후기 4편 (구글 평점 없음)', ratWhy:'한국어 메뉴·고소한 샤오롱바오 호평, 성게는 얹은 정도라는 지적도', img:'images/luwangzhai.jpg', cat:'food', nameKo:'루왕자이 성게만두', nameZh:'炉旺斋',
+    addrZh:'辽宁省大连市中山区向前街34号',
+    lat:38.91882, lng:121.63897, prec:'주소 지오코딩',
+    mapsUrl:null,
+    hours:'07:30–21:00 (2026.10 후기 기준 — 글마다 07:00–21:30으로 적힘)', price:'성게 샤오롱바오 6개 42위안 (약 8,300원) · 모듬 샤오롱바오 12개 58위안 (약 1.1만원) · 파기름 볶음면 10위안 (약 2,000원)',
+    sum:'시딩 웨이팅이 부담스러울 때 대안으로 나오는 성게만두·샤오롱바오집. "그냥 만두 한판 더 시킬걸" 후기가 있을 만큼 만족도 높고, 중산광장 권역이라 접근이 쉬움. 한국어 메뉴가 있어 주문이 편하고, 성게 샤오롱바오는 비리지 않고 고소하다는 평. 다만 2025.9 인민로점 후기엔 "성게알이 돼지고기 위에 조금 올라간 정도"라 시딩과는 결이 다르다는 지적도 있습니다. 2개 넘게 먹으면 느끼하다는 후기도.',
+    tips:'여행자 정리 글에서 소개된 곳. 우호광장역 C2출구 도보 120m, 골목 안 파란 간판. 성수기엔 재료 소진 시간대 확인. 테이블 QR 결제인데 신호가 약해 매장 와이파이로 결제했다는 후기가 있음.',
+    rev:[
+      {t:'루왕자이 성게만두 후기 (2026.9)', u:'https://blog.naver.com/qlalfdlfrl9525/224423892193'},
+      {t:'루왕자이 혼밥 후기 — 메뉴·가격·영업시간 (2026.10)', u:'https://www.trvlogue.com/ko/dalian-luwangzai-dumpling-review'},
+      {t:'루왕자이 솔직 후기 — 성게알만두·새우만두 (2026.8)', u:'https://www.trvlogue.com/ko/dalian-luwangzhai-dumplings'},
+      {t:'인민로점 비교 후기 — "성게알이 조금 올라간 정도" (2025.9)', u:'https://mirjiny.tistory.com/23'}
+    ]
+  },
+  {
+    id:'thetree', rat:4.2, ratBasis:'네이버 후기 1편 (구글 평점 없음)', ratWhy:'한국인 입맛에 맞는 메뉴 호평, 다소 짜고 가격대 있는 편', img:'images/thetree.jpg', cat:'food', nameKo:'더 트리 · 파빌리온 5F', nameZh:'THE TREE (柏威年 L5)',
+    addrZh:'辽宁省大连市中山区中山路129-3号 柏威年 L5',
+    lat:38.91791, lng:121.62707, prec:'쇼핑몰(柏威年) 좌표 · 매장은 5층',
+    mapsUrl:'https://maps.google.com/?cid=8966042091850461306',
+    hours:'백화점 영업시간 (10:00–22:00) 안에서 운영', price:'2인 150~200위안 (약 3~4만원)',
+    sum:'파빌리온 5층 다이닝. 마늘새우면·연두부튀김·브로콜리볶음이 추천으로 꼽혔고 "한국 사람이 좋아할 메뉴가 많다"는 후기. 조금 짜지만 맥주·밥과 함께면 괜찮고 분위기는 고급.',
+    tips:'비 오거나 추운 날 쇼핑과 함께 한 끼. 웨이팅 있으면 5층 다른 매장과 비교.',
+    rev:[{t:'파빌리온 더트리 후기 (2025.11)', u:'https://m.blog.naver.com/like_sunnyday/224075322213'}]
+  },
+  {
+    id:'shaohui', rat:4.5, ratBasis:'네이버 후기 3편 (구글 평점 없음)', ratWhy:'새우 크고 셀프바·면 무한리필 호평, 세트 쿠폰 쓰면 더 저렴', img:'images/shaohui.jpg', cat:'food', nameKo:'소회대하 새우훠궈 · 장강로점', nameZh:'邵汇大虾 (长江路店)',
+    addrZh:'辽宁省大连市沙河口区长江路827号 (지하철 联合路역 C출구 도보 400m)',
+    lat:38.91773, lng:121.59815, prec:'주소 지오코딩 (고덕지도 좌표와 약 30m 차)',
+    mapsUrl:null,
+    hours:'09:30–23:00 (여행자 정리 글 기준 — 방문 전 따종디엔핑 확인)', price:'1인 100위안 안팎 (약 2만원) · 2~3인이면 새우 냄비 하나로 충분',
+    sum:'마라 새우 전골을 먼저 건져 먹고, 남은 국물에 육수를 부어 훠궈로 먹는 방식. 새우가 크고 칼집이 잘 나 있어 까기 쉽고, 옥수수·감자튀김·연근이 함께 나옵니다. 셀프바 소스·반찬, 밥·국 무한리필, 수타면과 아이스크림은 무료. 매운맛 단계를 고를 수 있고 매장이 깔끔하며 직원이 친절했다는 후기입니다.',
+    tips:'따종디엔핑에서 2~3인 세트 쿠폰을 사서 보여주고 야채·고기·면을 고르면 됩니다(여행자 정리 글 기준 1인 108위안 · 약 2.1만원). 새우를 다 먹은 뒤 직원을 불러 육수를 요청. 오픈 초반엔 웨이팅이 있었지만 최근 후기엔 한산했다는 말도 있으니 저녁 7시 전후가 무난. 숙소(중산광장)에서 차 15분 안팎.',
+    rev:[
+      {t:'소회대하 새우훠궈 2~3인 세트 후기 (2026.1 · 노신로점)', u:'https://m.blog.naver.com/ydeoggi/224151743852'},
+      {t:'대련 2일차 — 소회대하 장강로점 방문기 (2026.4)', u:'https://m.blog.naver.com/everlsk/224251530219'},
+      {t:'대련 한자·고덕지도 총정리 — 소회대하 영업시간 09:30–23:00 (2026.8)', u:'https://m.blog.naver.com/guswn1192/224385792208'}
+    ]
+  },
+  {
+    id:'hediu-renmin', rat:4.4, ratBasis:'네이버 후기 4편 (구글 평점 없음)', ratWhy:'해산물 시장식 선택·꼬치 호평, 실내 흡연과 웨이팅은 감점', img:'images/hediu-renmin.jpg', cat:'food', nameKo:'허띠우이즈시에 꼬치 · 인민로점', nameZh:'喝丢一只鞋海鲜烧烤·海肠捞饭 (人民路店)',
+    addrZh:'辽宁省大连市中山区安乐街与人民路交叉口西北20米 (엘리베이터 3층)',
+    lat:38.92317, lng:121.64763, prec:'구글 플레이스 (안러제·인민로 교차로 · 고덕지도와 약 20m 차)',
+    mapsUrl:'https://maps.google.com/?cid=6698144534068763545',
+    hours:'11:00–새벽 03:00', price:'1인 약 91위안 (약 1.8만원) · 꼬치·해산물은 개별 주문',
+    sum:'"술 마시다 신발 한 짝 잃어버리다"라는 이름의 해산물·꼬치 술집. 엘리베이터로 3층에 올라가면 수족관과 진열대에 해산물이 시장처럼 깔려 있고, 골라서 주문합니다. 해바라기씨·과일이 기본 안주로 나오고 리필되며, 마늘 양념 구운 가지·가리비·맥조개 볶음·양꼬치가 추천 메뉴. 2인 180위안(약 3.6만원)에 먹었다는 후기도 있습니다. 테이블 QR 주문, 실내 흡연이 가능해 밤에는 꽤 시끌벅적합니다.',
+    tips:'중산광장에서 도보 5~6분. 담배 냄새에 예민하면 낮 이른 저녁이 낫습니다. 주문은 테이블 QR → 알리페이. 30분 웨이팅 후기가 있으니 주말 저녁엔 조금 일찍 가세요. 2025.3 후기엔 원래 자리가 공사 중이라 옆 건물로 리뉴얼해 옮겼다는 기록이 있으니, 고덕지도에서 최신 위치를 확인하세요.',
+    rev:[
+      {t:'허디우이즈시에 인민로점 방문기 (2025.9)', u:'https://m.blog.naver.com/swiss9769/223955495006'},
+      {t:'대련 여행기 ④ — 인민로점, 2인 180위안 (2025.3)', u:'https://hong-96.tistory.com/263'},
+      {t:'대련 2박3일 2일차 — 중산광장점 저녁 (2025.12)', u:'https://bbu-ddu-bbu-ddu.tistory.com/163'},
+      {t:'허띠우이즈시에 위치·메뉴·가격 정리 (2026.11)', u:'https://www.trvlogue.com/ko/dalian-hediu-yizhixie-guide'}
+    ]
+  },
+  {
+    id:'hediu-global', rat:null, ratBasis:'한국인 후기 없음 · 고덕 4.7', ratWhy:'규모 큰 창고형 매장이지만 한국인 후기가 없어 중국 후기·매체 기준으로만 정리', cat:'food', nameKo:'허띠우이즈시에 해산물 · 글로벌 본점', nameZh:'喝丢一只鞋海鲜烧烤·海肠捞饭 (全球总店)',
+    addrZh:'辽宁省大连市沙河口区民权北四街41号院内 (지하철 联合路역 C출구 도보 410m)',
+    lat:38.91661, lng:121.59895, prec:'주소 지오코딩 (고덕지도 좌표와 약 15m 차)',
+    mapsUrl:null,
+    hours:'11:00–새벽 03:00 (중국 매체 2026.10 기준 — 방문 전 확인)', price:'1인 약 84위안 (약 1.7만원) · 활새우 꼬치 5위안 (약 1,000원) · 개불 꼬치 9.9위안 (약 2,000원)',
+    sum:'공장을 개조한 창고형 해산물 시장 BBQ. 입구부터 수조와 진열대에 활 해산물이 가격표와 함께 깔려 있고, 고른 자리에서 바로 손질·조리합니다. 고덕지도 평점 4.7·1인 84위안(약 1.7만원)에 "분량 많고 회식하기 좋다"는 평가가 많습니다. 두꺼운 개불(海肠) 꼬치, 활새우 꼬치, 赤贝 회, 砂锅 조개찜이 대표 메뉴. 대기 시간 1분당 0.5위안을 깎아 주는 이벤트 후기도 있습니다. 인민로점과 같은 브랜드지만 이쪽이 규모가 훨씬 큽니다.',
+    tips:'연합로(联合路)역 C출구에서 도보 5분. 바구니 들고 해산물을 고른 뒤 무게·가격을 확인하고 계산하는 방식. 인민로점과 헷갈리지 않게 고덕지도에서 "全球总店"까지 포함해 검색하세요. 2026-12-05 다시 훑었지만 이 지점의 한국인 후기는 확인되지 않아, 중국 후기·매체 기준으로만 정리했습니다.',
+    flag:'한국인 후기 확인 안 됨',
+    rev:[
+      {t:'高德地图 — 喝丢一只鞋(全球总店) 4.7점·1인 84위안 (중국어)', u:'https://www.amap.com/place/B0HDXC9Z55'},
+      {t:'同程旅行 — 공장 개조 해산물 시장 후기 (2025.5 · 중국어)', u:'https://m.ly.com/trip/detail/3041077'},
+      {t:'大连本地宝 — 영업시간 11:00–03:00 (2026.10 · 중국어)', u:'https://news.qq.com/rain/a/20261001A0BN8B00'}
+    ]
+  },
+
+  /* ---------------- 카페·디저트·과일 ---------------- */
+  {
+    id:'tarlaoji', rat:4.4, ratBasis:'네이버 후기 4편 (구글 평점 없음)', ratWhy:'3.8위안 가성비·갓 구운 바삭함 호평, 인생 디저트까지는 아니라는 평도', img:'images/tarlaoji.jpg', imgCap:'갓 구운 에그타르트 · 사진 maychatte 티스토리', cat:'cafe', nameKo:'타라오지 에그타르트 · 파빌리온점', nameZh:'挞老记 (柏威年店)',
+    addrZh:'辽宁省大连市中山区中山路129-3号 柏威年 B1 (칭니와차오역 도보 5분)',
+    lat:38.91791, lng:121.627066, prec:'쇼핑몰(柏威年) 좌표 · 매장은 B1',
+    mapsUrl:null,
+    hours:'09:00–21:00 (칭니와차오점 기준 · 지점별 조금씩 다름)',
+    price:'기본 에그타르트 3.8위안 (약 750원) · 치즈 에그타르트 8.8위안 (약 1,740원) · 피스타치오 크루아상 타르트 13.8위안 (약 2,730원)',
+    sum:'대련 여행 후기마다 빠지지 않는 에그타르트집. 갓 구운 기본 타르트가 3.8위안(약 750원)으로, 겉은 페이스트리처럼 바삭하고 속은 촉촉하다는 평이 많습니다. 종이봉투에 담아 주고 여러 개면 박스 포장도 됩니다. 30개씩 사 갔다는 후기부터 기내 반입이 됐다는 기록까지 있고, 메뉴판에 한국어도 있습니다. 다만 기대가 커서인지 인생 에그타르트까지는 아니었다는 솔직한 후기도 있습니다.',
+    tips:'파빌리온은 B1, 칭니와차오점은 신흥전승 오리구이(대련노제점) 바로 근처라 오리 대기표를 걸어 두고 다녀오기 좋습니다. 지점이 여러 개니 동선에 맞는 곳으로. 4~5시간 안에 먹는 게 가장 바삭하고, 남으면 냉동 보관 후 에어프라이어에 데우세요.',
+    rev:[
+      {t:'타라오지 에그타르트 · 기내 반입 후기 (2026.9)', u:'https://m.blog.naver.com/kj_zang06/224412302679'},
+      {t:'타라오지 솔직 후기 — 인생 디저트일까 (2026.9)', u:'https://www.trvlogue.com/ko/dalian-tarlaoji-egg-tarts'},
+      {t:'타라오지 800원 가성비 맛집 — 메뉴 가격표 (2026.3)', u:'https://maychatte.tistory.com/entry/%EB%8C%80%EB%A0%A8%EC%9D%98-%EC%97%90%EA%B7%B8%ED%83%80%EB%A5%B4%ED%8A%B8-800%EC%9B%90-%EA%B0%80%EC%84%B1%EB%B9%84-%EB%A7%9B%EC%A7%91-%ED%83%80%EB%9D%BC%EC%98%A4%EC%A7%80-%E6%8C%9E%E8%80%81%E8%A8%98'},
+      {t:'대련 가볼만한곳 Best 7 — 파빌리온 지하 타오라오지 (2025.12)', u:'https://m.blog.naver.com/juho524/224098143913'}
+    ]
+  },
+  {
+    id:'moreyogurt', rat:4.5, ratBasis:'네이버 후기 2편 (구글 평점 없음)', ratWhy:'아보카도 요거트 신세계 호평 2편, 매장 좌석이 적은 점만 아쉬움', img:'images/moreyogurt.jpg', imgCap:'아보카도·망고 요거트 · 사진 80sunjin 블로그', cat:'cafe', nameKo:'모어요거트 · 파빌리온점', nameZh:'漫漫奶 More Yogurt (柏威年店)',
+    addrZh:'辽宁省大连市中山区中山路129-3号 柏威年 B1 (스타벅스 바로 옆)',
+    lat:38.91791, lng:121.627066, prec:'쇼핑몰(柏威年) 좌표 · 매장은 B1',
+    mapsUrl:null,
+    hours:'10:00–22:00 (백화점 영업시간 내)',
+    price:'아보카도·망고 요거트 23위안 (약 4,540원) · 라지·당도 70% 기본',
+    sum:'중국에서 급성장한 요거트 전문 체인. 파빌리온 B1, 스타벅스 바로 옆입니다. 시그니처 아보카도 요거트는 실제 과육이 씹히고 고소하면서 상큼하다는 평, 망고 요거트도 무난합니다. 23위안(약 4,540원)에 라지 사이즈로 나오고 당도 70%가 기본 추천입니다. 다만 매장 안 테이블은 2개뿐이라 대개 앞쪽 공간이나 쇼핑하면서 마십니다.',
+    tips:'QR 스캔 → 사이즈·당도 선택 → 알리페이 결제 → 화면에 번호가 뜨면 픽업. 피칸 토핑을 꼭 추가하라는 후기가 있습니다. 옆에 미니소·기념품숍이 많아 함께 둘러보기 좋습니다.',
+    rev:[
+      {t:'모어요거트 위치·추천메뉴 후기 — 아보카도 요거트 (2026.7)', u:'https://m.blog.naver.com/80sunjin/224332435926'},
+      {t:'대련 로컬 맛집 리스트 — 모어요거트·피칸 조합 (2025.9)', u:'https://m.blog.naver.com/thldiddl/224012602489'}
+    ]
+  },
+  {
+    id:'lounge62', rat:4.3, ratBasis:'티스토리 후기 1편 (구글 평점 없음)', ratWhy:'360도 뷰·조용함·가성비 호평, 후기가 1편뿐', img:'images/lounge62.jpg', imgCap:'62층에서 내려다본 시내 · 사진 히픽 블로그', cat:'cafe', nameKo:'62 라운지 · 파빌리온 62층', nameZh:'62 Lounge (柏威年 62F)',
+    addrZh:'辽宁省大连市中山区中山路129-3号 柏威年 연결 빌딩 62층',
+    lat:38.91791, lng:121.627066, prec:'쇼핑몰(柏威年) 좌표 · 라운지는 62층',
+    mapsUrl:null,
+    hours:'10:00–22:00 (블로그 기준 · 방문 전 확인)',
+    price:'커피 28~36위안 (약 5,530~7,110원) · 창가 1인 1음료',
+    sum:'파빌리온과 연결된 빌딩 62층 전망 카페. 시내를 360도로 내려다보는 뷰에 몰 안의 소음과 완전히 분리돼 조용합니다. 커피 28~36위안(약 5,530~7,110원)으로 스타벅스보다 조금 싼 정도인데 뷰를 생각하면 가성비라는 평입니다. 몰 1층만 보고 돌아서기 아까운 곳으로 소개됩니다.',
+    tips:'고덕지도에서 62lounge 검색 → 파빌리온 지하에서 전용 엘리베이터로 62층까지. 사진만 찍고 나오기보다 음료 한 잔 시키고 앉아 있기(창가 자리 1인 1음료).',
+    rev:[{t:'파빌리온 62층 62라운지 완벽 가이드 (2026.6)', u:'https://hiddenpictures.tistory.com/624'}]
+  },
+  {
+    id:'seesaw', rat:4.4, ratBasis:'네이버 후기 3편 (구글 평점 없음)', ratWhy:'동관지에 대표 카페, 커피 맛·쉴 자리 호평 — 다만 특별할 것까진 없다는 평도', cat:'cafe', nameKo:'시소커피 · 동관지에점', nameZh:'Seesaw Coffee (东关街店)',
+    addrZh:'辽宁省大连市西岗区 东关街历史文化街区',
+    lat:38.92002, lng:121.621891, prec:'거리(东关街) 기준 좌표 · 매장 위치는 현장 확인',
+    mapsUrl:null,
+    hours:'10:00–22:00 (현장 확인 권장)',
+    price:'아메리카노 30위안 안팎 (약 5,930원) · 디저트 별도',
+    sum:'동관지에(东关街) 거리 끝에 크게 자리한 카페. 대련의 성수동이라 불리는 이 거리에서 카페 하면 제일 먼저 나오는 곳으로 꼽힙니다. 커피가 맛있고 시원하며 앉아 쉬기 좋고, 논커피 메뉴와 디저트도 갖춰져 있어 걷다가 잠깐 쉬기 좋습니다. 다만 기대를 크게 걸 만큼 특별하진 않고 쉬어가기 좋은 정도라는 평도 있습니다.',
+    tips:'동관지에는 낮과 밤 분위기가 완전히 다릅니다. 시소커피를 낮 코스에 넣고, 밤에는 조명 켜진 거리를 다시 걸어보세요. 근처에 차지티·오케이베이글·Pop Slice가 있습니다.',
+    rev:[
+      {t:'대련 동관지에 쇼핑리스트 — 시소카페 (2026.5)', u:'https://m.blog.naver.com/diyoungishere/224274366746'},
+      {t:'대련 2박3일 가족여행 — 동관지에 시소카페 (2026.9)', u:'https://m.blog.naver.com/youwon_park_/224397417632'},
+      {t:'대련 맛집·카페 한자 공유 — 시소커피 (2026.9)', u:'https://m.blog.naver.com/jyangi_i/224422185435'}
+    ]
+  },
+  {
+    id:'holiland', rat:3.8, ratBasis:'네이버 후기 1편 + 구글 4.0(1)', ratWhy:'수건케이크 비주얼·선물용 호평, 달아서 호불호·기념품까지는 아니라는 평', img:'images/holiland.jpg', imgCap:'홀리랜드 매장 · 사진 arohahero 티스토리', cat:'cafe', nameKo:'홀리랜드 베이커리 · 톈진제점', nameZh:'好利来 Holiland (友好路店)',
+    addrZh:'辽宁省大连市中山区友好路93号 (天津街)',
+    lat:38.923346, lng:121.639035, prec:'구글 지도 (好利来 友好路93号 지점)',
+    mapsUrl:null,
+    hours:'09:00–22:00 (지점별 상이)',
+    price:'수건케이크 29~32위안 (약 5,730~6,320원) · 롤케이크·바스크 치즈케이크 20위안대 · 식빵·크루아상 10위안대',
+    sum:'중국 전역에 있는 베이커리 체인. 매장이 밝은 화이트 톤이라 사진 찍기 좋고, 한국인 손님이 특히 많습니다. 수건을 돌돌 만 모양의 수건케이크가 한국인 기념품으로 인기를 끌었고, 생크림·치즈 케이크, 롤케이크, 바스크 치즈케이크, 크루아상까지 종류가 많습니다. 다만 단것을 좋아하지 않으면 달게 느껴질 수 있고, 꼭 사 올 정도의 기념품은 아니었다는 솔직한 평도 있습니다.',
+    tips:'지점이 여러 개(톈진제·루쉰로 등)라 동선에 맞는 곳으로 가면 됩니다. 위 주소는 톈진제 쪽 지점이고, 한국인 후기는 갤러리아 몰점 기준입니다. 케이크는 숙소 냉장고에 넣어 두고 마지막 날 아침에 먹기 좋습니다.',
+    rev:[{t:'대련 갤러리아 홀리랜드 수건케이크 후기 (2025.12)', u:'https://arohahero.tistory.com/174'}]
+  },
+  {
+    id:'guyu', rat:4.0, ratBasis:'네이버 후기 1편 (구글 평점 없음)', ratWhy:'빵 맛·입구 비주얼 호평, 내부 좌석이 적은 점은 아쉬움', cat:'cafe', nameKo:'구위 자오스 빵집', nameZh:'谷予朝食面包',
+    addrZh:'辽宁省大连市中山区 南山路 일대 (정확한 번지 미확인)',
+    lat:null, lng:null, prec:'위치 미확인 (지도 핀 없음)',
+    mapsUrl:null,
+    hours:'확인 안 됨 — 오전 영업 (빵 소진 시 조기 마감)',
+    price:'빵 1개 15~30위안 (약 3,000~5,900원)',
+    sum:'남산루 근처의 작은 베이커리. 산타 콘셉트의 입구 디자인이 포인트라 사진 찍기 좋고, 빵도 전체적으로 맛있다는 평입니다. 다만 내부 좌석이 많지 않아 금방 꽉 차므로, 건너편 카페 OTHER·Y에서 빵을 가져가 먹는 방법이 추천됩니다.',
+    tips:'고덕지도에서 谷予朝食面包 검색. 정확한 좌표를 확인하지 못해 지도에는 핀을 찍지 않았습니다. 오전에 가야 종류가 많습니다.',
+    rev:[{t:'대련 가볼만한곳 Best 7 — 감성조식베이커리 (2025.12)', u:'https://m.blog.naver.com/juho524/224098143913'}]
+  },
+  {
+    id:'fruit', rat:4.5, ratBasis:'네이버 후기 1편 (구글 평점 없음)', ratWhy:'깨끗하고 과일 퀄리티 높아 매일 방문했다는 후기, 하미과·적용과 추천', cat:'cafe', nameKo:'과일가게 수이궈짠 · 톈진제점', nameZh:'水果赞 (天津街店)',
+    addrZh:'辽宁省大连市中山区 天津街 일대 (水果赞 天津街店 · 정확한 번지 미확인)',
+    lat:null, lng:null, prec:'위치 미확인 (지도 핀 없음)',
+    mapsUrl:null,
+    hours:'확인 안 됨 — 아침~밤',
+    price:'계절과일 무게 판매 — 하미과(멜론)·적용과(사과) 추천',
+    sum:'중산광장 근처, 天津街 쪽 과일가게. 중산광장 주변에 과일가게가 여럿 있지만 여기가 깨끗하고 과일 퀄리티가 높아 여행 내내 매일 방문했다는 후기가 있습니다. 하미과(멜론)와 적용과(사과)를 특히 추천합니다. 무게로 팔고, 잘라 달라고 하면 컵에 담아 줍니다.',
+    tips:'고덕지도에서 水果赞 검색 → 天津街店. 정확한 좌표를 확인하지 못해 핀은 찍지 않았습니다. 숙소(중산광장)에서 걸어갈 거리라 아침저녁으로 들르기 좋습니다.',
+    rev:[{t:'대련 고덕지도·한자 공유 — 카페&과일가게 (2026.9)', u:'https://m.blog.naver.com/jyangi_i/224422185435'}]
+  },
+  {
+    id:'copenhagen', rat:3.4, ratBasis:'티스토리 후기 1편 (2020)', ratWhy:'라자냐 호평, 브런치 플레이트·응대·청결은 아쉬움 — 파스타 위주로 주문', flag:'오래된 후기 (2020)', cat:'cafe', nameKo:'코펜하겐 브런치 카페', nameZh:'哥本黑根咖啡 (Cafe Copenhagen)',
+    addrZh:'辽宁省大连市中山区天津街125号 修竹大厦 1층',
+    lat:38.925316, lng:121.644577, prec:'구글 지도 (Cafe Copenhagen · 톈진제)',
+    mapsUrl:null,
+    hours:'월–금 10:00–22:00 · 토 09:00–24:00 · 일 09:00–22:00 (2020년 기준)',
+    price:'라자냐·파스타 1인 60~80위안 (약 1.2~1.6만원) · 브런치 플레이트 68위안 (약 1.3만원)',
+    sum:'중산광장 근처의 오래된 브런치 카페. 외국인에게 유명하고 라자냐가 맛있다는 평이 많습니다. 다만 브런치 플레이트는 빵이 너무 딱딱하고 베이컨·햄이 푸석해 비추, 직원 응대가 퉁명스러웠고 천장형 에어컨 청결이 아쉬웠다는 2020년 후기가 있습니다. 파스타·라자냐 위주로 주문하는 게 좋습니다.',
+    tips:'숙소에서 가까워 아침 대용으로 들르기 좋지만 브런치 세트보다 라자냐·파스타를 고르세요. 2020년 후기라 지금 운영·가격은 방문 전 확인이 필요합니다.',
+    rev:[{t:'중국 대련 맛집 8곳 리스트와 솔직 후기 — 코펜하겐 (2020)', u:'https://traveler-e.tistory.com/15'}]
+  },
+  {
+    id:'omo', rat:4.6, ratBasis:'티스토리 후기 1편 (2020)', ratWhy:'새우 아보카도 토스트 극찬·다음 날 재방문, 바게트가 딱딱한 점은 감점', flag:'오래된 후기 (2020)', cat:'cafe', nameKo:'OMO 브런치 카페', nameZh:'OMO (柏威年 인근)',
+    addrZh:'辽宁省大连市中山区大公街7号 (柏威年 4층 영화관 출구에서 도로 쪽 50m)',
+    lat:38.91802, lng:121.62784, prec:'유경(裕景) 건물 좌표 · 매장 위치는 현장 확인',
+    mapsUrl:null,
+    hours:'08:00–20:00 (2020년 기준)',
+    price:'새우 아보카도 토스트 + 아메리카노 1인 50~70위안 (약 1~1.4만원)',
+    sum:'파빌리온 옆, 유경(裕景) 쪽에 있는 작은 브런치 카페. 한국인 후기는 적지만 중국에서는 유명한 곳입니다. 새우 아보카도 토스트가 대표 메뉴로, 정말 맛있다며 다음 날 재방문해 포장까지 했다는 후기가 있습니다. 커피 향도 좋고 서비스로 받은 푸딩도 만족스러웠다는 평. 다만 바게트가 생각보다 딱딱하고 매장이 좁습니다.',
+    tips:'파빌리온 4층 영화관 출구에서 도로 쪽으로 50m. 2020년 후기라 영업 여부를 먼저 확인하세요. 포장하면 매장에서 먹는 것보다 맛이 떨어집니다.',
+    rev:[{t:'중국 대련 맛집 8곳 리스트와 솔직 후기 — OMO (2020)', u:'https://traveler-e.tistory.com/15'}]
+  },
+
+  /* ---------------- 헤어메이크업 ---------------- */
+  {
+    id:'diman', rat:null, ratBasis:'한국인 후기 없음 (소개글만)', ratWhy:'여행자 정리 글에 소개된 곳, 실제 시술 후기는 확인되지 않음', cat:'makeup', nameKo:'디맨 메이크업 (蒂蔓)', nameZh:'大连·蒂蔓美妆·DiMan makeup (大连中心·裕景店)',
+    addrZh:'辽宁省大连市中山区大公街7号 裕濠座 1单元 9楼 906号',
+    lat:38.91802, lng:121.62784, prec:'주소 지오코딩 (대공지 7호 유호좌)',
+    mapsUrl:null,
+    hours:'확인 안 됨 — 따종디엔핑/위챗 예약', price:'메이크업 200위안 안팎 (약 4만원) · 시내 시세 188~250위안 (약 3.7~4.9만원)',
+    sum:'대련 중심 유경(裕景) 타워 9층 메이크업실. 한국 여행자들이 한자·고덕지도 총정리 글에 "대련 체험"으로 올려 둔 곳으로, 파빌리온 바로 옆 건물이라 쇼핑 동선에 붙이기 좋습니다.',
+    tips:'대공지 7호 유호좌 1단원 9층 906호. 건물 입구가 여러 개라 "DiMan" 검색 후 채팅으로 사진 요청하는 게 확실. 시안 사진 미리 보내기.',
+    rev:[{t:'대련 고덕지도 검색어 한자 총정리 — DiMan (2026.9)', u:'https://m.blog.naver.com/qlalfdlfrl9525/224421770921'}]
+  },
+  {
+    id:'chuzhang', rat:4.5, ratBasis:'마이리얼트립 후기 + 네이버 2편', ratWhy:'위생·헤어 만족 후기 다수, 정리 글마다 금액이 달라 예약 때 확인 필요', cat:'makeup', nameKo:'출장 도우인 메이크업', nameZh:'大连 上门化妆 (抖音风格)',
+    addrZh:'매장 없음 · 대련 시내 호텔로 방문 (대표 위치: 중산광장역 도보 3분)',
+    lat:38.9216, lng:121.64388, prec:'대표 위치(실제로는 숙소 방문)',
+    mapsUrl:null,
+    hours:'09:30–18:00 (18시 이후 추가 요금 가능)', price:'1인 190위안 (약 3.8만원) + 출장비 40위안 (약 7,900원) · 2인 180위안/인 (약 3.6만원) — 2026.4 정리글엔 메이크업 150+헤어 15+출장비 35=200위안으로 적혀 있어 출처·시기별 차이가 있음',
+    sum:'호텔로 찾아오는 출장 메이크업. 한국어 상담 담당자를 통해 예약하고, 현장에서는 메이크업 25분·헤어 15분 정도. 일회용 퍼프 사용 등 위생 후기, "헤어에 진심"이라는 평가. 마이리얼트립 체험권(4.9)으로도 판매. 남성도 체험 가능하다고 안내됩니다.',
+    tips:'위챗 TVT42145. 오전 10시 전 시작은 30위안 추가. 렌즈는 직접 준비. 샤진 스타일 원하면 사진 미리 전송. 예약 채팅에서 최종 금액(메이크업·헤어·출장비)을 먼저 확정하세요 — 정리 글마다 금액이 다릅니다.',
+    rev:[
+      {t:'마이리얼트립 — 내 호텔에서 받는 도우인 메이크업 (실사용 후기)', u:'https://experiences.myrealtrip.com/products/7478032'},
+      {t:'중여커 — 대련 출장메이크업 가격·예약 안내', u:'https://zhongyouke.com/p/21928'},
+      {t:'대련 메이크업 체험기 — 출장 샵 3곳 비교와 견적 (2026.4)', u:'https://m.blog.naver.com/nkungbin/224255768516'}
+    ]
+  },
+  {
+    id:'seeu', rat:null, ratBasis:'한국인 후기 없음 (예약 후기만)', ratWhy:'따종디엔핑 평점은 높지만 시술 후기 글이 아직 적음', cat:'makeup', nameKo:'See.u 씨유 메이크업', nameZh:'see u 喜又 韩国美妆室',
+    addrZh:'공개된 정확한 주소 확인 안 됨 — 따종디엔핑에서 "喜又" 검색',
+    lat:null, lng:null, prec:'위치 미확인 (지도 핀 없음)',
+    mapsUrl:null,
+    hours:'확인 안 됨 — 따종디엔핑 채팅 예약', price:'중국 스타일 188위안 (약 3.7만원) · 한국 스타일 238위안 (약 4.7만원)',
+    sum:'"한국인들이 많이 예약하는 샵"으로 소개된 메이크업실. 따종디엔핑 평점이 높고 퍼프·브러시를 위생적으로 쓴다는 후기. 한국 스타일과 중국 스타일을 나눠 가격을 안내합니다. 2026.4 예약 정리 글에서도 "한국인이 많이 예약하는 샵"으로 꼽혔고, 같은 글에서 출장 치즈언니(위챗 TVT42145)·롯데 스튜디오와 비교됐습니다. 실제 시술 후기글이 아직 적어, 예약 과정 후기 위주입니다.',
+    tips:'샤오홍슈·따종디엔핑에서 "喜又 韩国美妆室" 검색 → 채팅으로 위치 확인 후 예약. 위치가 공개 자료로 확인되지 않아 지도에는 찍지 않았습니다.',
+    rev:[{t:'대련 메이크업 체험기 ① 예약 과정 (2026.4)', u:'https://m.blog.naver.com/nkungbin/224255768516'}]
+  },
+
+  /* ---------------- 미용실 ---------------- */
+  {
+    id:'favis', rat:4.3, ratBasis:'네이버 후기 2편 (구글 평점 없음)', ratWhy:'헤드스파 60분 만족도 높음, 롤빗 스타일링은 아쉬움', cat:'hair', nameKo:'FAVIS 바이 리밍글 (헤드스파)', nameZh:'FAVIS by ReMINGLE (大连时代广场店)',
+    addrZh:'辽宁省大连市中山区人民路50号 时代广场(Times Square) 2층 · 토리버치 매장 옆',
+    lat:38.92425, lng:121.650158, prec:'타임스스퀘어 건물 좌표 · 매장은 2층',
+    mapsUrl:'https://maps.google.com/?cid=16782355424567413360',
+    hours:'10:00–21:00', price:'헤드스파 60분 99위안 (약 2만원) · 정가 199위안 — 따종디엔핑 쿠폰 97~99위안(사람마다 다름)',
+    sum:'백화점 2층, 토리버치 옆 미용실 안에 있는 헤드스파. 샴푸+두피 마사지+드라이까지 60분 99위안(약 2만원). 2인실로 프라이빗하게, 일회용 스팀 안대·따뜻한 차·과일까지. "한국 에스테틱 느낌"이라는 후기. 2026.5 다른 후기에서는 두피 괄사·지압이 처음부터 끝까지 힘이 일정했고, 다만 롤빗 스타일링은 곱슬·부스스한 머리엔 아쉬웠다는 평도 있습니다.',
+    tips:'따종디엔핑에서 "FAVIS" 검색 → 쿠폰 구매(1인 1쿠폰). 정가로 하면 199위안이니 쿠폰 없이는 비쌉니다. 디디로 백화점 찍고 2층 토리버치 찾기. 헤드스파 목적이면 만족, 헤어 스타일링 목적이면 기대를 낮추세요.',
+    rev:[
+      {t:'대련 헤드스파·샴푸마사지 2인실 후기 (2026.5)', u:'https://m.blog.naver.com/my2reh/224273806033'},
+      {t:'FAVIS 두피스파 — 쿠폰 가격·지압 세기 후기 (2026.5)', u:'https://m.blog.naver.com/gobyway/224277920079'}
+    ]
+  },
+  {
+    id:'kilala', rat:null, ratBasis:'한국인 후기 없음 · 일본인 거주자 후기', ratWhy:'도쿄 출신 미용실, 한국어 응대는 기대하기 어려움', cat:'hair', nameKo:'KILALA 헤어살롱', nameZh:'KILALA ヘアサロン (KILALA 美发沙龙)',
+    addrZh:'辽宁省大连市中山区武汉街73号 城市广场 B座 1110室',
+    lat:38.916095, lng:121.638057, prec:'도시광장 건물 좌표 · 매장은 B座 1110',
+    mapsUrl:null,
+    hours:'10:00–21:00 (무휴)', price:'커트 120위안 (약 2.4만원) · 일본인 점장 300위안 (약 5.9만원) · 컬러 400위안~ (약 7.9만원~) · 디렉터리 기준',
+    sum:'도쿄에서 온 미용실. 일본인 점장과 중국인 스타일리스트가 있고 일본어로 상담됩니다. 신규 30% 할인, 생일월 40% 할인 등 프로모션 운영. 다만 확인된 후기는 일본인 거주자 중심이라 한국어 응대는 기대하기 어렵습니다.',
+    tips:'한국어 메뉴 없음 → 원하는 스타일 사진 필수. 가격대가 높은 편이라 컷+컬러 풀 시공 기준으로 예산 확인.',
+    flag:'한국인 후기 확인 안 됨',
+    rev:[{t:'차이나비 — KILALA 헤어살롱 소개(일본어)', u:'http://www.chainavi.cn/detail.php?city_id=5&id=4848&mcategory=37&mid=18'}]
+  },
+
+  /* ---------------- 네일 ---------------- */
+  {
+    id:'xingran', rat:4.0, ratBasis:'네이버·카페 후기 2편 (구글 평점 없음)', ratWhy:'자석네일 108위안·위생 호평, 30분 대기와 마감 지적도', cat:'nail', nameKo:'싱란 네일 (星冉)', nameZh:'星冉·Nail·美甲美睫',
+    addrZh:'辽宁省大连市中山区 友好广场 中央公馆 11D6室',
+    lat:38.92165, lng:121.63992, prec:'중앙공관 건물 좌표 (호수는 11D6)',
+    mapsUrl:null,
+    hours:'확인 안 됨 — 따종디엔핑 채팅 예약', price:'자석네일 108위안 (약 2.1만원) · 원컬러 150위안부터 (약 3만원~)',
+    sum:'한국인 여행자가 따종디엔핑 네일 쿠폰을 사서 찾아간 곳. 자석네일 108위안(약 2.1만원)에 위생적으로 빠르게(약 1시간) 마무리했다는 후기이고, 예약 시간에 30분 대기는 있었고 옆 손님도 한국인이었습니다. 오피스텔 고층(43층)이라 경비실을 거쳐 엘리베이터로 올라가는 방식. 다만 2026.9 총정리 글에는 같은 가격표(자석 108위안·원컬러 150위안~)의 네일샵에서 가격 안내가 어긋나고 손톱 정리·마감이 아쉬웠다는 비추천 후기도 있습니다(상호가 글에 표기되지 않아 같은 샵으로 단정하지 않습니다).',
+    tips:'따종디엔핑에서 쿠폰 구매 → 채팅으로 주소 받기 → QR 결제. 같은 브랜드 지점이 여럿이라 예약 채팅에서 받은 주소로 이동(위 주소는 友好广场 中央公馆 지점). 원하는 디자인 사진 보내고, 방문 전 위챗으로 원컬러·아트 가격을 숫자로 확정하세요.',
+    rev:[
+      {t:'매일경제 잼이슈 — 대련 혼여행 ① (2026.7)', u:'https://view.mk.co.kr/fun/article/249282/'},
+      {t:'같은 글 여성시대 카페 (후기 댓글 다수)', u:'https://m.cafe.daum.net/subdued20club/LxCT/337855'},
+      {t:'대련 마사지·헤드스파·네일 추천·비추천 총정리 (2026.9)', u:'https://m.blog.naver.com/rhdwnqkrwltn/224423162219'}
+    ]
+  },
+  {
+    id:'xingnai', rat:null, ratBasis:'지점 후기 없음 (상권 후기만)', ratWhy:'승리광장 지하 네일 상권, 가격이 한국의 1/4 수준이라는 언급만 확인', cat:'nail', nameKo:'승리광장 네일존 (星·Nail)', nameZh:'星·Nail美甲·美睫 (胜利购物广场店)',
+    addrZh:'辽宁省大连市中山区胜利广场28号 胜利购物广场 B1',
+    lat:38.91923, lng:121.63532, prec:'승리광장 건물 좌표 · 매장은 B1',
+    mapsUrl:null,
+    hours:'확인 안 됨 — 백화점 영업시간 내', price:'원컬러 60~100위안 (약 1.2~2만원) · 아트 100~150위안 (약 2~3만원) · 비즈 250위안선 (약 4.9만원) · 2019년 후기 기준',
+    sum:'승리광장 지하에 네일샵이 몰려 있는 구역. 대련 유학생·여행자 후기에서 "가격이 한국의 1/4"이라며 자주 언급되는 상권입니다. 다만 이 지점의 최신 한국인 후기는 따로 확인되지 않았습니다.',
+    tips:'들어가기 전에 디자인·가격 먼저 협상(300~400위안 부르는 집은 피하기). 손톱 정리부터 해주겠다며 앉히는 식이니 가격 확정 후 착석.',
+    flag:'특정 지점 후기 확인 안 됨',
+    rev:[
+      {t:'대련 유학생 추천 코스 — 승리광장 네일 (2019)', u:'https://m.blog.naver.com/djaak816/221556700453'},
+      {t:'중산광장 근처 네일샵 후기 (2024.5)', u:'https://m.blog.naver.com/beddubi/223434301083'}
+    ]
+  },
+
+  /* ---------------- 스파 ---------------- */
+  {
+    id:'mantang', rat:4.6, ratBasis:'네이버 후기 3편 (구글 평점 없음)', ratWhy:'시설·과일·영화관 호평 만장일치, 입장료는 쿠폰이 필수', cat:'spa', nameKo:'만탕취안 (漫汤泉)', nameZh:'漫汤泉',
+    addrZh:'辽宁省大连市中山区长江东路13号、15号 (中信丰悦城 4号楼 B1–2层)',
+    lat:38.924586, lng:121.662509, prec:'中信丰悦城 건물 좌표 (지하철 港湾广场역 D출구)',
+    mapsUrl:null,
+    hours:'24시간', price:'입장 179~199위안대 (약 3.5~3.9만원) · 따종/메이투안 쿠폰이 더 저렴',
+    sum:'2024년 오픈, 2.5만㎡ 4층 럭셔리 목욕+찜질. 과일 30여 종·음료 80여 종·하겐다즈 무제한, 개인 수면실·영화관·게임존. 평일 입장권에 50위안(약 9,900원) 식사권 포함. 모던 일본식 스파 인테리어라 "한국 찜질방보다 시설 좋다"는 후기.',
+    tips:'따종디엔핑/메이투안에서 표 구매가 현장가보다 쌈. 수영복은 혼탕 구역용으로 챙기면 좋음. 숙소에서 차 8분(또는 지하철 2호선 한 정거장).',
+    rev:[
+      {t:'만탕천 찜질방 후기 (2025.8)', u:'https://m.blog.naver.com/aaaaaa0113/223990281574'},
+      {t:'요모매거진 — 만탕취안 하루 (2025.8)', u:'https://yomolabs.kr/luxury-sauna-travel-dalian-mantangquan'},
+      {t:'만탕취안 시설·입장권·식사권 총정리 (2025.8)', u:'https://m.blog.naver.com/yomolabs/223970535926'}
+    ]
+  },
+  {
+    id:'shuijie', rat:4.2, ratBasis:'네이버 후기 1편 (구글 평점 없음)', ratWhy:'온천+찜질 59위안 실속형 호평, 시설은 오래된 편', cat:'spa', nameKo:'수이제 온천생활관', nameZh:'水街温泉生活馆 (嘉和大厦B座店)',
+    addrZh:'辽宁省大连市中山区鲁迅路29-5号 嘉和大厦 B座 5楼',
+    lat:38.91942, lng:121.65496, prec:'주소 지오코딩 (루쉰로 29-5)',
+    mapsUrl:null,
+    hours:'24시간 (디렉터리 안내 기준 — 방문 전 확인)', price:'입장 59위안 (약 1.2만원) · 때밀이 59위안대 (약 1.2만원)',
+    sum:'삼팔광장 嘉和大厦 5층, 1.5만㎡ 3층 규모. 온천·찜질·때밀이를 저렴하게 이용하는 실속형. 대련을 여러 번 다닌 블로거가 "합리적인 가격에 온천+찜질"로 추천한 곳입니다.',
+    tips:'한국어 안내는 어려움 → 현장 발권 시 파파고. 숙소에서 도보 12분(또는 차 4분).',
+    rev:[{t:'대련 가볼만한곳 — 수이제온천 (2025.12)', u:'https://m.blog.naver.com/juho524/224098143913'}]
+  },
+  {
+    id:'huzhongtian', rat:3.7, ratBasis:'네이버 후기 1편 (2016)', ratWhy:'야외온천 규모 호평, 후기가 2016년이라 현재 운영 확인 필요', cat:'spa', nameKo:'후중톈 도시온천화원', nameZh:'葫中天城市温泉花园',
+    addrZh:'辽宁省大连市中山区昆明街101号 大世界国际家居中心 4F',
+    lat:38.914448, lng:121.63984, prec:'건물(大世界国际家居中心) 좌표 · 4층',
+    mapsUrl:'https://maps.google.com/?cid=13363180948143050697',
+    hours:'09:00–24:00 (2016년 기준)', price:'3인 405위안 (약 8만원 · 2016년 기준)',
+    sum:'사우나·찜질방·야외온천을 한 건물에서. 야외 온천은 수영복 필수, 자쿠지·온돌방도 있음. 저렴하진 않지만 규모가 있어 "한 번쯤" 후기가 있습니다.',
+    tips:'후기가 2016년이라 최근 운영·가격은 따종디엔핑에서 확인 필수. 수영복 없으면 야외 온천 이용 불가.',
+    flag:'오래된 후기 (2016)',
+    rev:[{t:'후쭝텐 사우나·찜질방 후기 (2016)', u:'https://m.blog.naver.com/PostView.nhn?blogId=accaee&logNo=220892295935'}]
+  },
+
+  /* ---------------- 마사지 ---------------- */
+  {
+    id:'zoia', rat:4.6, ratBasis:'네이버 후기 2편 (구글 평점 없음)', ratWhy:'시설·프로젝터·무료 간식 호평, 재방문 100% 후기', cat:'massage', nameKo:'Zoia 卓亚养生 SPA', nameZh:'如壹·卓亚养生SPA按摩馆 (Zioa)',
+    addrZh:'노보텔 다롄 중산광장(长江路28号)과 같은 건물 2층 · 입구 다름 (매장 자체 번지는 미확인)',
+    lat:38.920534, lng:121.644398, prec:'노보텔 건물 좌표 · 2층',
+    mapsUrl:'https://maps.google.com/?cid=4130043000016019229',
+    hours:'12시까지 영업(후기 기준) · 위챗 예약', price:'발마사지 70분 159위안 (약 3.1만원) · 90분 219위안 (약 4.3만원) · 전신 110분 280위안 (약 5.5만원)',
+    sum:'노보텔과 같은 건물(또는 바로 옆 건물) 2층, 입구는 따로. 방마다 프로젝터로 한국 영화를 틀어 주고, QR로 팝콘·아이스크림·과일·볶음밥까지 무료 주문. 1인실~3인실, 커플 스파룸도 있음. "시설 깨끗, 재방문 100%" 후기.',
+    tips:'위챗 Zoia2025 (자동번역). 디디로 노보텔 찍고 오른쪽 2호 엘리베이터. 마사지 끝나고 30분 룸 이용 가능.',
+    rev:[
+      {t:'Zioa 마사지 상세 후기 — 가격·메뉴 (2026.2)', u:'https://m.blog.naver.com/jeeeunan/224169396232'},
+      {t:'노보텔 근처 Zoia 스파 위챗 예약 (2026.9)', u:'https://m.blog.naver.com/b_ariel/224424216978'}
+    ]
+  },
+  {
+    id:'miaoshoutang', rat:4.3, ratBasis:'티스토리 후기 1편 (2026.12)', ratWhy:'야경·24시간 운영 호평, 간판이 작고 충전 유도는 주의', cat:'massage', nameKo:'먀오서우탕 (파빌리온점)', nameZh:'妙手堂·推拿·足道·经络SPA (柏威年店)',
+    addrZh:'辽宁省大连市中山区中山路129-3号 柏威年 인근 고층건물 35층 3501호 (정확한 번지 미확인)',
+    lat:38.91791, lng:121.62707, prec:'파빌리온 인근 건물 좌표 · 35층',
+    mapsUrl:null,
+    hours:'24시간', price:'60분 족욕+다리 79.8위안 (약 1.6만원) · 80분 코스 128위안 (약 2.5만원)',
+    sum:'파빌리온 L4 후문으로 나오면 바로 앞 고층건물 35층. 오피스텔을 개조한 아늑한 샵이라 창밖으로 대련 야경이 보입니다. 24시간이라 늦은 도착 첫날에도 무리 없음. 간판이 작아 복도 끝까지 들어가야 함.',
+    tips:'따종디엔핑 "妙手堂 柏威年店" 검색 → 쿠폰 구매. 300위안 충전 유도는 여행자에겐 불필요.',
+    rev:[{t:'따종디엔핑 할인으로 다녀온 묘수당 후기 (2026.12)', u:'https://chaosinder.tistory.com/71'}]
+  },
+  {
+    id:'xinyejian', rat:4.4, ratBasis:'네이버 후기 2편 (구글 평점 없음)', ratWhy:'대련에서 받은 마사지 중 가장 좋았다는 호평, 밤 9시 이후 한산', cat:'massage', nameKo:'신예젠 족도 (민주광장점)', nameZh:'心野涧足道 (民主广场店)',
+    addrZh:'辽宁省大连市中山区长江路128号',
+    lat:38.92608, lng:121.64192, prec:'주소 지오코딩 (장강로 128)',
+    mapsUrl:null,
+    hours:'09:30–24:00', price:'발마사지 70분 3인 262위안 (약 5.2만원 · 따종)',
+    sum:'중산광장에서 걸어 10분, 민주광장 왼쪽. 침대에 누워 발마사지를 받고 종아리·어깨·부항까지. "대련에서 받은 마사지 중 가장 좋았다"는 후기. 입구에서 신발을 벗겨 주고 과일·차를 먼저 냅니다.',
+    tips:'따종디엔핑에서 3인권 구매가 개별 결제보다 쌈. 밤 9시 이후엔 한산.',
+    rev:[{t:'심야간족도 민주광장점 후기 (2026.9)', u:'https://m.blog.naver.com/ssoo_hui/224423254275'},
+      {t:'대련 마사지 4곳 비교 — 심야간족도 (2026.8)', u:'https://m.blog.naver.com/hohoj1/224392744920'}]
+  },
+  {
+    id:'oudi', rat:3.6, ratBasis:'네이버 후기 3편 (구글 평점 없음)', ratWhy:'체계적·한국어 메뉴 호평 vs 4명 중 3명 불만족 — 평가가 크게 갈림', cat:'massage', nameKo:'어우디 족도 (중산광장점)', nameZh:'鸥迪足道 (中山广场店)',
+    addrZh:'辽宁省大连市中山区解放街9号 万达大厦 1층 공용부',
+    lat:38.91793, lng:121.64614, prec:'주소 지오코딩 (지에팡제 9호 완다빌딩)',
+    mapsUrl:null,
+    hours:'확인 안 됨 — 지점별 상이', price:'발마사지 60분 99위안 (약 2만원) · 전신 70분 129위안 (약 2.5만원)',
+    sum:'전국 체인 족도(한국에선 구적족도·O.D. Wellness로도 불립니다). 룸에서 프라이빗하게 받고, 준비가 끝난 뒤 타이머를 켜서 시간이 정확합니다. 발뿐 아니라 어깨·등까지 조금씩 봐 주고, 중산광장점은 한국어 메뉴가 있어 주문이 쉽습니다. 2026.10 후기엔 "한국인에게 유명하고 체계적, 2회 방문"이라며 추천했지만, 2026.9 가족 4인 후기엔 "한 곳만 반복해서 누르고 힘 조절이 아쉬웠다, 4명 중 3명 불만족"이라 평가가 크게 갈립니다.',
+    tips:'따종디엔핑에서 가까운 지점 검색("鸥迪足道 大连"). 예약 없이 평일 오후는 대체로 가능. 마사지사에 따라 만족도 차이가 크다는 후기가 많으니 첫 5분에 압 조절을 꼭 요청하세요.',
+    flag:'후기 갈림 — 중산광장점',
+    rev:[
+      {t:'구적족도 예약·가격·할인 총정리 (2026.8)', u:'https://m.blog.naver.com/o6280328/224372409416'},
+      {t:'오디 O.D. Wellness 중산광장점 추천 후기 (2026.10)', u:'https://m.blog.naver.com/un_a1004/224434507482'},
+      {t:'가족 4인 방문 — 구적족도 중산광장점 비추 후기 (2026.9)', u:'https://m.blog.naver.com/youwon_park_/224397417632'},
+      {t:'O.D Wellness 鸥迪足道 성해점 방문기 (2024)', u:'https://m.blog.naver.com/ejaelee/223351268336'}
+    ]
+  },
+  {
+    id:'shuyuan', rat:4.3, ratBasis:'네이버 후기 1편 (구글 평점 없음)', ratWhy:'1시간 80위안 가성비·친절 호평, 오피스텔 2502호 찾기 주의', cat:'massage', nameKo:'수위안 마사지 (청니8호)', nameZh:'舒元·按摩养生',
+    addrZh:'辽宁省大连市中山区青泥街8号 (丽兹호텔) 아파트 엘리베이터 2502호',
+    lat:38.91786, lng:121.63488, prec:'거리 지오코딩 (칭니제 8호)',
+    mapsUrl:null,
+    hours:'확인 안 됨 — 따종디엔핑 채팅 예약', price:'1시간 80위안 (약 1.6만원) · 쿠폰 쓰면 10위안 (약 2,000원) 할인',
+    sum:'중산광장에서 걸어 14분. 오피스텔 2502호의 소규모 마사지샵인데, 3박 4일 중 두 번 방문할 만큼 친절하고 시원하다는 후기. 1시간 1.6만원 수준의 가격이 최대 장점.',
+    tips:'고덕지도에 "青泥8号"로 검색 → 리즈호텔 들어가 아파트용 엘리베이터 → 2502호. 처음엔 헷갈리니 채팅으로 확인.',
+    rev:[{t:'대련 마사지·헤드스파·네일 총정리 (2026.9)', u:'https://m.blog.naver.com/rhdwnqkrwltn/224423162219'}]
+  },
+  {
+    id:'xiyuan', rat:4.0, ratBasis:'네이버 후기 1편 (구글 평점 없음)', ratWhy:'두피 케어 만족·잠이 솔솔, 드라이·스타일링은 없음', cat:'massage', nameKo:'시위안 두피 케어 (헤드스파)', nameZh:'熹源·头皮头疗疗愈空间 (大连裕景店)',
+    addrZh:'辽宁省大连市中山区大公街7号 大连中心·裕景 裕濠座',
+    lat:38.91802, lng:121.62784, prec:'유호좌 건물 좌표',
+    mapsUrl:null,
+    hours:'확인 안 됨 — 따종디엔핑 채팅 예약', price:'두피 케어 60분 80위안 (약 1.6만원)',
+    sum:'유경 유호좌 안 헤드스파. 60분 두피 마사지+샴푸로 "잠이 솔솔" 후기, 끝나고 머릿결이 확 좋아짐. 다만 고데기·드라이 스타일링은 없어서 머리 모양은 숙소에서 다시 잡아야 합니다.',
+    tips:'고덕지도 "大连中心·裕景裕濠座" 검색. 파빌리온과 붙어 있어 쇼핑 후 들르기 좋음.',
+    rev:[{t:'대련 마사지·헤드스파·네일 총정리 (2026.9)', u:'https://m.blog.naver.com/rhdwnqkrwltn/224423162219'}]
+  },
+  {
+    id:'suxi', rat:3.9, ratBasis:'네이버 후기 2편 (구글 평점 없음)', ratWhy:'아늑한 2인실·동물 호평 vs 기본만 해준다는 가족 후기', cat:'massage', nameKo:'SUXI 수시 두피 케어 (헤드스파)', nameZh:'素熙 古法疗愈头疗',
+    addrZh:'辽宁省大连市中山区 大连中心·裕景 裕津座 3单元 4204室',
+    lat:38.91732, lng:121.62949, prec:'유진좌(裕津座) 건물 좌표 · 42층 4204호',
+    mapsUrl:null,
+    hours:'09:30–21:00', price:'헤드스파 88위안 (약 1.7만원 · 따종디엔핑 할인가)',
+    sum:'파빌리온 옆 오피스텔 42층. 6가지 향 중 골라 두피 마사지+샴푸+드라이까지 약 1시간, 88위안(약 1.7만원). 암막 커튼 2인실이라 낮잠이 들 정도로 아늑하고, 끝나고 차·간식과 함께 고양이·강아지를 볼 수 있습니다. 다만 2026.9 가족 4인 후기(70분 548위안 이벤트)는 "샴푸와 물줄기 위주, 두피 마사지라 하기엔 기본만"이라 평이 갈립니다.',
+    tips:'따종디엔핑에서 88위안 상품 결제 후 채팅 예약(4인 동시 가능). 고덕지도 "大连中心·裕景裕津座" 검색 → 42층 4204호. 숙소에서 도보 15분·차 5분.',
+    rev:[{t:'대련 헤드스파 후기 — 素熙 (2026.3)', u:'https://m.blog.naver.com/syujin27/224233933518'},
+      {t:'가족 4인 방문 — 수시 헤어스파 후기 (2026.9)', u:'https://m.blog.naver.com/youwon_park_/224397417632'}]
+  },
+  {
+    id:'taihe', rat:4.5, ratBasis:'네이버 후기 1편 (2026.8)', ratWhy:'일주일 머릿결이 찰랑일 정도로 만족, 예약은 위챗', cat:'massage', nameKo:'태허환희 두피관리 (헤드스파)', nameZh:'太和欢喜头道·养身SPA',
+    addrZh:'辽宁省大连市中山区港盛路39号1门 (지하철 2호선 东港역 A출구 도보 310m)',
+    lat:38.92754, lng:121.67916, prec:'거리 지오코딩(港盛路) · 동항역 A출구 도보 310m 기준',
+    mapsUrl:null,
+    hours:'10:00–21:00', price:'두피+샴푸 40분 129위안 (약 2.5만원) · 시그니처 60분 174위안 (약 3.4만원) · 두피·목·어깨 70분 204위안 (약 4만원) · 오일SPA 234위안 (약 4.6만원)',
+    sum:'동항(东港) 쪽 헤드스파. 두피 마사지+목·어깨+머릿결 케어+드라이까지 한 번에 하고, 일행끼리만 같은 룸을 배정해 프라이빗합니다. 일회용 커버 사용, 샤워실·화장대 완비, 케어 전후 차와 간단한 스낵바. 2026.8 후기 기준 "일주일 가까이 머릿결이 찰랑" 만족도가 높았습니다. 헤드스파 외에 마사지·귀청소도 합니다.',
+    tips:'따종디엔핑/메이투안 쿠폰이 현장가보다 저렴. 예약은 위챗. 동항·동방수성·시딩 동강점과 같은 동선이라 저녁 식사 전후로 묶기 좋습니다. 좌표는 港盛路 기준 추정이니 도착 전 위챗으로 건물 사진을 받으세요.',
+    rev:[{t:'대련 헤드스파 太和欢喜头道 후기 (2026.8)', u:'https://m.blog.naver.com/winterendezvous/224387808251'}]
+  },
+  {
+    id:'zhengyuan', rat:4.4, ratBasis:'네이버 후기 3편 (구글 평점 없음)', ratWhy:'한국어 메뉴판·가성비 호평, 다음 날 또 방문했다는 후기', cat:'massage', nameKo:'정원원 발마사지 (톈시점)', nameZh:'郑远元专业修脚房 (中山路天禧店)',
+    addrZh:'辽宁省大连市中山区中山路102号 1层1号 (러시아거리 근처)',
+    lat:38.91872, lng:121.63539, prec:'주소 지오코딩(중산로 102호)',
+    mapsUrl:null,
+    hours:'09:00–22:00', price:'발마사지 78위안 (약 1.5만원) — 족욕+어깨·목·등+발바닥',
+    sum:'러시아거리 근처 발 전문점. 매장 안에 한국어 메뉴판이 붙어 있어 바가지 걱정 없이 고를 수 있고, 현지인 손님이 많은 실속형입니다. 2026.1 후기에서 "약 1.6만원에 이 정도면 최고, 다음 날 또 방문"이라 했습니다. 2026.8 비교 글에서도 "시설이 쾌적하고 압이 부드러운 편"으로 소개됐고, 파빌리온 근처 지점에서 138위안 빅사이즈 75분 코스로 발·어깨·목·등·팔까지 받았다는 후기도 있습니다.',
+    tips:'전신은 베드, 발마사지만 하면 편한 의자. 따종디엔핑 쿠폰 확인. 지점이 여럿이니 파빌리온 근처·중산로102호 중 동선에 맞는 곳을 고르세요. 숙소에서 도보 15분 안팎·차 5분.',
+    rev:[
+      {t:'정원원 발마사지 — 한국어 메뉴판 후기 (2026.1)', u:'https://m.blog.naver.com/yoonsh92/224139820980'},
+      {t:'파빌리온 근처 정원원 138위안 코스 후기 (2026.8)', u:'https://m.blog.naver.com/diyoungishere/224302594885'},
+      {t:'대련 마사지 4곳 비교 — 정원원 (2026.8)', u:'https://m.blog.naver.com/hohoj1/224392744920'}
+    ]
+  },
+  {
+    id:'dongguanjie', rat:4.6, ratBasis:'네이버 후기 5편+ (구글 평점 없음)', ratWhy:'"대련의 성수동" — 소품샵이 모여 있어 여행 필수 코스로 꼽히고, 저녁 조명이 예쁘다는 평', cat:'gift', nameKo:'동관지에 소품샵 거리', nameZh:'东关街 (동관지에)',
+    addrZh:'辽宁省大连市西岗区 东关街 일대',
+    lat:38.92002, lng:121.621891, prec:'구글 지도 · 동관지에 거리 좌표(가게별 ±100m)',
+    mapsUrl:'https://www.google.com/maps/search/?api=1&query=38.92002,121.621891',
+    hours:'가게마다 다름 · 저녁에 조명 켜져 분위기 좋다는 후기', price:'마그넷 10~30위안(약 2,000~5,900원) · 인형·키링 45~55위안(약 8,900~10,900원) · 흰토끼 사탕(대백토) 9.9위안(약 2,000원)',
+    sum:'대련에서 소품·기념품이 가장 몰려 있는 거리. 2025년부터 조성돼 지금도 늘어나는 중이고, 20세기 감성 건물에 소품샵·찻집·옷가게가 붙어 있습니다. 한국인 후기에서 자주 나오는 곳은 Puui(핸드폰케이스·가방·머리끈), POP COOP(산리오 공식 키티 편집숍), Darling Zakka(키티 소품), 블랜버니(차 선물), 도자기 가게, TIME TIDE(사장님이 직접 시연), 대백토(흰토끼 사탕)입니다. 해산물 키링·인형이 대련답게 많고, 마그넷 디자인이 뻔하지 않아 기념품으로 인기.',
+    tips:'낮보다 저녁이 예쁘다는 후기가 많아요. 가게마다 가격차가 커서 같은 마그넷도 몇 집 비교해 보세요. 도자기·그릇은 단단히 포장해 주니 부탁하면 됩니다. 숙소(중산광장)에서 차 8~10분.',
+    rev:[
+      {t:'동관지에 쇼핑리스트 — Puui·블랜버니·모미·Darling Zakka (2026.4)', u:'https://m.blog.naver.com/diyoungishere/224274366746'},
+      {t:'동관지에 소품샵 쇼핑 리스트 — POP COOP·대백토 (2026.3)', u:'https://blog.naver.com/PostView.naver?blogId=unique_____tt&logNo=224205882747'},
+      {t:'대련 3박4일 총정리 — POP COOP·동관지에 (2026.10)', u:'https://m.blog.naver.com/always_love_myself/224439474570'},
+      {t:'대련의 성수동 동관지에 후기 (2025.5)', u:'https://psyworld.co.kr/1919'}
+    ]
+  },
+  {
+    id:'blanbunny', rat:4.5, ratBasis:'네이버 후기 2편 (구글 평점 없음)', ratWhy:'시음 후 구매·한국어 표기·패키지 예뻐 선물용으로 호평, 가격은 55위안부터', cat:'gift', nameKo:'블랜버니 · 동관지에점 (차 선물)', nameZh:'布兰兔的植物庄园 (东关街店)',
+    addrZh:'辽宁省大连市西岗区 东关街 내 (정확한 호수 미확인)',
+    lat:38.92002, lng:121.621891, prec:'동관지에 거리 좌표(매장 ±100m)',
+    mapsUrl:'https://www.google.com/maps/search/?api=1&query=38.92002,121.621891',
+    hours:'09:00–20:30 (2026.10 후기)', price:'작은 티케이스 55~60위안(약 1.1~1.2만원) · 큰 케이스 98위안(약 1.9만원) · 티 스트레이너 69~98위안 · 마그넷 129~189위안',
+    sum:'이상한 나라의 앨리스 컨셉의 중국 티 브랜드. 틴케이스에 든 찻잎을 직접 보고 시음한 뒤 고를 수 있고, 차 종류가 한국어로 적혀 있어 구경하기 편합니다. 우롱·자스민 같은 기본차부터 파파야·복숭아·포도 과일차까지 다양하고, 포도차가 맛있었다는 후기가 있습니다. 패키지가 예뻐 직장 동료·부모님 선물로 많이 사는 곳.',
+    tips:'티 안에 든 차를 다 시음해 볼 수 있으니 맛보고 사세요. 한 가지 고르기 어려우면 여러 종이 든 세트 추천. 마그넷은 129위안부터라 사은품용으로는 부담되는 편. 숙소에서 차 8~10분.',
+    rev:[
+      {t:'블랜버니 차 선물 후기 — 가격·영업시간 (2026.10)', u:'https://www.trvlogue.com/ko/dalian-blanbunny-tea-souvenir'},
+      {t:'동관지에 쇼핑리스트 — 블랜버니 선물 추천 (2026.4)', u:'https://m.blog.naver.com/diyoungishere/224274366746'}
+    ]
+  },
+  {
+    id:'momicafe', rat:4.5, ratBasis:'네이버 후기 2편 (구글 평점 없음)', ratWhy:'마그넷·키링 디자인이 안 뻔하고 가격이 착하다는 평, 포토존도 있음', cat:'gift', nameKo:'모미카페 · 猫的天空之城 (동방수성점)', nameZh:'猫的天空之城概念书店 (东方水城店)',
+    addrZh:'辽宁省大连市中山区港浦路20号 东方水城 B16',
+    lat:38.92617, lng:121.68525, prec:'동방수성(海昌·东方水城) 좌표 · B16 매장 ±100m',
+    mapsUrl:'https://www.google.com/maps/search/?api=1&query=38.92617,121.68525',
+    hours:'10:00–22:00 (2025.1 후기)', price:'마그넷·키링·엽서·퍼즐 등 소품 위주 — 후기에서 "가격 착하고 디자인 안 뻔하다" 평가(정확한 가격은 매장에서 확인)',
+    sum:'고양이 마스코트가 있는 문구·소품숍. 자석(마그넷)·키링·인형·퍼즐을 한가득 파는데, 뻔한 관광 마그넷이 싫을 때 추천되는 곳입니다. 곳곳에 포토존이 있고 가격도 부담이 적어 여러 개 집어오기 좋다는 후기가 있습니다. 동방수성(동항 쪽 물의 도시) 안에 있어 저녁 산책 동선에 붙이기 좋아요.',
+    tips:'동관지에에도 같은 브랜드 지점이 있다는 후기가 있어 가까운 쪽을 골라도 됩니다. 동항(东港) 쪽이라 숙소에서 차 12~15분 — 시딩 성게만두·콘래드와 같은 동선.',
+    rev:[
+      {t:'동방수성 소품샵 猫的天空之城 — 영업시간·주소 (2025.1)', u:'https://m.blog.naver.com/sally-li/223741228961'},
+      {t:'동관지에 쇼핑리스트 — 모미카페 마그넷 (2026.4)', u:'https://m.blog.naver.com/diyoungishere/224274366746'}
+    ]
+  },
+  {
+    id:'miniso', rat:4.4, ratBasis:'네이버 후기 3편 · 구글 몰 평점 4.6(51)', ratWhy:'저렴한 가격에 캐릭터 소품이 많아 기념품으로 호평, 사람 많고 품절은 단점', cat:'gift', nameKo:'미니소 · 파빌리온점', nameZh:'名创优品 (柏威年店)',
+    addrZh:'辽宁省大连市中山区中山路129-3号 柏威年 B1',
+    lat:38.91791, lng:121.627066, prec:'파빌리온 몰 좌표 · 지하 1층',
+    mapsUrl:'https://www.google.com/maps/search/?api=1&query=38.91791,121.627066',
+    hours:'09:30–21:30 (파빌리온 몰 영업시간)', price:'키티 젓가락 7.9위안(약 1,600원) · 접이식 거울빗 15위안(약 3,000원) · 휴대용 뷰러 9.9위안(약 2,000원) · 스폰지밥 키링 49위안(약 9,700원) · 산리오 퍼프 15위안(약 3,000원)',
+    sum:'중국판 다이소. 파빌리온 지하 1층에 있고 산리오·디즈니·짱구·스폰지밥 콜라보가 많습니다. 한국 미니소에서 못 본 디자인이 있어 기념품으로 사기 좋고, 키티 젓가락·거울빗·뷰러처럼 1,000~3,000원대 소품이 선물용으로 인기. 다만 매장이 작고 사람이 많아 계산 줄이 길다는 후기가 있습니다.',
+    tips:'관광객·현지인 모두 많아 오픈 시간(09:30)이나 평일 오전이 여유롭습니다. 같은 파빌리온 지하 1층에 X11·TOP TOY, 3층 KKV, 4층 팝마트가 있어 한 건물에서 다 볼 수 있어요.',
+    rev:[
+      {t:'파빌리온 미니소 키티 쇼핑 후기 — 가격 (2026.5)', u:'https://kim-tenny.tistory.com/136'},
+      {t:'파빌리온몰 미니소 위치·쇼핑리스트 (2026.8)', u:'https://www.trvlogue.com/ko/dalian-miniso-shopping-guide'},
+      {t:'파빌리온몰 오타쿠 굿즈샵 총정리 (2026.3)', u:'https://m.blog.naver.com/izwithhappies/224225659635'}
+    ]
+  },
+  {
+    id:'kkv', rat:4.4, ratBasis:'네이버 후기 3편 · 구글 몰 평점 4.6(51)', ratWhy:'문구·간식·화장품·굿즈까지 "없는 게 없다"는 평, 가격대 낮음', cat:'gift', nameKo:'KKV · 파빌리온점', nameZh:'KKV (柏威年店)',
+    addrZh:'辽宁省大连市中山区中山路129-3号 柏威年 3층',
+    lat:38.91791, lng:121.627066, prec:'파빌리온 몰 좌표 · 3층',
+    mapsUrl:'https://www.google.com/maps/search/?api=1&query=38.91791,121.627066',
+    hours:'09:30–21:30 (파빌리온 몰 영업시간)', price:'아크릴 굿즈 1만원 안팎 · 간식·문구·화장품까지 가격대 낮음(품목마다 다름)',
+    sum:'한국 올리브영+다이소 포지션. 문구·식품·화장품·캐릭터 굿즈를 같이 팔고, 간식 종류가 많아 "과자 선물" 사기에 좋습니다. 은혼·나루토·짱구·귀멸의 칼날 아크릴과 팝마트 미니피규어도 있고, 일정 금액 이상 사면 특전을 주기도 합니다. 미니어처 술(몽지람 등)도 여기서 살 수 있다는 후기가 있어요.',
+    tips:'파빌리온 3층. 지하 1층 미니소와 같이 보면 한 번에 소품 쇼핑 끝. 특전은 금액 기준이 매장마다 달라 계산 전에 물어보세요.',
+    rev:[
+      {t:'파빌리온몰 오타쿠 굿즈샵 — KKV 3층 (2026.3)', u:'https://m.blog.naver.com/izwithhappies/224225659635'},
+      {t:'대련 4박5일 — KKV·미니어처 술 (2026.1)', u:'https://m.blog.naver.com/jinseon_jini/224179134955'},
+      {t:'파빌리온 쇼핑몰 마트·기념품 리스트 (2025.2)', u:'https://m.blog.naver.com/limsoo3120/223755109548'}
+    ]
+  },
+  {
+    id:'popmart', rat:4.2, ratBasis:'네이버 후기 2편 · 구글 몰 평점 4.6(51)', ratWhy:'피규어 퀄리티는 확실하다는 평, 가격은 비싼 편·랜덤뽑기 위주', cat:'gift', nameKo:'팝마트 · 파빌리온점', nameZh:'泡泡玛特 (柏威年店)',
+    addrZh:'辽宁省大连市中山区中山路129-3号 柏威年 4층',
+    lat:38.91791, lng:121.627066, prec:'파빌리온 몰 좌표 · 4층',
+    mapsUrl:'https://www.google.com/maps/search/?api=1&query=38.91791,121.627066',
+    hours:'09:30–21:30 (파빌리온 몰 영업시간)', price:'블라인드박스·피규어 위주 — 후기에서 "비싸지만 퀄리티는 확실" 평가(정확한 가격은 매장 확인)',
+    sum:'블라인드박스·피규어 전문. 파빌리온 4층에 KAYOU와 함께 몰려 있고, 코난·스킵과 로퍼·오버워치 콜라보가 잘 나왔다는 후기가 있습니다. 큰 피규어는 매물이 적고 랜덤 피규어 위주라, 캐릭터를 좋아하는 사람에게는 선물 후보가 많아요.',
+    tips:'랜덤이라 원하는 캐릭터가 나올 확률은 낮습니다. 같은 4층 KAYOU(카드)도 함께 보세요. 무거운 피규어는 캐리어 부피를 많이 먹습니다.',
+    rev:[
+      {t:'파빌리온몰 오타쿠 굿즈샵 — 팝마트 4층 (2026.3)', u:'https://m.blog.naver.com/izwithhappies/224225659635'},
+      {t:'파빌리온몰 굿즈샵 총정리 (2026.3)', u:'https://m.blog.naver.com/izwithhappies/224225659635'}
+    ]
+  },
+  {
+    id:'bearbook', rat:4.3, ratBasis:'네이버 후기 1편 (구글 평점 없음)', ratWhy:'작가가 직접 그린 일러스트 기념품 — 러시아거리에서 특색 있는 마그넷', cat:'gift', flag:'2024년 후기', nameKo:'곰돌이 서점 (러시아거리)', nameZh:'熊孩子书店 (连海街店)',
+    addrZh:'辽宁省大连市西岗区 连海街 (러시아풍정거리 내)',
+    lat:38.9276, lng:121.636648, prec:'러시아풍정거리 좌표(매장 ±100m)',
+    mapsUrl:'https://www.google.com/maps/search/?api=1&query=38.9276,121.636648',
+    hours:'확인 안 됨 — 방문 전 확인 권장', price:'작가가 직접 그린 일러스트 엽서·마그넷 중심 (가격은 매장 확인)',
+    sum:'러시아거리(러시아풍정거리) 안의 작은 서점. 관광지 느낌이 강한 거리에서 드물게 대련 작가가 직접 그린 일러스트 엽서·마그넷을 팔아 특색이 있습니다. 작업 공간과 전시·판매 공간이 나뉘어 있고, 고양이·개 그림이 주제. 러시아 거리는 마트료시카·털모자 노점이 중심이라 기념품이 뻔하다는 평이 많은데, 여기는 예외로 꼽힌 곳입니다.',
+    tips:'2024년 후기라 지금도 영업하는지 방문 전 확인하세요. 러시아거리는 숙소(중산광장)에서 도보 15분·차 5분.',
+    rev:[
+      {t:'대련 러시아거리 · 곰돌이 서점 후기 (2024.2)', u:'https://m.blog.naver.com/juho524/223348879156'}
+    ]
+  },
+  {
+    id:'naiwan', rat:4.6, ratBasis:'네이버 후기 2편 (구글 평점 없음)', ratWhy:'추나·괄사 만족도 높고 다시 가고 싶다는 평 2편', cat:'massage', nameKo:'나이완 추나 마사지 (파빌리온점)', nameZh:'奈晚推拿·按摩新养生 (柏威年店)',
+    addrZh:'辽宁省大连市中山区 柏威年 쇼핑몰 바로 뒤 오피스텔 25층 (정확한 호수는 예약 채팅에서 확인)',
+    lat:38.91791, lng:121.62707, prec:'파빌리온 인근 오피스텔 건물 좌표 · 25층',
+    mapsUrl:null,
+    hours:'10:30–22:30 (2026.7 후기)', price:'추나 마사지 + 괄사·부항 옵션 — 따종디엔핑 쿠폰 가격으로 이용',
+    sum:'파빌리온 바로 뒤 오피스텔 25층. 추나(推拿) 마사지에 괄사·부항을 곁들일 수 있고, 강도를 번역기로 꼼꼼히 물어봐 준다는 후기. 2026년 한국인 후기 두 편 모두 만족도가 높고 "다시 가고 싶은 마사지"로 꼽혔습니다. 화장실이 깨끗하다는 평도.',
+    tips:'따종디엔핑에서 쿠폰 구매 후 예약. 파빌리온에서 나와 바로 앞 오피스텔이라 쇼핑 동선에 붙이기 좋음. 호수는 예약 채팅에서 확인.',
+    rev:[
+      {t:'나이완 마사지 — 파빌리온 근처 가성비 후기 (2026.7)', u:'https://m.blog.naver.com/kimyj0932/224351454710'},
+      {t:'파빌리온 근처 마사지·괄사·부항 후기 (2026)', u:'https://m.blog.naver.com/shim-euna/224377993218'}
+    ]
+  }
+];
+
+/* 같은 건물에 여러 곳(예: 파빌리온 5F)이 있을 때 핀이 겹치지 않도록 조금씩 흩어 놓는다 */
+function buildPins(){
+  const groups = {};
+  PLACES.filter(p=>p.lat).forEach(p=>{
+    const k = p.lat.toFixed(4)+','+p.lng.toFixed(4);
+    (groups[k] = groups[k] || []).push(p);
+  });
+  const out = {};
+  Object.keys(groups).forEach(k=>{
+    const g = groups[k];
+    if(g.length===1){ out[g[0].id] = {lat:g[0].lat, lng:g[0].lng, shift:false}; return; }
+    const spin = 0.13; // km
+    g.forEach((p,i)=>{
+      const a = (i/g.length)*Math.PI*2 - Math.PI/2;
+      out[p.id] = {
+        lat: p.lat + (spin*Math.sin(a))/110.57,
+        lng: p.lng + (spin*Math.cos(a))/(111.32*Math.cos(p.lat*Math.PI/180)),
+        shift:true
+      };
+    });
+  });
+  return out;
+}
+let PINS = buildPins();
+const pinOf = p => PINS[p.id] || {lat:p.lat, lng:p.lng, shift:false};
+
+/* =========================================================
+   STORAGE HELPERS  (개별 키, 로드 시 초기값 덮어쓰지 않음)
+   ========================================================= */
+const LS = {
+  get(k){ try{ return localStorage.getItem('dm.'+k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem('dm.'+k, v); }catch(e){} },
+  del(k){ try{ localStorage.removeItem('dm.'+k); }catch(e){} }
+};
+const isFav  = id => LS.get('fav_'+id) === '1';
+const isDone = id => LS.get('done_'+id) === '1';
+
+/* =========================================================
+   UTIL
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const el = (tag, cls, text) => { const n=document.createElement(tag); if(cls) n.className=cls; if(text!=null) n.textContent=text; return n; };
+const byId = id => PLACES.find(p=>p.id===id);
+const colorOf = p => catOf(p.cat).c;
+
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._tm); t._tm = setTimeout(()=>t.classList.remove('on'), 1900);
+}
+/* 앱 화면에서는 클립보드 자동 복사가 막혀 있어(안드로이드 WebView),
+   내용을 선택 가능한 텍스트로 띄우고 길게 눌러 복사할 수 있게 한다. */
+function copyText(text, msg){
+  const sheet = $('#copysheet'), area = $('#copyArea'), hint = $('#copyHint');
+  area.value = text;
+  hint.textContent = msg || '아래 내용을 길게 눌러 전체 선택 → 복사하세요';
+  $('#copyscrim').classList.add('on');
+  sheet.classList.add('on');
+  setTimeout(()=>{
+    try{
+      area.focus({preventScroll:true});
+      area.select();
+      area.setSelectionRange(0, area.value.length);
+      const ok = document.execCommand('copy');
+      hint.textContent = ok ? (msg || '복사했어요') : '길게 눌러 전체 선택 → 복사하세요';
+    }catch(e){ hint.textContent = '길게 눌러 전체 선택 → 복사하세요'; }
+  }, 80);
+}
+function closeCopy(){
+  $('#copyscrim').classList.remove('on');
+  $('#copysheet').classList.remove('on');
+}
+function haversineKm(a,b){
+  const R=6371, toR=x=>x*Math.PI/180;
+  const dLat=toR(b.lat-a.lat), dLng=toR(b.lng-a.lng);
+  const s=Math.sin(dLat/2)**2 + Math.cos(toR(a.lat))*Math.cos(toR(b.lat))*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.sqrt(s));
+}
+const WALK_KMH = 4.5;   // 도보 평균 시속
+const TAXI_KMH = 21;    // 시내 차량 평균 시속(신호·정체 보정)
+const TAXI_OVERHEAD = 3; // 승하차·정차 보정(분)
+function walkMin(d){ return Math.max(1, Math.round(d*60/WALK_KMH)); }
+function taxiMin(d){ return Math.max(3, Math.round(TAXI_OVERHEAD + d*60/TAXI_KMH)); }
+function fmtDist(d){
+  if(d < 0.1) return Math.round(d*1000)+' m';
+  if(d < 1) return (Math.round(d*10)/10).toFixed(1)+' km';
+  return d.toFixed(1)+' km';
+}
+/* 두 지점 사이 이동 예상치(직선거리 기반). 좌표가 없으면 null. */
+function legEstimate(a,b){
+  if(!a || !b || !a.lat || !b.lat) return null;
+  const d = haversineKm(a,b);
+  return { d, walk:walkMin(d), taxi:taxiMin(d) };
+}
+function moveInfo(p){
+  if(p.id==='hotel') return '내 숙소 ★';
+  if(!p.lat) return '위치 미확인 — 좌표 없음';
+  const d = haversineKm(HOTEL,p);
+  return '숙소에서 도보 약 '+walkMin(d)+'분 · 차 약 '+taxiMin(d)+'분 (약 '+fmtDist(d)+')';
+}
+/* 목록 기본 정렬: 숙소에서 가까운 순(좌표 없는 곳은 맨 뒤) */
+function distFromHotel(p){ return p.lat ? haversineKm(HOTEL,p) : Infinity; }
+function sortByDistance(a,b){ return distFromHotel(a) - distFromHotel(b); }
+function mapsLink(p){
+  if(p.mapsUrl) return p.mapsUrl;
+  if(p.lat) return 'https://www.google.com/maps/search/?api=1&query='+p.lat+','+p.lng;
+  return null;
+}
+function coordText(p){ return (p&&p.lat)? p.lat.toFixed(6)+','+p.lng.toFixed(6) : ''; }
+
+/* =========================================================
+   STATE
+   ========================================================= */
+let state = { cat:'all', favOnly:false, tab:'list', view:'fit', pick:false, incoming:null, cmpFilter:'all', undoSnap:null };
+
+/* =========================================================
+   FILTER BAR
+   ========================================================= */
+function renderChips(){
+  const wrap = $('#chips'); wrap.innerHTML='';
+  const all = el('button','chip'+(state.cat==='all'?' on':''));
+  all.appendChild(document.createTextNode('전체'));
+  const n = el('b',null,String(PLACES.length)); all.appendChild(n);
+  all.onclick = ()=>{ state.cat='all'; renderChips(); renderList(); };
+  wrap.appendChild(all);
+  CATS.forEach(c=>{
+    const count = PLACES.filter(p=>p.cat===c.id).length;
+    const b = el('button','chip'+(state.cat===c.id?' on':''));
+    b.appendChild(document.createTextNode(c.ko));
+    b.appendChild(el('b',null,String(count)));
+    b.onclick = ()=>{ state.cat=c.id; renderChips(); renderList(); };
+    wrap.appendChild(b);
+  });
+}
+
+/* =========================================================
+   MAP — 화면 픽셀 기준 투영 (핀·라벨·경로가 확대해도 같은 크기로 선명)
+   ========================================================= */
+const MAP_PAD = 18;             // 지도 안쪽 여백(px)
+const MAP_MIN_SPAN_KM = 0.5;    // 한두 곳만 찍혔을 때 과도한 확대 방지
+const MAP_MAX_SCALE = 560;      // px / km
+const KX_OF = lat => 111.32 * Math.cos(lat*Math.PI/180);
+const KY_OF = 110.57;
+
+function planOrder(){
+  const items = PLACES.filter(p=>isFav(p.id));
+  return items.map(p=>({p, pos:(parseInt(LS.get('pos_'+p.id),10)||1000), t:LS.get('time_'+p.id)||'', d:LS.get('day_'+p.id)||''}))
+    .sort((a,b)=> a.pos-b.pos || 0);
+}
+
+function boundsOf(pts, padKm, minSpanKm){
+  const lats = pts.map(p=>p.lat), lngs = pts.map(p=>p.lng);
+  let minLat=Math.min.apply(null,lats), maxLat=Math.max.apply(null,lats),
+      minLng=Math.min.apply(null,lngs), maxLng=Math.max.apply(null,lngs);
+  const cLat=(minLat+maxLat)/2, kx=KX_OF(cLat), ky=KY_OF;
+  const ms = (minSpanKm==null) ? MAP_MIN_SPAN_KM : minSpanKm;
+  const wKm=(maxLng-minLng)*kx, hKm=(maxLat-minLat)*ky;
+  if(wKm < ms){ const d=(ms-wKm)/kx/2; minLng-=d; maxLng+=d; }
+  if(hKm < ms){ const d=(ms-hKm)/ky/2; minLat-=d; maxLat+=d; }
+  const pad = (padKm==null ? 0.12 : padKm);
+  const pl = pad/kx, pa = pad/ky;
+  return {minLat:minLat-pa, maxLat:maxLat+pa, minLng:minLng-pl, maxLng:maxLng+pl};
+}
+
+function makeProj(b, scale){
+  const cLat=(b.minLat+b.maxLat)/2, kx=KX_OF(cLat), ky=KY_OF;
+  const W=(b.maxLng-b.minLng)*kx*scale + MAP_PAD*2;
+  const H=(b.maxLat-b.minLat)*ky*scale + MAP_PAD*2;
+  return {
+    b, scale, kx, ky, W, H,
+    x: lng => (lng-b.minLng)*kx*scale + MAP_PAD,
+    y: lat => (b.maxLat-lat)*ky*scale + MAP_PAD,
+    lngAt: px => b.minLng + (px-MAP_PAD)/(kx*scale),
+    latAt: py => b.maxLat - (py-MAP_PAD)/(ky*scale)
+  };
+}
+
+const allPts = () => PLACES.filter(p=>p.lat).map(pinOf).concat([{lat:HOTEL.lat,lng:HOTEL.lng}]);
+const favPts = () => PLACES.filter(p=>isFav(p.id)&&p.lat).map(pinOf).concat([{lat:HOTEL.lat,lng:HOTEL.lng}]);
+
+function fitScale(b, cw, ch){
+  const cLat=(b.minLat+b.maxLat)/2;
+  const w=(b.maxLng-b.minLng)*KX_OF(cLat), h=(b.maxLat-b.minLat)*KY_OF;
+  const s=Math.min((cw-MAP_PAD*2)/Math.max(w,.01), (ch-MAP_PAD*2)/Math.max(h,.01));
+  return Math.max(46, Math.min(MAP_MAX_SCALE, s));
+}
+
+/* 지도가 화면 비율에 꽉 차도록(레터박스 없이) 범위를 넓힌다 */
+function fillBox(b, scale, cw, ch){
+  const cLat=(b.minLat+b.maxLat)/2, cLng=(b.minLng+b.maxLng)/2;
+  const kx=KX_OF(cLat);
+  const wKm=(b.maxLng-b.minLng)*kx, hKm=(b.maxLat-b.minLat)*KY_OF;
+  const needW=Math.max(wKm, (cw-MAP_PAD*2)/scale);
+  const needH=Math.max(hKm, (ch-MAP_PAD*2)/scale);
+  const pl=needW/2/kx, pa=needH/2/KY_OF;
+  return {minLat:cLat-pa, maxLat:cLat+pa, minLng:cLng-pl, maxLng:cLng+pl};
+}
+
+function extendBounds(b, f){
+  const cLat=(b.minLat+b.maxLat)/2, cLng=(b.minLng+b.maxLng)/2;
+  const h=(b.maxLat-b.minLat)*f/2, w=(b.maxLng-b.minLng)*f/2;
+  return {minLat:cLat-h, maxLat:cLat+h, minLng:cLng-w, maxLng:cLng+w};
+}
+
+function viewFor(mode, cw, ch){
+  const favs = PLACES.filter(p=>isFav(p.id)&&p.lat);
+  if(mode==='fit'){
+    if(favs.length){
+      const b=boundsOf(favPts(), 0.16);
+      return {mode:'fit', bounds:b, scale:fitScale(b,cw,ch), label:'내 동선 '+favs.length+'곳'};
+    }
+    const b2=boundsOf([{lat:HOTEL.lat,lng:HOTEL.lng}], 0.62);
+    return {mode:'hotel', bounds:extendBounds(b2,1.9), scale:fitScale(b2,cw,ch), label:'숙소 주변'};
+  }
+  if(mode==='hotel'){
+    const b=boundsOf([{lat:HOTEL.lat,lng:HOTEL.lng}], 0.62);
+    return {mode:'hotel', bounds:extendBounds(b,1.9), scale:fitScale(b,cw,ch), label:'숙소 주변'};
+  }
+  if(mode==='all'){
+    const b=boundsOf(allPts(), 0.06);
+    const h=(b.maxLat-b.minLat)*KY_OF;
+    const s=Math.max(72, Math.min(230, 0.72*(ch-MAP_PAD*2)/Math.max(h,.3)));
+    return {mode:'all', bounds:extendBounds(b,1.15), scale:s, label:'대련 전체'};
+  }
+  if(mode==='donggang'){
+    const b={minLat:38.9196, maxLat:38.9330, minLng:121.6560, maxLng:121.6980};
+    return {mode:'donggang', bounds:extendBounds(b,1.7), scale:fitScale(b,cw,ch), label:'동항(东港)'};
+  }
+  if(mode==='west'){
+    const b={minLat:38.9050, maxLat:38.9230, minLng:121.5880, maxLng:121.6320};
+    return {mode:'west', bounds:extendBounds(b,1.7), scale:fitScale(b,cw,ch), label:'시내 서쪽'};
+  }
+  const b=boundsOf(allPts(), 0.06);
+  return {mode:'all', bounds:extendBounds(b,1.15), scale:fitScale(b,cw,ch), label:'대련 전체'};
+}
+
+/* ---------- 그리기 도우미 ---------- */
+const _mc = (function(){ try{ return document.createElement('canvas').getContext('2d'); }catch(e){ return null; } })();
+function textW(t, fs, weight){
+  if(_mc){ try{ _mc.font=(weight||600)+' '+fs+'px Pretendard, sans-serif'; const w=_mc.measureText(t).width; if(w) return w; }catch(e){} }
+  return t.length*fs*0.95;
+}
+const shortName = p => {
+  let n = (p.nameKo||'').split(' · ')[0];
+  if(n.length>13) n = n.slice(0,12)+'…';
+  return n;
+};
+const hotelShort = () => {
+  let n = (HOTEL.nameKo||'숙소').split(' · ')[0].replace('아투어 S 호텔 다롄 ','아투어S ');
+  if(n.length>14) n = n.slice(0,13)+'…';
+  return n;
+};
+
+function drawLabels(svg, pr, items, pinHit){
+  const NS='http://www.w3.org/2000/svg';
+  const mk=(t,a)=>{ const n=document.createElementNS(NS,t); for(const k in a) n.setAttribute(k,a[k]); return n; };
+  const placed=[];
+  const overlap=(a,b,pad)=>{ pad=pad||0;
+    return !(a.x+a.w+pad < b.x || b.x+b.w+pad < a.x || a.y+a.h+pad < b.y || b.y+b.h+pad < a.y); };
+  const hitPin=(r)=> pinHit.some(p=>{
+    const nx=Math.max(r.x, Math.min(p.x, r.x+r.w)), ny=Math.max(r.y, Math.min(p.y, r.y+r.h));
+    return Math.hypot(p.x-nx, p.y-ny) < p.r + 1;
+  });
+  items.forEach(it=>{
+    const fs = it.fs||11.5, gap = it.gap||13;
+    const w = textW(it.text, fs, it.bold?700:600) + 13, h = fs + 9;
+    const cands=[
+      {x: it.cx + gap,     y: it.cy - h/2},
+      {x: it.cx - gap - w, y: it.cy - h/2},
+      {x: it.cx - w/2,     y: it.cy - gap - h},
+      {x: it.cx - w/2,     y: it.cy + gap}
+    ];
+    let pick=null;
+    for(const c of cands){
+      if(c.x<3 || c.y<3 || c.x+w>pr.W-3 || c.y+h>pr.H-3) continue;
+      const r={x:c.x, y:c.y, w, h};
+      if(placed.some(p=>overlap(p,r,3))) continue;
+      if(hitPin(r)) continue;
+      pick=r; break;
+    }
+    if(!pick){
+      if(!it.force) return;
+      const c=cands[0];
+      pick={x:Math.max(3,Math.min(pr.W-w-3,c.x)), y:Math.max(3,Math.min(pr.H-h-3,c.y)), w, h};
+    }
+    placed.push(pick);
+    const g=mk('g',{});
+    const rect=mk('rect',{x:pick.x.toFixed(1), y:pick.y.toFixed(1), width:w.toFixed(1), height:h.toFixed(1), rx:'5'});
+    rect.style.fill='var(--card)';
+    rect.setAttribute('opacity', it.kind==='dot' ? '.82' : '.95');
+    if(it.kind!=='dot'){ rect.style.stroke = (it.kind==='hotel' ? 'var(--ink)' : 'var(--accent)'); rect.setAttribute('stroke-width','1.2'); }
+    const tx=mk('text',{x:(pick.x+6.5).toFixed(1), y:(pick.y+h/2+fs*0.36).toFixed(1),
+      'font-size':String(fs), 'font-family':'Pretendard, sans-serif', 'font-weight':it.bold?'700':'600'});
+    tx.style.fill = (it.kind==='dot') ? 'var(--ink2)' : 'var(--ink)';
+    tx.textContent = it.text;
+    g.appendChild(rect); g.appendChild(tx); svg.appendChild(g);
+  });
+}
+
+function drawMapContent(svg, pr, cfg){
+  cfg = cfg || {};
+  const NS='http://www.w3.org/2000/svg';
+  svg.innerHTML='';
+  const mk=(t,a)=>{ const n=document.createElementNS(NS,t); for(const k in a) n.setAttribute(k,a[k]); return n; };
+
+  const plan = planOrder();
+  const posMap = new Map(plan.map((s,i)=>[s.p.id, i+1]));
+  const hasPlan = plan.length>0;
+
+  /* ---- 경로 (흰 테두리 + 주황 실선 + 방향 화살표) ---- */
+  const routePts = [[pr.x(HOTEL.lng), pr.y(HOTEL.lat)]];
+  plan.forEach(s=>{ if(s.p.lat){ const q=pinOf(s.p); routePts.push([pr.x(q.lng), pr.y(q.lat)]); } });
+  if(routePts.length>1){
+    const d = routePts.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
+    const casing=mk('path',{d, fill:'none', 'stroke-width':8, 'stroke-linecap':'round', 'stroke-linejoin':'round', opacity:'.92'});
+    casing.style.stroke='var(--card)'; svg.appendChild(casing);
+    const line=mk('path',{d, fill:'none', 'stroke-width':3.6, 'stroke-linecap':'round', 'stroke-linejoin':'round'});
+    line.style.stroke='var(--accent)'; svg.appendChild(line);
+    for(let i=1;i<routePts.length;i++){
+      const a=routePts[i-1], b=routePts[i];
+      if(Math.hypot(b[0]-a[0], b[1]-a[1]) < 42) continue;
+      const mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2;
+      const ang=Math.atan2(b[1]-a[1], b[0]-a[0])*180/Math.PI;
+      const g=mk('g',{transform:'translate('+mx.toFixed(1)+','+my.toFixed(1)+') rotate('+ang.toFixed(1)+')'});
+      const tri=mk('path',{d:'M-3.4 -3.6 L4.6 0 L-3.4 3.6 Z'});
+      tri.style.fill='var(--accent)'; g.appendChild(tri); svg.appendChild(g);
+    }
+  }
+
+  /* ---- 찜하지 않은 곳: 작은 점 ---- */
+  const pinHit=[];
+  PLACES.filter(p=>p.lat && !posMap.has(p.id)).forEach(p=>{
+    const q=pinOf(p), cx=pr.x(q.lng), cy=pr.y(q.lat);
+    if(q.shift){
+      const lead=mk('line',{x1:pr.x(p.lng).toFixed(1), y1:pr.y(p.lat).toFixed(1), x2:cx.toFixed(1), y2:cy.toFixed(1),
+        'stroke-width':'1', 'stroke-dasharray':'2 2', opacity:'.5'});
+      lead.style.stroke='var(--ink2)'; svg.appendChild(lead);
+    }
+    const g=mk('g',{transform:'translate('+cx.toFixed(1)+','+cy.toFixed(1)+')', 'data-pin':p.id});
+    const ring=mk('circle',{r:6.4}); ring.style.fill='var(--card)'; ring.setAttribute('opacity','.9');
+    const c=mk('circle',{r:4.7}); c.style.fill=colorOf(p);
+    if(hasPlan) c.setAttribute('opacity','.5');
+    g.appendChild(ring); g.appendChild(c);
+    const tt=mk('title',{}); tt.textContent=p.nameKo+' · '+p.nameZh; g.appendChild(tt);
+    g.addEventListener('click', ()=>{ if(state.pick) return; openDetail(p.id); });
+    svg.appendChild(g);
+    pinHit.push({x:cx, y:cy, r:7});
+  });
+
+  /* ---- 찜한 곳: 번호 핀 ---- */
+  const labels=[];
+  plan.forEach((s,i)=>{
+    const p=s.p; if(!p.lat) return;
+    const q=pinOf(p), cx=pr.x(q.lng), cy=pr.y(q.lat);
+    const g=mk('g',{transform:'translate('+cx.toFixed(1)+','+cy.toFixed(1)+')', tabindex:'0', role:'button','aria-label':p.nameKo});
+    const halo=mk('circle',{r:16}); halo.style.fill=colorOf(p); halo.setAttribute('opacity','.20');
+    const ring=mk('circle',{r:12.4}); ring.style.fill='var(--card)';
+    const c=mk('circle',{r:10.2}); c.style.fill=colorOf(p);
+    const t=mk('text',{y:'4.1','text-anchor':'middle','font-size':'11','font-weight':'700',fill:'#fff','font-family':'Bodoni Moda, serif'});
+    t.textContent=String(i+1);
+    g.appendChild(halo); g.appendChild(ring); g.appendChild(c); g.appendChild(t);
+    const tt=mk('title',{}); tt.textContent=p.nameKo; g.appendChild(tt);
+    g.addEventListener('click', ()=>{ if(state.pick) return; openDetail(p.id); });
+    g.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ if(state.pick) return; openDetail(p.id); } });
+    svg.appendChild(g);
+    pinHit.push({x:cx, y:cy, r:14});
+    labels.push({cx, cy, text:(i+1)+'. '+shortName(p), force:true, fs:12, bold:true, kind:'fav', gap:16});
+  });
+
+  /* ---- 숙소 ---- */
+  const hx=pr.x(HOTEL.lng), hy=pr.y(HOTEL.lat);
+  const hg=mk('g',{transform:'translate('+hx.toFixed(1)+','+hy.toFixed(1)+')'});
+  const hhalo=mk('circle',{r:24}); hhalo.style.fill='var(--accent)'; hhalo.setAttribute('opacity','.16');
+  const hring=mk('circle',{r:15}); hring.style.fill='var(--card)';
+  const hdot=mk('circle',{r:12.4}); hdot.style.fill='var(--ink)';
+  const hs=mk('text',{y:'4.6','text-anchor':'middle','font-size':'12','fill':'#fff','font-family':'Pretendard, sans-serif'});
+  hs.textContent='★';
+  hg.appendChild(hhalo); hg.appendChild(hring); hg.appendChild(hdot); hg.appendChild(hs);
+  const htt=mk('title',{}); htt.textContent=HOTEL.nameKo; hg.appendChild(htt);
+  hg.addEventListener('click', ()=>{ if(state.pick) return; openDetail('hotel'); });
+  svg.appendChild(hg);
+  pinHit.push({x:hx, y:hy, r:17});
+  labels.unshift({cx:hx, cy:hy, text:'숙소 ★ '+hotelShort(), force:true, fs:12, bold:true, kind:'hotel', gap:20});
+
+  /* ---- 찜하지 않은 곳 라벨(확대했을 때만) ---- */
+  if(cfg.labels!==false && pr.scale>=150){
+    PLACES.filter(p=>p.lat && !posMap.has(p.id)).forEach(p=>{
+      const q=pinOf(p);
+      labels.push({cx:pr.x(q.lng), cy:pr.y(q.lat), text:shortName(p), fs:11, kind:'dot', gap:11});
+    });
+  }
+
+  drawLabels(svg, pr, labels, pinHit);
+
+  /* ---- 축척 ---- */
+  const kmOpts=[0.2, 0.5, 1, 2, 5];
+  let barKm=kmOpts[0];
+  for(const k of kmOpts){ if(k*pr.scale <= pr.W*0.36) barKm=k; }
+  const len=barKm*pr.scale, bx=MAP_PAD+8, by=MAP_PAD+14;
+  const bl=mk('line',{x1:bx, y1:by, x2:bx+len, y2:by, 'stroke-width':'1.6'});
+  bl.style.stroke='var(--ink2)'; svg.appendChild(bl);
+  [0,len].forEach(dx=>{
+    const tk=mk('line',{x1:bx+dx, y1:by-4, x2:bx+dx, y2:by+1, 'stroke-width':'1.6'});
+    tk.style.stroke='var(--ink2)'; svg.appendChild(tk);
+  });
+  const bt=mk('text',{x:bx, y:by+12, 'font-size':'9.5', 'font-family':'Pretendard, sans-serif'});
+  bt.style.fill='var(--ink2)';
+  bt.textContent = barKm<1 ? Math.round(barKm*1000)+' m' : barKm+' km';
+  svg.appendChild(bt);
+}
+
+/* ---------- 지도 그리기 / 모드 ---------- */
+let mapLast=null;
+
+function paintMap(bounds, scale, label){
+  const sc=$('#mapscroll'), svg=$('#map');
+  if(!sc || !svg) return;
+  const cw=sc.clientWidth||340, ch=sc.clientHeight||440;
+  bounds = fillBox(bounds, scale, cw, ch);
+  const pr=makeProj(bounds, scale);
+  svg.setAttribute('viewBox','0 0 '+pr.W.toFixed(1)+' '+pr.H.toFixed(1));
+  svg.style.width=pr.W.toFixed(1)+'px';
+  svg.style.height=pr.H.toFixed(1)+'px';
+  drawMapContent(svg, pr, {labels:true});
+  svg.style.marginLeft=Math.max(0,(cw-pr.W)/2)+'px';
+  svg.style.marginTop=Math.max(0,(ch-pr.H)/2)+'px';
+  mapLast={proj:pr, scale:scale, label:label};
+  sc.scrollLeft=Math.max(0,(pr.W-cw)/2);
+  sc.scrollTop=Math.max(0,(pr.H-ch)/2);
+  const tag=$('#mapMode'); if(tag) tag.textContent=label||'';
+}
+
+function renderMap(){
+  const sc=$('#mapscroll'); if(!sc) return;
+  const cw=sc.clientWidth||340, ch=sc.clientHeight||440;
+  const v=viewFor(state.view, cw, ch);
+  paintMap(v.bounds, v.scale, v.label);
+  renderLegend();
+  renderMapLinks();
+  document.querySelectorAll('#mapbtns button').forEach(b=>b.classList.toggle('on', b.dataset.view===state.view));
+}
+
+function setMapView(mode){
+  state.view = mode;
+  renderMap();
+}
+
+function zoomBy(f){
+  const sc=$('#mapscroll'); if(!sc) return;
+  if(!mapLast){ renderMap(); }
+  const cw=sc.clientWidth||340, ch=sc.clientHeight||440;
+  const pr=mapLast.proj;
+  const ml=parseFloat($('#map').style.marginLeft)||0, mt=parseFloat($('#map').style.marginTop)||0;
+  const lat=pr.latAt(sc.scrollTop + ch/2 - mt);
+  const lng=pr.lngAt(sc.scrollLeft + cw/2 - ml);
+  const scale=Math.max(42, Math.min(680, mapLast.scale*f));
+  const wKm=Math.max((cw-MAP_PAD*2)/scale, 0.22)*1.6, hKm=Math.max((ch-MAP_PAD*2)/scale, 0.22)*1.6;
+  const pl=wKm/2/KX_OF(lat), pa=hKm/2/KY_OF;
+  paintMap({minLat:lat-pa, maxLat:lat+pa, minLng:lng-pl, maxLng:lng+pl}, scale, '자유 보기');
+}
+
+function renderLegend(){
+  const lg = $('#legend'); if(!lg) return;
+  lg.innerHTML='';
+  CATS.forEach(c=>{
+    const s = el('span'); const i = el('i'); i.style.background=c.c;
+    s.appendChild(i); s.appendChild(document.createTextNode(c.ko));
+    lg.appendChild(s);
+  });
+  const s2 = el('span'); const st = el('i'); st.style.background='var(--ink)'; st.style.borderRadius='2px';
+  s2.appendChild(st); s2.appendChild(document.createTextNode('숙소 ★'));
+  lg.appendChild(s2);
+  const s3 = el('span'); const sl = el('i'); sl.style.background='var(--accent)'; sl.style.borderRadius='2px';
+  s3.appendChild(sl); s3.appendChild(document.createTextNode('동선'));
+  lg.appendChild(s3);
+}
+
+/* ---------- 구글맵 길찾기 링크 ---------- */
+function gmapsRouteUrl(from, stops){
+  const pts=[from].concat(stops).map(p=>Number(p.lat).toFixed(6)+','+Number(p.lng).toFixed(6));
+  return 'https://www.google.com/maps/dir/'+pts.join('/');
+}
+function gmapsDirUrl(a, b, mode){
+  const o=Number(a.lat).toFixed(6)+','+Number(a.lng).toFixed(6);
+  const d=Number(b.lat).toFixed(6)+','+Number(b.lng).toFixed(6);
+  return 'https://www.google.com/maps/dir/?api=1&origin='+o+'&destination='+d+'&travelmode='+(mode||'walking');
+}
+function gmapsSearchUrl(q){
+  return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+}
+function routeChunks(){
+  const stops = planOrder().filter(s=>s.p.lat).map(s=>s.p);
+  const out=[]; let from=HOTEL, i=0;
+  while(i<stops.length){
+    const group = stops.slice(i, i+9);
+    out.push({from:from, stops:group, label:(i+1)+'–'+(i+group.length)+'번'});
+    from = group[group.length-1];
+    i += group.length;
+  }
+  return out;
+}
+function mkLink(cls, href, text, small){
+  const a=document.createElement('a');
+  a.className=cls; a.href=href; a.target='_blank'; a.rel='noopener noreferrer';
+  a.textContent=text;
+  if(small){ const s=el('small',null,small); a.appendChild(s); }
+  return a;
+}
+
+function renderMapLinks(){
+  const box=$('#mapLinks'); if(!box) return;
+  box.innerHTML='';
+  const chunks=routeChunks();
+  if(!chunks.length){
+    box.appendChild(mkLink('gmlink', 'https://www.google.com/maps/search/?api=1&query='+HOTEL.lat+','+HOTEL.lng, '구글맵에서 숙소 열기 ↗'));
+    const note=el('span','note','♡로 찜하면 내 동선 구글맵 링크가 생겨요');
+    note.style.fontSize='11.5px';
+    box.appendChild(note);
+    return;
+  }
+  chunks.forEach(c=>{
+    const a=mkLink('gmlink primary', gmapsRouteUrl(c.from, c.stops), (chunks.length>1 ? c.label+' · ' : '')+'구글맵 동선 열기', ' ↖ 새 탭');
+    box.appendChild(a);
+  });
+  const b=el('button','gmlink','동선 탭에서 편집');
+  b.type='button';
+  b.onclick=()=>switchTab('plan');
+  box.appendChild(b);
+}
+
+function renderRouteLinks(){
+  const box=$('#gmRoute'); if(!box) return;
+  box.innerHTML='';
+  const stops=planOrder().filter(s=>s.p.lat).map(s=>s.p);
+  if(!stops.length){
+    const n=el('span','note','찜한 곳이 생기면 구글맵 동선 링크가 여기에 함께 나타나요.');
+    n.style.fontSize='11.5px';
+    box.appendChild(n);
+    return;
+  }
+  const chunks=routeChunks();
+  chunks.forEach(c=>{
+    box.appendChild(mkLink('gmlink primary', gmapsRouteUrl(c.from, c.stops),
+      (chunks.length>1 ? c.label+' · ' : '')+'구글맵 동선 열기', ' ↗'));
+  });
+  const all=planOrder().filter(s=>s.p.lat);
+  const withDay=['12/21','12/22','12/23'].map(d=>({
+    d:d, list: all.filter(s=>(LS.get('day_'+s.p.id)||'')===d).map(s=>s.p)
+  })).filter(x=>x.list.length);
+  if(withDay.length>1 || (withDay.length===1 && withDay[0].list.length!==all.length)){
+    withDay.forEach(x=>{
+      box.appendChild(mkLink('gmlink', gmapsRouteUrl(HOTEL, x.list.slice(0,9)), x.d+' · '+x.list.length+'곳'));
+    });
+  }
+}
+
+/* ---------- 동선 탭 미니맵 ---------- */
+function renderPlanMap(){
+  const card=$('#mmCard'), wrap=$('#mmwrap'), svg=$('#planMap');
+  if(!card || !wrap || !svg) return;
+  const favs=PLACES.filter(p=>isFav(p.id)&&p.lat);
+  if(!favs.length){ card.classList.add('hidden'); return; }
+  card.classList.remove('hidden');
+  const cw=wrap.clientWidth||340, ch=wrap.clientHeight||380;
+  const b=boundsOf(favPts(), 0.14);
+  const scale=fitScale(b,cw,ch);
+  const pr=makeProj(fillBox(b,scale,cw,ch),scale);
+  svg.setAttribute('viewBox','0 0 '+pr.W.toFixed(1)+' '+pr.H.toFixed(1));
+  svg.style.width=pr.W.toFixed(1)+'px';
+  svg.style.height=pr.H.toFixed(1)+'px';
+  drawMapContent(svg, pr, {labels:true});
+  const cnt=$('#mmCount'); if(cnt) cnt.textContent=favs.length+'곳 · 숙소에서 시작';
+  renderRouteLinks();
+}
+
+/* =========================================================
+   LIST
+   ========================================================= */
+function renderList(){
+  const wrap = $('#list'); wrap.innerHTML='';
+  let items = PLACES.slice();
+  if(state.cat!=='all') items = items.filter(p=>p.cat===state.cat);
+  if(state.favOnly) items = items.filter(p=>isFav(p.id));
+  items.sort(sortByDistance);
+  $('#listCount').textContent = items.length+'곳 · 숙소 가까운 순'+(state.favOnly?' · 찜한 곳':'');
+
+  if(!items.length){
+    const e = el('div','empty','찜한 곳이 아직 없어요. 카드 오른쪽 ♡를 눌러 담아 보세요.');
+    wrap.appendChild(e); return;
+  }
+
+  items.forEach(p=>{
+    const c = catOf(p.cat);
+    const card = el('article','card'+(isDone(p.id)?' done':''));
+    card.dataset.id = p.id;
+
+    const r1 = el('div','row1');
+    const badge = el('span','cat', c.ko); badge.style.background=c.c;
+    r1.appendChild(badge);
+    r1.appendChild(el('h3',null,p.nameKo));
+    card.appendChild(r1);
+    card.appendChild(el('div','zh', p.nameZh));
+
+    if(p.img){
+      const ph = el('div','photo');
+      const im = document.createElement('img');
+      im.src = p.img; im.alt = p.nameKo; im.loading='lazy'; im.decoding='async';
+      ph.appendChild(im); card.appendChild(ph);
+    }
+    card.appendChild(ratingRow(p));
+    if(p.ratWhy) card.appendChild(el('div','rwhy', p.ratWhy));
+
+    const meta = el('div','meta');
+    meta.appendChild(el('span','tag dist', moveInfo(p)));
+    if(p.flag) meta.appendChild(el('span','tag warn', p.flag));
+    card.appendChild(meta);
+
+    card.appendChild(el('p','sum', p.sum));
+    if(p.price) card.appendChild(el('div','pline', p.price));
+
+    const acts = el('div','acts');
+    const copyBtn = el('button','mini','중국어 복사');
+    copyBtn.onclick = e=>{ e.stopPropagation(); copyText(p.nameZh+'\n'+p.addrZh,'중국어 상호·주소 복사했어요'); };
+    acts.appendChild(copyBtn);
+    const detBtn = el('button','mini','자세히');
+    detBtn.onclick = e=>{ e.stopPropagation(); openDetail(p.id); };
+    acts.appendChild(detBtn);
+
+    const doneBtn = el('button','donebtn'+(isDone(p.id)?' on':''), isDone(p.id)?'✓':'○');
+    doneBtn.title = '방문 완료';
+    doneBtn.onclick = e=>{
+      e.stopPropagation();
+      const v = !isDone(p.id);
+      LS.set('done_'+p.id, v?'1':'0');
+      doneBtn.classList.toggle('on', v); doneBtn.textContent = v?'✓':'○';
+      card.classList.toggle('done', v);
+    };
+    acts.appendChild(doneBtn);
+
+    const heart = el('button','heart'+(isFav(p.id)?' on':''), isFav(p.id)?'♥':'♡');
+    heart.title='찜하기';
+    heart.onclick = e=>{ e.stopPropagation(); toggleFav(p.id); };
+    acts.appendChild(heart);
+
+    card.appendChild(acts);
+    card.addEventListener('click', ()=>openDetail(p.id));
+    wrap.appendChild(card);
+  });
+}
+
+function ratingRow(p){
+  const wrap = el('div','rate'+(p.rat==null?' none':''));
+  if(p.rat==null){
+    wrap.appendChild(el('span','n','후기 없음'));
+  }else{
+    wrap.appendChild(el('span','star','★'));
+    wrap.appendChild(el('span','n', p.rat.toFixed(1)));
+    wrap.appendChild(el('span','of','/ 5.0'));
+  }
+  if(p.ratBasis) wrap.appendChild(el('span','base', p.ratBasis));
+  return wrap;
+}
+
+function toggleFav(id){
+  const p = byId(id); const on = !isFav(id);
+  LS.set('fav_'+id, on?'1':'0');
+  if(on){
+    const max = Math.max(0, ...PLACES.map(x=>parseInt(LS.get('pos_'+x.id),10)||0));
+    if(LS.get('pos_'+id)==null) LS.set('pos_'+id, String(max+1));
+    state.view = 'fit';
+  }else{
+    LS.del('pos_'+id); LS.del('day_'+id); LS.del('time_'+id);
+  }
+  renderList(); renderMap(); renderPlan(); updatePlanBadge();
+  if(on) toast('찜했어요 · 지도가 내 동선에 맞춰 확대됐어요');
+}
+
+/* =========================================================
+   PLAN
+   ========================================================= */
+const DAYS = ['', '12/21', '12/22', '12/23'];
+
+function updatePlanBadge(){
+  const n = PLACES.filter(p=>isFav(p.id)).length;
+  $('#planCount').textContent = n? String(n) : '';
+}
+
+function renderPlan(){
+  const wrap = $('#planList'); wrap.innerHTML='';
+  const all = PLACES.filter(p=>isFav(p.id));
+  if(all.length){
+    const cnt = { '12/21':0, '12/22':0, '12/23':0, '':0 };
+    all.forEach(p=>{ const d = LS.get('day_'+p.id)||''; cnt[d] = (cnt[d]||0)+1; });
+    const parts = [];
+    ['12/21','12/22','12/23'].forEach(d=>{ if(cnt[d]) parts.push(d+' '+cnt[d]+'곳'); });
+    if(cnt['']) parts.push('미정 '+cnt['']+'곳');
+    $('#planStat').textContent = all.length+'곳 · '+parts.join(' · ');
+  } else {
+    $('#planStat').textContent = '아직 담은 곳이 없어요';
+  }
+  renderPlanMap();
+
+  if(state.incoming) renderFriendSection();
+
+  if(!all.length){
+    wrap.appendChild(el('div','empty','목록에서 ♡를 눌러 담으면 여기서 순서·날짜·시간·메모를 정리할 수 있어요.'));
+    return;
+  }
+
+  const plan = all.map(p=>({p, pos:parseInt(LS.get('pos_'+p.id),10)||1000})).sort((a,b)=>a.pos-b.pos);
+
+  plan.forEach((s,i)=>{
+    const p = s.p; const c = catOf(p.cat);
+    const prev = (i===0) ? HOTEL : plan[i-1].p;
+    wrap.appendChild(renderLeg(prev, p, i));
+    const row = el('div','stop');
+    const idx = el('div','idx', String(i+1)); idx.style.background=c.c;
+    row.appendChild(idx);
+
+    const body = el('div','body');
+    body.appendChild(el('div','nm', p.nameKo));
+    body.appendChild(el('div','zh', p.nameZh));
+
+    const ctr = el('div','controls');
+    // day
+    const sel = document.createElement('select');
+    DAYS.forEach(d=>{ const o=document.createElement('option'); o.value=d; o.textContent = d||'날짜 미정'; sel.appendChild(o); });
+    sel.value = LS.get('day_'+p.id)||'';
+    sel.onchange = ()=>{ LS.set('day_'+p.id, sel.value); renderMap(); };
+    ctr.appendChild(sel);
+    // time
+    const tm = document.createElement('input'); tm.type='time';
+    tm.value = LS.get('time_'+p.id)||'';
+    tm.onchange = ()=>{ LS.set('time_'+p.id, tm.value); renderMap(); };
+    ctr.appendChild(tm);
+    // order
+    const ord = el('div','ord');
+    const up = el('button',null,'↑'); up.title='위로';
+    up.onclick = ()=> moveStop(p.id,-1);
+    const dn = el('button',null,'↓'); dn.title='아래로';
+    dn.onclick = ()=> moveStop(p.id,1);
+    ord.appendChild(up); ord.appendChild(dn);
+    ctr.appendChild(ord);
+    body.appendChild(ctr);
+
+    // remember preview
+    const kv = el('div','kv', (moveInfo(p)) );
+    body.appendChild(kv);
+
+    // memo (user text → textContent)
+    const memo = document.createElement('textarea');
+    memo.placeholder = '친구에게 같이 보낼 메모 (예: 예약 18:00, 성게만두 3인분)';
+    memo.value = LS.get('memo_'+p.id) || '';
+    memo.dataset.memoFor = p.id;
+    memo.oninput = ()=>{ LS.set('memo_'+p.id, memo.value); };
+    body.appendChild(memo);
+
+    const linkrow = el('div','controls');
+    const mapBtn = el('button','mini','지도 보기');
+    mapBtn.onclick = ()=> openDetail(p.id);
+    linkrow.appendChild(mapBtn);
+    const rm = el('button','mini','찜 해제');
+    rm.onclick = ()=>{ toggleFav(p.id); };
+    linkrow.appendChild(rm);
+    body.appendChild(linkrow);
+
+    row.appendChild(body);
+    wrap.appendChild(row);
+  });
+}
+
+/* 구간 커넥터: 숙소(★)→1번, 1번→2번 … */
+function renderLeg(prev, cur, i){
+  const leg = el('div','leg');
+  const rail = el('div','rail');
+  rail.appendChild(el('span', null, i===0 ? '★' : String(i)));
+  leg.appendChild(rail);
+
+  const bar = el('div','bar');
+  const fromName = (prev.id==='hotel') ? '숙소 ★' : (i+'번');
+  bar.appendChild(el('div','from', fromName+' → '+(i+1)+'번'));
+
+  const est = legEstimate(prev, cur);
+  if(!est){
+    bar.classList.add('unknown');
+    bar.appendChild(el('div','mv','이동시간 계산 불가 — 위치 미확인'));
+    if(cur.nameZh){
+      const gm = document.createElement('a');
+      gm.className='gm'; gm.target='_blank'; gm.rel='noopener noreferrer';
+      gm.href = gmapsSearchUrl(cur.nameZh);
+      gm.textContent = '🔍 구글맵 검색';
+      gm.title = '구글맵에서 ' + cur.nameKo + ' 검색';
+      bar.appendChild(gm);
+    }
+  }else{
+    bar.appendChild(el('div','mv', '🚶 도보 약 '+est.walk+'분 · 🚕 차로 약 '+est.taxi+'분 (약 '+fmtDist(est.d)+')'));
+    if(est.d>=2.5){
+      bar.classList.add('far');
+      bar.appendChild(el('div','tip','2.5km 이상 — 차·지하철 추천'));
+    }
+    bar.appendChild(el('div','est','직선거리 기준 예상치'));
+    const mode = est.d>=2.5 ? 'transit' : 'walking';
+    const gm = document.createElement('a');
+    gm.className='gm'; gm.target='_blank'; gm.rel='noopener noreferrer';
+    gm.href = gmapsDirUrl(prev, cur, mode);
+    gm.textContent = (mode==='walking' ? '🚶' : '🚇') + ' 길찾기';
+    gm.title = '구글맵에서 ' + fromName + ' → ' + (i+1) + '번 (' + (mode==='walking'?'도보':'대중교통') + ') 길찾기';
+    bar.appendChild(gm);
+  }
+  leg.appendChild(bar);
+  return leg;
+}
+
+function moveStop(id, dir){
+  const list = PLACES.filter(p=>isFav(p.id))
+    .map(p=>({id:p.id,pos:parseInt(LS.get('pos_'+p.id),10)||1000}))
+    .sort((a,b)=>a.pos-b.pos)
+    .map(x=>x.id);
+  const i = list.indexOf(id);
+  const j = i+dir;
+  if(i<0||j<0||j>=list.length) return;
+  const tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+  list.forEach((pid,idx)=> LS.set('pos_'+pid, String(idx+1)));
+  renderPlan(); renderMap();
+}
+
+function sortByTime(){
+  const list = PLACES.filter(p=>isFav(p.id));
+  const dayIdx = d => DAYS.indexOf(d) === -1 ? 9 : (DAYS.indexOf(d)===0?4:DAYS.indexOf(d)-1);
+  list.sort((a,b)=>{
+    const da = dayIdx(LS.get('day_'+a.id)||''), db = dayIdx(LS.get('day_'+b.id)||'');
+    if(da!==db) return da-db;
+    const ta = LS.get('time_'+a.id)||'99:99', tb = LS.get('time_'+b.id)||'99:99';
+    return ta.localeCompare(tb);
+  });
+  list.forEach((p,i)=> LS.set('pos_'+p.id, String(i+1)));
+  renderPlan(); renderMap(); toast('날짜·시간 순으로 정렬했어요');
+}
+
+/* =========================================================
+   SHARE / EXPORT
+   ========================================================= */
+function planRows(){
+  const favs = PLACES.filter(p=>isFav(p.id));
+  return favs.map(p=>({p, pos:parseInt(LS.get('pos_'+p.id),10)||1000}))
+    .sort((a,b)=>a.pos-b.pos)
+    .map((s,idx)=>({
+      p:s.p, idx,
+      day: LS.get('day_'+s.p.id)||'',
+      time: LS.get('time_'+s.p.id)||'',
+      memo: LS.get('memo_'+s.p.id)||'',
+      cat: catOf(s.p.cat).ko
+    }));
+}
+
+function buildText(mode){
+  const rows = planRows();
+  const out = [];
+  const total = rows.length;
+  out.push('🗺️ 대련 2박3일 · 내 동선');
+  out.push('숙소 ★ '+HOTEL.nameKo+(HOTEL.addrZh? ' ('+HOTEL.addrZh+')':''));
+  out.push('12/21 – 12/23 · 총 '+total+'곳');
+  out.push('');
+  if(!total){
+    out.push('아직 담은 곳이 없어요.');
+  }
+  const dayOrder = ['12/21','12/22','12/23',''];
+  dayOrder.forEach(day=>{
+    const group = rows.filter(r=>r.day===day);
+    if(!group.length) return;
+    out.push('▍'+(day||'날짜 미정')+(day?'':' — 나중에 정할 곳'));
+    group.forEach((r,i)=>{
+      const n = rows.indexOf(r)+1;
+      const prev = (r.idx===0) ? HOTEL : rows[r.idx-1].p;
+      const est = legEstimate(prev, r.p);
+      if(est) out.push('   ↳ 이동: 도보 약 '+est.walk+'분 / 차 약 '+est.taxi+'분 (약 '+fmtDist(est.d)+')');
+      else out.push('   ↳ 이동: 위치 미확인 — 이동시간 계산 불가');
+      const head = (r.time? r.time+' · ' : '') + r.p.nameKo + (mode==='card' ? '' : ' ['+r.cat+']');
+      out.push((mode==='card'? '· ' : (n+'. ')) + head);
+      if(mode!=='card'){
+        out.push('   '+r.p.nameZh);
+        out.push('   '+r.p.addrZh);
+        if(r.p.hours) out.push('   영업: '+r.p.hours);
+        if(r.memo) out.push('   메모: '+r.memo);
+        const l = mapsLink(r.p); if(l) out.push('   지도: '+l);
+        (r.p.rev||[]).slice(0,1).forEach(v=>out.push('   후기: '+v.u));
+      }else{
+        out.push('   '+r.p.nameZh+' · '+(r.p.addrZh||''));
+        if(r.memo) out.push('   메모: '+r.memo);
+      }
+    });
+    out.push('');
+  });
+  const allMemo = $('#allMemo').value.trim();
+  if(allMemo){ out.push('▍전체 메모'); out.push(allMemo); out.push(''); }
+  const chunks = routeChunks();
+  if(chunks.length){
+    out.push('▍구글맵 동선');
+    chunks.forEach(c=>out.push((chunks.length>1 ? c.label+' : ' : '') + gmapsRouteUrl(c.from, c.stops)));
+    out.push('');
+  }
+  out.push('— 대련! 여행 미니맵');
+  return out.join('\n');
+}
+
+function download(name, text, mime){
+  const blob = new Blob([text], {type: mime||'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 1200);
+  toast('파일을 준비했어요 — 저장 또는 공유하기를 눌러주세요');
+}
+
+/* =========================================================
+   DETAIL SHEET
+   ========================================================= */
+let currentDetail = null;
+
+function catPlaceholder(p){
+  const c = catOf(p.cat) || {c:'var(--ink)'};
+  const hanja = {food:'食', cafe:'菓', makeup:'粧', hair:'髮', nail:'甲', spa:'湯', massage:'按', gift:'禮'}[p.cat] || '點';
+  return `<div class="ph">
+    <svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="400" height="170" style="fill:var(--paper2)"></rect>
+      <circle cx="332" cy="16" r="86" opacity=".13" style="fill:${c.c}"></circle>
+      <circle cx="52" cy="168" r="70" opacity=".08" style="fill:${c.c}"></circle>
+      <path d="M0 138 Q 90 108 180 130 T 400 112" fill="none" stroke-width="1.1" opacity=".28" style="stroke:${c.c}"></path>
+      <path d="M0 152 Q 110 126 210 146 T 400 132" fill="none" stroke-width="1.1" opacity=".18" style="stroke:${c.c}"></path>
+      <text x="200" y="112" text-anchor="middle" font-size="82" font-family="Hahmlet, serif" opacity=".22" style="fill:${c.c}">${hanja}</text>
+    </svg>
+    <div class="phtxt">매장 사진 없음 — 아래 후기 링크에서 실제 사진 확인</div>
+  </div>`;
+}
+
+function openDetail(id){
+  const p = (id==='hotel') ? HOTEL : byId(id); if(!p) return;
+  currentDetail = id;
+  const c = (p.cat==='hotel') ? {ko:'숙소', c:'var(--ink)'} : catOf(p.cat);
+  $('#dName').textContent = p.nameKo;
+  $('#dZh').textContent = p.nameZh;
+
+  const media = $('#dMedia'); media.innerHTML='';
+  if(p.img){
+    const img = document.createElement('img'); img.src = p.img; img.alt = p.nameKo;
+    media.appendChild(img);
+    const cap = el('div','cap'); cap.textContent = p.imgCap||''; cap.style.cssText='position:absolute;left:14px;right:14px;bottom:8px;font-size:10px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.75)';
+    media.appendChild(cap);
+  } else {
+    media.innerHTML = catPlaceholder(p);
+  }
+
+  const body = $('#dBody'); body.innerHTML='';
+
+  // quick meta
+  const q = el('div','field');
+  const meta = el('div','meta');
+  const bd = el('span','cat',c.ko); bd.style.background=c.c; meta.appendChild(bd);
+  meta.appendChild(el('span','tag dist', moveInfo(p)));
+  meta.appendChild(el('span','tag', p.prec));
+  if(p.custom) meta.appendChild(el('span','tag','내가 추가'));
+  if(p.flag) meta.appendChild(el('span','tag warn', p.flag));
+  q.appendChild(meta); body.appendChild(q);
+
+  // 별점 (구글 + 네이버 후기 기준)
+  const rb = el('div','ratebox'+(p.rat==null?' none':''));
+  const big = el('div','big');
+  if(p.rat==null){
+    big.textContent = (p.cat==='hotel') ? '내 숙소' : '후기 없음';
+  }else{
+    big.appendChild(document.createTextNode('★ '+p.rat.toFixed(1)+' '));
+    big.appendChild(el('small',null,'/ 5.0'));
+  }
+  rb.appendChild(big);
+  const rtxt = el('div','txt');
+  rtxt.appendChild(el('b',null, p.ratBasis || '기준 정보 없음'));
+  if(p.ratWhy) rtxt.appendChild(el('span',null, p.ratWhy));
+  rb.appendChild(rtxt);
+  body.appendChild(rb);
+
+  // address
+  const fAddr = el('div','field');
+  fAddr.appendChild(el('div','k','현지 주소 (중국어)'));
+  fAddr.appendChild(el('div','v', p.addrZh));
+  const crow = el('div','copyrow');
+  const b1 = el('button','pill','📋 주소 복사'); b1.onclick = ()=>copyText(p.addrZh,'주소 복사했어요');
+  const b2 = el('button','pill','🏷 상호+주소'); b2.onclick = ()=>copyText(p.nameZh+'\n'+p.addrZh,'디디·고덕지도용으로 복사했어요');
+  crow.appendChild(b1); crow.appendChild(b2);
+  if(p.lat){
+    const b3 = el('button','pill','📍 좌표'); b3.onclick = ()=>copyText(coordText(p),'좌표 복사했어요');
+    crow.appendChild(b3);
+  }
+  fAddr.appendChild(crow); body.appendChild(fAddr);
+
+  // hours / price
+  const fH = el('div','field');
+  fH.appendChild(el('div','k','영업시간'));
+  fH.appendChild(el('div','v', p.hours||'확인 안 됨 — 방문 전 따종디엔핑 확인 권장'));
+  body.appendChild(fH);
+
+  const fP = el('div','field');
+  fP.appendChild(el('div','k','가격대'));
+  fP.appendChild(el('div','v', p.price||'확인 안 됨'));
+  body.appendChild(fP);
+
+  // summary
+  const fS = el('div','field');
+  fS.appendChild(el('div','k','한국인 후기 요약'));
+  fS.appendChild(el('div','v', p.sum));
+  body.appendChild(fS);
+
+  if(p.tips){
+    const fT = el('div','field');
+    fT.appendChild(el('div','k','예약·웨이팅 팁'));
+    fT.appendChild(el('div','v', p.tips));
+    body.appendChild(fT);
+  }
+
+  // reviews
+  if(p.rev && p.rev.length){
+    const fR = el('div','field');
+    fR.appendChild(el('div','k','실제 후기 링크'));
+    const list = el('div','revlist');
+    p.rev.forEach(r=>{
+      const a = document.createElement('a');
+      a.href = r.u; a.target='_blank'; a.rel='noopener noreferrer';
+      a.textContent = r.t;
+      const sub = el('span',null,r.u);
+      a.appendChild(sub);
+      list.appendChild(a);
+    });
+    fR.appendChild(list); body.appendChild(fR);
+  }
+
+  // map
+  if(p.lat){
+    const fM = el('div','field');
+    fM.appendChild(el('div','k','지도 · '+p.prec));
+    if(!IS_PUBLIC_WEB){
+      const frame = el('div','mapframe');
+      const iframe = document.createElement('iframe');
+      iframe.src = 'embed/googlemap/'+Number(p.lat).toFixed(6)+','+Number(p.lng).toFixed(6)+',16';
+      iframe.setAttribute('loading','lazy');
+      iframe.style.cssText='width:100%;height:220px;border:0';
+      frame.appendChild(iframe);
+      fM.appendChild(frame);
+    } else {
+      const note = el('div','cmpnote','앱 속 지도는 피클 앱에서만 열려요. 웹에서는 아래 구글 지도 링크를 사용하세요.');
+      fM.appendChild(note);
+    }
+    const link = mapsLink(p);
+    if(link){
+      const a = document.createElement('a');
+      a.href = link; a.target='_blank'; a.rel='noopener noreferrer';
+      a.textContent = '구글 지도에서 열기 ↗';
+      a.style.cssText='display:inline-block;margin-top:8px;font-size:12.5px';
+      fM.appendChild(a);
+    }
+    body.appendChild(fM);
+  } else {
+    const fM = el('div','field');
+    fM.appendChild(el('div','k','지도'));
+    fM.appendChild(el('div','v','공개된 정확한 주소를 확인하지 못해 핀을 찍지 않았습니다. 따종디엔핑에서 "'+p.nameZh+'" 검색 후 위치를 확인하세요.'));
+    body.appendChild(fM);
+  }
+
+  // actions
+  const fl = el('div','floating');
+  if(p.id==='hotel'){
+    const a = document.createElement('a');
+    a.href = 'https://maps.google.com/?q='+HOTEL.lat+','+HOTEL.lng;
+    a.target='_blank'; a.rel='noopener noreferrer';
+    a.className = 'btn accent'; a.textContent='지도에서 보기 ↗';
+    fl.appendChild(a);
+    fl.appendChild(el('div','note','숙소 주소는 기사님께 보여주거나 디디 목적지로 입력하세요'));
+    body.appendChild(fl);
+    $('#scrim').classList.add('on'); $('#sheet').classList.add('on'); $('#sheet').scrollTop=0;
+    document.body.style.overflow='hidden';
+    return;
+  }
+  const heart = el('button','btn'+(isFav(p.id)?' accent':''), isFav(p.id)?'♥ 찜했어요':'♡ 동선에 담기');
+  heart.onclick = ()=>{ toggleFav(p.id); const on=isFav(p.id); heart.textContent = on?'♥ 찜했어요':'♡ 동선에 담기'; heart.classList.toggle('accent',on); };
+  fl.appendChild(heart);
+  const done = el('button','btn'+(isDone(p.id)?' solid':''), isDone(p.id)?'✓ 다녀왔어요':'○ 방문 완료');
+  done.onclick = ()=>{ const v=!isDone(p.id); LS.set('done_'+p.id, v?'1':'0'); done.textContent = v?'✓ 다녀왔어요':'○ 방문 완료'; done.classList.toggle('solid',v); renderList(); };
+  fl.appendChild(done);
+  if(p.custom){
+    const del = el('button','btn','내 장소에서 삭제');
+    del.onclick = ()=>{
+      del.textContent = '정말 삭제할까요?';
+      del.onclick = ()=> deleteCustomPlace(p.id);
+    };
+    fl.appendChild(del);
+  }
+  fl.appendChild(el('div','note','평가·가격은 후기 시점 기준'));
+  body.appendChild(fl);
+
+  $('#scrim').classList.add('on');
+  $('#sheet').classList.add('on');
+  $('#sheet').scrollTop = 0;
+  document.body.style.overflow='hidden';
+}
+
+function closeDetail(){
+  $('#scrim').classList.remove('on');
+  $('#sheet').classList.remove('on');
+  document.body.style.overflow='';
+  currentDetail=null;
+  const fr = $('#dBody').querySelector('iframe'); if(fr) fr.src='';
+}
+
+/* =========================================================
+   NOTES
+   ========================================================= */
+function notesHtml(){
+  return `<b>조사 노트 — 솔직하게</b>
+  <ul>
+    <li><b>별점 기준</b>: 5점 만점 점수는 ①구글 지도에 해당 매장이 등록돼 있을 때 그 평점·리뷰 수, ②네이버 블로그·카페·티스토리 한국인 후기의 호불호를 함께 반영해 산정했습니다. 근거는 카드와 상세에 그대로 적었습니다(예: "구글 4.7(66) · 네이버 후기 6편"). <b>중국 현지 소상점은 구글에 등록되지 않은 곳이 많아</b>, 그런 곳은 "구글 평점 없음"으로 표기하고 네이버 후기로만 점수를 냈습니다.</li>
+    <li><b>한국인 후기가 없는 곳</b>은 별점을 지어내지 않았습니다. 허띠우이즈시에 글로벌 본점·디만·See.u·KILALA·승리광장 네일은 별점 대신 <b>"후기 없음"</b>과 사유(고덕지도 4.7, 소개글만 등)를 적었습니다.</li>
+    <li><b>후기가 갈리는 곳</b>은 감추지 않고 점수에 반영했습니다. 구적족도 중산광장점은 "추천·2회 방문"(2026.10)과 "4명 중 3명 불만족"(2026.9)이 같이 있어 3.6점, 시딩도 "기대만큼은 아니었다"는 평을 감점했습니다.</li>
+    <li><b>카페·디저트·과일 9곳을 새로 넣었습니다</b>: 타라오지 에그타르트(파빌리온 B1), 모어요거트(파빌리온 B1), 62 라운지(파빌리온 62층 전망), 시소커피(동관지에), 홀리랜드 베이커리(톈진제), 구위 자오스(남산루 빵집), 과일가게 수이궈짠(톈진제), 코펜하겐·OMO(브런치, 2020년 후기). 모두 한국인 후기가 확인된 곳이고, 후기가 오래된 곳은 <b>"오래된 후기"</b> 태그를 달았습니다.</li>
+    <li><b>카드 사진</b>: 각 장소의 한국인 후기 글에서 <b>그 가게·그 메뉴가 맞는 것을 눈으로 확인해</b> 넣었습니다(예: 시딩은 성게만두, 타라오지는 갓 구운 에그타르트, 홀리랜드는 매장 간판). 확대해 확인해 다른 가게 사진이거나 판단이 어려운 것은 넣지 않고 기존 카테고리 타일을 그대로 두었습니다 — 밍지카오위·천후촨·글로벌 본점과 뷰티 매장은 타일. 사진 출처는 상세 화면 사진 아래에 적었습니다.</li>
+    <li><b>동선 지도</b>: 핀·라벨·경로를 화면 픽셀 기준으로 다시 그려 확대해도 같은 크기로 보이게 했고, <b>찜한 곳이 생기면 '내 동선' 보기로 자동 전환</b>해 숙소+찜한 곳만 꽉 차게 보여 줍니다. 구글맵 임베드는 핀 1개만 지원해 동선을 지도 안에 그릴 수 없으므로, 대신 <b>구글맵 길찾기 딥링크</b>(동선 탭 상단 전체/날짜별, 각 구간 커넥터)를 넣었습니다.</li>
+    <li><b>이동시간</b>: 두 좌표 사이 직선거리(Haversine)에 도로 보정을 곱한 <b>예상치</b>입니다. 도보 4.5km/h, 차 21km/h + 정차·승하차 3분, 2.5km 이상은 차·지하철 권장. 실제 도로·신호·시간대에 따라 달라집니다.</li>
+    <li><b>헤어메이크업</b>: 한국인 후기가 확인된 곳은 DiMan·출장 메이크업·See.u 정도. See.u는 공개된 주소를 찾지 못해 지도 핀을 찍지 않았습니다.</li>
+    <li><b>미용실</b>: 이번에 성별·연령 제한을 풀고 다시 찾았지만, 대련에서 커트·파마를 받은 한국인 후기는 여전히 확인되지 않았습니다(일본인·교민의 일본어 블로그만 나옴). FAVIS는 '헤드스파' 후기 중심, KILALA는 일본인 거주자용이라 <b>한국인 후기 없음</b>을 표시했습니다.</li>
+    <li><b>네일</b>: 星冉은 실제 한국인 후기(2026.6·7)가 있고, 승리광장 지점은 상권 후기만 확인되어 따로 표시했습니다. 星冉과 가격표(자석 108·원컬러 150위안~)가 같은 샵에서 가격 안내가 어긋났다는 비추천 후기도 있어 미리 가격을 확정하라고 적었습니다.</li>
+    <li>영업시간은 후기 작성 시점 기준입니다. 12월 말 운영은 <b>따종디엔핑</b>에서 한 번 더 확인하세요.</li>
+    <li><b>가격 환산</b>: 2026-12-05 기준 <b>1위안 ≈ 197.5원</b>. 출처는 한국경제 CNY/KRW 고시 197.50원, xe.com 미드마켓 197.61원, 중국은행 한국지점 현찰 살 때 203.32원입니다. 화면의 한국돈은 고시 환율로 계산한 참고값이고, 실제 카드·알리페이 결제나 현찰 환전은 수수료·환율 때문에 조금 더 나올 수 있어요.</li>
+    <li>이번에 보강한 곳은 시딩·루왕자이·밍지카오위·천후촨·허띠우이즈시에 인민로점과 마사지·헤드스파·네일입니다. 허띠우이즈시에 <b>글로벌 본점</b>은 이번에도 한국인 후기가 확인되지 않아 중국 후기·매체로만 채웠습니다.</li>
+    <li><b>소품/선물 7곳</b>을 새로 넣었습니다: 동관지에 소품샵 거리, 블랜버니(차 선물), 猫的天空之城 동방수성점, 미니소·KKV·팝마트(파빌리온), 러시아거리 곰돌이 서점. 마그넷·키링·엽서·과자·차 같은 선물용 품목 위주이고, 파빌리온 3곳은 같은 건물이라 핀을 살짝 흘어 놓았습니다(점선이 실제 건물 위치). 가게별 좌표가 구글에 없는 곳은 거리 좌표를 쓰고 카드에 그렇게 적었습니다. 가격은 후기 시점 기준이라 매장에서 다시 확인하세요.</li>
+    <li><b>숙소 변경</b>: 상단 ★ 배지 옆 <b>숙소 변경</b> 버튼에서 ① 대련 호텔·역·상권 26곳 중 선택(모두 구글 지도로 좌표 확인) ② 구글맵 링크나 좌표 붙여넣기 ③ 지도에서 직접 찍기 중 골라 바꿀 수 있습니다. 바꾸면 목록의 "숙소 가까운 순" 정렬, 모든 카드·상세의 도보·차 시간, 동선 첫 구간과 구글맵 길찾기 출발지가 새 숙소 기준으로 즉시 다시 계산됩니다. 바꾼 숙소는 이 기기에 저장되고 버튼 하나로 아투어 S 기본값으로 돌릴 수 있어요.</li>
+    <li><b>내 동선 공유 링크</b>: 동선 탭의 <b>내 동선 공유 링크 만들기</b>를 누르면 지금 동선(순서·날짜·시간·메모·숙소)이 링크(#route=...)에 담깁니다. 링크를 연 사람은 자기 동선과 나란히 비교해 보고, 겹치는 곳·내 것만·친구 것만·시간/순서/메모 차이를 확인한 뒤 "없는 곳만 추가" 또는 "덮어쓰기"로 가져올 수 있어요. 링크에 담긴 글자는 화면에 글자로만 그리고(HTML로 해석하지 않음), 80곳·메모 300자로 잘라 받습니다.</li>
+    <li><b>내 장소 추가</b>: 목록 위 <b>＋ 내 장소 추가</b>에서 이름·카테고리·위치(구글맵 링크 붙여넣기 또는 지도에서 찍기)를 넣으면 기본 장소와 똑같이 지도 핀·목록·숙소 거리·찜·동선·상세·삭제가 모두 동작합니다. 추가한 장소는 이 기기에만 저장되고(dm.custom_places), 상세 화면에서 지울 수 있어요. 공유 링크에도 함께 담기고, 친구가 "내 목록에 없는 곳만 추가"로 가져올 때 친구가 만든 장소도 내 장소 목록에 함께 담깁니다(상세에서 지울 수 있음).</li>
+    <li>사진이 없는 곳(밍지카오위·천후촨·글로벌 본점, 뷰티·마사지·스파 대부분)은 엉뚱한 사진 대신 카테고리 타일을 둡니다. 실제 사진은 각 카드의 후기 링크에서 볼 수 있어요.</li>
+  </ul>`;
+}
+
+/* =========================================================
+   내 숙소 바꾸기  (기본값 아투어 S · 저장 키 dm.hotel)
+   ========================================================= */
+/* 좌표는 모두 `maps places`(구글 지도)로 2026-12-05에 조회한 값 */
+const HOTEL_PRESETS = [
+  {kind:'호텔', def:true, nameKo:'아투어 S 호텔 다롄 중산광장', nameZh:'大连中山广场中山路亚朵S酒店', addrZh:'中山广场2号附2号', lat:38.9226, lng:121.64398, note:'중산광장역(2호선) 도보 1분 · 2025년 오픈 · 앱 기본값'},
+  {kind:'호텔', nameKo:'켐핀스키 다롄', nameZh:'大连凯宾斯基饭店', addrZh:'解放路92号', lat:38.915461, lng:121.638, note:'해방로 92호 · 중산광장 남쪽 클래식 5성'},
+  {kind:'호텔', nameKo:'콘래드 다롄', nameZh:'大连康莱德酒店', addrZh:'人民东路31号', lat:38.92874, lng:121.669616, note:'동항(东港) · 성게만두 시딩과 가까움'},
+  {kind:'호텔', nameKo:'그랜드 하얏트 다롄', nameZh:'大连君悦酒店', addrZh:'星海广场', lat:38.879436, lng:121.58593, note:'성해광장 · 바다 전망'},
+  {kind:'호텔', nameKo:'인터컨티넨탈 다롄', nameZh:'大连中远海运洲际酒店', addrZh:'友好广场6号', lat:38.91968, lng:121.6357, note:'우호광장 · 중산광장 도보권'},
+  {kind:'호텔', nameKo:'뉴월드(신세계) 다롄 호텔', nameZh:'大连新世界酒店', addrZh:'人民路41号', lat:38.923717, lng:121.651873, note:'인민로 41호 · 칭니와차오 동쪽'},
+  {kind:'호텔', nameKo:'프레이저 스위트 다롄', nameZh:'大连辉盛阁国际公寓', addrZh:'港隆路30号', lat:38.9247, lng:121.676414, note:'동항 레지던스 · 가족·장기 숙박'},
+  {kind:'호텔', nameKo:'이비스 스타일즈 다롄 중산광장', nameZh:'宜必思尚品酒店', addrZh:'中山路124号', lat:38.923252, lng:121.63891, note:'중산로 124호 · 가성비'},
+  {kind:'호텔', nameKo:'홀리데이 인 익스프레스 다롄 시티센터', nameZh:'智选假日酒店', addrZh:'天津街189号', lat:38.923752, lng:121.641242, note:'톈진제 189호 · 중산광장 도보 5분'},
+  {kind:'호텔', nameKo:'오렌지 크리스탈 호텔 우호광장점', nameZh:'桔子水晶酒店友好广场店', addrZh:'友好路50号', lat:38.923825, lng:121.639101, note:'우호로 50호 · 우호광장 바로 앞'},
+  {kind:'호텔', nameKo:'샹그릴라 다롄', nameZh:'大连香格里拉大酒店', addrZh:'人民路66号', lat:38.92519, lng:121.654022, note:'인민로 66호 · 중산광장 동쪽'},
+  {kind:'호텔', nameKo:'힐튼 다롄', nameZh:'大连希尔顿酒店', addrZh:'港浦路1号', lat:38.92835, lng:121.67046, note:'동항(东港) · 콘래드 옆'},
+  {kind:'호텔', nameKo:'포인츠 바이 쉐라톤 다롄 동항', nameZh:'大连东港福朋喜来登酒店', addrZh:'동항', lat:38.92583, lng:121.67559, note:'동항 · 합리적 가격의 4성'},
+  {kind:'호텔', nameKo:'더 캐슬 호텔 (럭셔리 컬렉션)', nameZh:'大连城堡豪华精选酒店', addrZh:'滨海西路600号', lat:38.879345, lng:121.594285, note:'성해광장 북쪽 언덕 · 성 모양 호텔'},
+  {kind:'역', nameKo:'다롄역', nameZh:'大连站', addrZh:'长江路259号', lat:38.92229, lng:121.63313, note:'기차·공항버스 · 숙소에서 도보 10분'},
+  {kind:'공항', nameKo:'다롄 주수이쯔 국제공항', nameZh:'大连周水子国际机场', addrZh:'迎客路100号', lat:38.965556, lng:121.538333, note:'시내 북서쪽 · 차 25~30분'},
+  {kind:'상권', nameKo:'중산광장', nameZh:'中山广场', addrZh:'中山广场', lat:38.9216, lng:121.643878, note:'앱 기본 숙소가 있는 중심 광장'},
+  {kind:'상권', nameKo:'승리광장', nameZh:'胜利广场', addrZh:'胜利广场', lat:38.91953, lng:121.63394, note:'다롄역 앞 지하상가·쇼핑'},
+  {kind:'상권', nameKo:'우호광장', nameZh:'友好广场', addrZh:'友好广场', lat:38.92048, lng:121.63946, note:'중산광장 서쪽 · 호텔 밀집'},
+  {kind:'상권', nameKo:'칭니와차오', nameZh:'青泥洼桥', addrZh:'青泥洼桥', lat:38.92537, lng:121.64661, note:'파빌리온·백화점 상권'},
+  {kind:'상권', nameKo:'동항 음악분수광장', nameZh:'东港音乐喷泉广场', addrZh:'东港', lat:38.93128, lng:121.67467, note:'동항 · 저녁 분수쇼'},
+  {kind:'상권', nameKo:'성해광장', nameZh:'星海广场', addrZh:'星海广场', lat:38.881992, lng:121.587834, note:'바다 쪽 대형 광장'},
+  {kind:'상권', nameKo:'파빌리온(백위년)', nameZh:'柏威年购物中心', addrZh:'中山路129-3号', lat:38.91791, lng:121.627066, note:'소품·굿즈·식당이 모인 대형 몰'},
+  {kind:'상권', nameKo:'서안로 상권', nameZh:'西安路', addrZh:'西安路', lat:38.915375, lng:121.588223, note:'젊은 층 쇼핑 거리'},
+  {kind:'상권', nameKo:'올림픽광장', nameZh:'奥林匹克广场', addrZh:'奥林匹克广场', lat:38.90877, lng:121.60792, note:'서쪽 상권·월마트 인근'},
+  {kind:'상권', nameKo:'러시아풍정거리', nameZh:'俄罗斯风情街', addrZh:'团结街', lat:38.9276, lng:121.636648, note:'기념품 노점·곰돌이 서점'}
+];
+
+function cleanStr(v, n){
+  if(v==null) return '';
+  let s = String(v).replace(/[\u0000-\u001F\u007F]+/g,' ').replace(/\s+/g,' ').trim();
+  if(n && s.length>n) s = s.slice(0,n);
+  return s;
+}
+const round6 = v => Math.round(Number(v)*1e6)/1e6;
+const numOk = (v,lim) => { const n=Number(v); return isFinite(n) && Math.abs(n)<=lim && n!==0; };
+
+function normalizeHotel(o){
+  o = o || {};
+  return {
+    id:'hotel', cat:'hotel',
+    nameKo: cleanStr(o.nameKo,60) || '내 숙소',
+    nameZh: cleanStr(o.nameZh,90),
+    addrZh: cleanStr(o.addrZh,140),
+    note: cleanStr(o.note,90) || '내가 지정한 숙소',
+    lat: round6(o.lat), lng: round6(o.lng),
+    prec: cleanStr(o.prec,70) || '직접 지정한 위치',
+    mapsUrl:null,
+    hours: cleanStr(o.hours,40) || '체크인 시간은 예약 내역 확인',
+    price:'2박 3일 · 12/21–23',
+    sum: cleanStr(o.sum,400) || '내가 지도에서 지정한 숙소입니다. 이 위치를 기준으로 목록 정렬·모든 카드의 도보·차 시간·동선 첫 구간이 계산됩니다.',
+    rev:[], img:'', imgCap:'',
+    rat:null, ratBasis:'내가 지정한 숙소 위치', ratWhy:'거리와 이동시간은 이 좌표를 기준으로 다시 계산됩니다'
+  };
+}
+function hotelFromSaved(){
+  const raw = LS.get('hotel');
+  if(!raw) return null;
+  try{
+    const o = JSON.parse(raw);
+    if(o && numOk(o.lat,90) && numOk(o.lng,180)) return normalizeHotel(o);
+  }catch(e){}
+  return null;
+}
+function updateAnchor(){
+  const n=$('#anchorName'), z=$('#anchorZh'), t=$('#anchorNote');
+  if(n) n.textContent = HOTEL.nameKo;
+  if(z) z.textContent = [HOTEL.nameZh, HOTEL.addrZh].filter(Boolean).join(' · ') || '좌표 직접 지정';
+  if(t) t.textContent = HOTEL.note || HOTEL.prec || '';
+}
+function refreshHotel(){
+  updateAnchor();
+  renderList(); renderMap(); renderPlan(); updatePlanBadge();
+  if(state.incoming) renderFriendSection();
+}
+function applyHotel(o){
+  if(!numOk(o.lat,90) || !numOk(o.lng,180)){ toast('좌표를 읽지 못했어요'); return; }
+  HOTEL = normalizeHotel(o);
+  LS.set('hotel', JSON.stringify({nameKo:HOTEL.nameKo, nameZh:HOTEL.nameZh, addrZh:HOTEL.addrZh,
+    note:HOTEL.note, lat:HOTEL.lat, lng:HOTEL.lng, prec:HOTEL.prec, sum:HOTEL.sum}));
+  closeHotelSheet();
+  refreshHotel();
+  toast('숙소를 "'+HOTEL.nameKo+'"로 바꿨어요 — 거리·이동시간을 새로 계산했어요');
+}
+function resetHotel(){
+  HOTEL = Object.assign({}, HOTEL_DEFAULT);
+  LS.del('hotel');
+  closeHotelSheet();
+  refreshHotel();
+  toast('숙소를 기본값(아투어 S 중산광장)으로 되돌렸어요');
+}
+
+/* ---------- 숙소 시트 ---------- */
+let hotelQuery = '';
+function openHotelSheet(){
+  hotelQuery = '';
+  renderHotelSheet();
+  $('#hotelScrim').classList.add('on');
+  $('#hotelSheet').classList.add('on');
+  document.body.style.overflow='hidden';
+}
+function closeHotelSheet(){
+  const s=$('#hotelSheet'), c=$('#hotelScrim');
+  if(s) s.classList.remove('on');
+  if(c) c.classList.remove('on');
+  const d=$('#sheet');
+  if(!d || !d.classList.contains('on')) document.body.style.overflow='';
+}
+function renderHotelSheet(){
+  const body=$('#hotelBody'); if(!body) return;
+  body.innerHTML='';
+  const cur=$('#hotelCur');
+  if(cur) cur.textContent = '지금 숙소 · '+Number(HOTEL.lat).toFixed(5)+', '+Number(HOTEL.lng).toFixed(5);
+
+  /* ① 내장 목록 */
+  const s1 = el('div','hsec');
+  s1.style.marginTop='12px'; s1.style.borderTop='0'; s1.style.paddingTop='0';
+  s1.appendChild(el('h4',null,'① 대련 호텔·역·상권에서 고르기'));
+  s1.appendChild(el('p',null,'구글 지도로 확인한 좌표입니다. 누르면 그 자리로 숙소가 바로 바뀌고, 목록 순서·카드의 이동시간·동선 첫 구간이 다시 계산돼요.'));
+  const search = document.createElement('input');
+  search.type='search'; search.className='hsearch'; search.id='hotelSearch';
+  search.placeholder='호텔 이름 검색 (예: 콘래드, 동항, 中山)'; search.value = hotelQuery;
+  search.oninput = ()=>{ hotelQuery = search.value; renderHotelList(); };
+  s1.appendChild(search);
+  const list = el('div','hlist'); list.id='hotelList';
+  s1.appendChild(list);
+  body.appendChild(s1);
+  renderHotelList();
+
+  /* ② 구글맵 링크 */
+  const s2 = el('div','hsec');
+  s2.appendChild(el('h4',null,'② 구글맵 링크 붙여넣기'));
+  s2.appendChild(el('p',null,'구글맵에서 숙소를 검색한 뒤 주소창 URL을 통째로 복사해 붙여넣으세요. 주소에 든 위도·경도를 자동으로 읽습니다. "38.9226, 121.6439"처럼 좌표만 넣어도 돼요.'));
+  const ta = document.createElement('textarea');
+  ta.className='hfield'; ta.id='gmapPaste';
+  ta.placeholder='https://www.google.com/maps/place/…/@38.9226,121.6439,17z…   또는   38.9226, 121.6439';
+  s2.appendChild(ta);
+  const nm = document.createElement('input');
+  nm.className='hfield'; nm.id='gmapName'; nm.placeholder='숙소 이름 (예: 켐핀스키 다롄)'; nm.maxLength=60;
+  s2.appendChild(nm);
+  const row2 = el('div','cmpacts');
+  const parseBtn = el('button','btn accent','링크에서 좌표 읽기'); parseBtn.type='button';
+  parseBtn.onclick = doParseGmap;
+  row2.appendChild(parseBtn);
+  const gm = document.createElement('a');
+  gm.className='btn'; gm.target='_blank'; gm.rel='noopener noreferrer';
+  gm.href = 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('hotels in Dalian, China');
+  gm.textContent='구글맵에서 숙소 찾기 ↗';
+  row2.appendChild(gm);
+  s2.appendChild(row2);
+  const pv = el('div','hpreview hidden'); pv.id='gmapPreview';
+  s2.appendChild(pv);
+  body.appendChild(s2);
+
+  /* ③ 지도에서 찍기 */
+  const s3 = el('div','hsec');
+  s3.appendChild(el('h4',null,'③ 지도에서 위치 찍기'));
+  s3.appendChild(el('p',null,'지도에서 숙소 자리를 콕 찍으면 그 좌표가 내 숙소가 됩니다. 먼저 지도를 확대·이동해 두면 더 정확해요.'));
+  const row3 = el('div','cmpacts');
+  const pb = el('button','btn accent','지도에서 위치 찍기'); pb.type='button';
+  pb.onclick = ()=> startPick('hotel');
+  row3.appendChild(pb);
+  s3.appendChild(row3);
+  body.appendChild(s3);
+
+  /* 기본값 복귀 */
+  const s4 = el('div','hsec');
+  const row4 = el('div','cmpacts');
+  const rb = el('button','btn','기본값(아투어 S 중산광장)으로 되돌리기'); rb.type='button';
+  rb.onclick = resetHotel;
+  row4.appendChild(rb);
+  s4.appendChild(row4);
+  s4.appendChild(el('div','cmpnote','바꾼 숙소는 이 기기에 저장돼요(dm.hotel). 기본값으로 되돌리면 저장된 값도 지워집니다.'));
+  body.appendChild(s4);
+}
+function renderHotelList(){
+  const box=$('#hotelList'); if(!box) return;
+  box.innerHTML='';
+  const q=(hotelQuery||'').trim().toLowerCase();
+  const items = HOTEL_PRESETS.filter(x=>{
+    if(!q) return true;
+    return ((x.nameKo||'')+' '+(x.nameZh||'')+' '+(x.addrZh||'')).toLowerCase().indexOf(q)>=0;
+  });
+  if(!items.length){
+    const e = el('div','cmpnote','검색 결과가 없어요. 아래 ②③으로 직접 지정할 수 있어요.');
+    e.style.padding='10px'; box.appendChild(e); return;
+  }
+  items.forEach(x=>{
+    const b = el('button','hrow'); b.type='button';
+    if(Math.abs(x.lat-HOTEL.lat)<1e-6 && Math.abs(x.lng-HOTEL.lng)<1e-6) b.classList.add('on');
+    b.appendChild(el('span','hk',x.kind));
+    const main = el('span','hmain');
+    main.appendChild(el('b',null,x.nameKo));
+    main.appendChild(el('i',null,[x.nameZh, x.addrZh].filter(Boolean).join(' · ')));
+    b.appendChild(main);
+    const d = legEstimate(HOTEL, x);
+    b.appendChild(el('span','hd', d ? '차 '+d.taxi+'분 · '+fmtDist(d.d) : ''));
+    b.onclick = ()=> pickPreset(x);
+    box.appendChild(b);
+  });
+}
+function pickPreset(x){
+  if(x.def){ resetHotel(); return; }
+  applyHotel({ nameKo:x.nameKo, nameZh:x.nameZh, addrZh:x.addrZh, note:x.note,
+    lat:x.lat, lng:x.lng, prec:'내장 목록 · 구글 지도 좌표' });
+}
+
+/* ---------- 구글맵 링크에서 좌표 ---------- */
+function parseGmapCoords(text){
+  const raw = String(text==null?'':text).trim();
+  if(!raw) return {err:'링크나 좌표를 먼저 붙여넣어 주세요'};
+  if(/maps\.app\.goo\.gl|goo\.gl\/maps/i.test(raw) && !/-?\d{1,3}\.\d{2,}/.test(raw))
+    return {err:'짧은 공유 링크에는 좌표가 안 보여요. 구글맵 주소창의 긴 URL을 붙여넣거나 "38.9226, 121.6439"처럼 좌표를 넣어 주세요'};
+  const chk=(a,b)=>{ const la=Number(a), ln=Number(b);
+    if(!isFinite(la)||!isFinite(ln)) return null;
+    if(Math.abs(la)>90||Math.abs(ln)>180) return null;
+    if(la===0&&ln===0) return null;
+    return {lat:round6(la), lng:round6(ln)}; };
+  let m;
+  m = raw.match(/!3d(-?\d{1,3}\.\d+)!4d(-?\d{1,3}\.\d+)/); if(m){ const r=chk(m[1],m[2]); if(r) return r; }
+  m = raw.match(/[?&](?:q|query|ll|sll|center|destination|daddr|viewpoint)=(-?\d{1,3}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/i); if(m){ const r=chk(m[1],m[2]); if(r) return r; }
+  m = raw.match(/@(-?\d{1,3}\.\d+),\s*(-?\d{1,3}\.\d+)/); if(m){ const r=chk(m[1],m[2]); if(r) return r; }
+  m = raw.match(/(-?\d{1,3}\.\d+)\s*[,;]\s*(-?\d{1,3}\.\d+)/); if(m){ const r=chk(m[1],m[2]); if(r) return r; }
+  return {err:'위도·경도를 찾지 못했어요. "38.9226, 121.6439" 형식으로 넣어 보세요'};
+}
+function inDalian(lat,lng){ return lat>38.7 && lat<39.1 && lng>121.4 && lng<121.9; }
+function doParseGmap(){
+  const ta=$('#gmapPaste'), nm=$('#gmapName'), prev=$('#gmapPreview');
+  if(!prev) return;
+  const r = parseGmapCoords(ta ? ta.value : '');
+  prev.classList.remove('hidden'); prev.innerHTML='';
+  if(r.err){ prev.appendChild(el('span',null,'⚠️ '+r.err)); return; }
+  const name = cleanStr(nm ? nm.value : '', 60);
+  prev.appendChild(el('b',null,Number(r.lat).toFixed(6)+', '+Number(r.lng).toFixed(6)));
+  prev.appendChild(el('div',null,'이 위치를 숙소로 지정합니다'+(name?' · '+name:'')));
+  if(!inDalian(r.lat, r.lng)) prev.appendChild(el('div',null,'⚠️ 대련(대략 38.8~39.0, 121.5~121.7) 밖 좌표예요. 지정은 되지만 거리 계산이 이상할 수 있어요.'));
+  const row = el('div','cmpacts');
+  const ok = el('button','btn accent','이 숙소로 지정'); ok.type='button';
+  ok.onclick = ()=> applyHotel({ nameKo: name || '내 숙소 (구글맵)', nameZh:'', addrZh:'', note:'구글맵 링크로 지정',
+    lat:r.lat, lng:r.lng, prec:'구글맵 링크에서 읽은 좌표' });
+  row.appendChild(ok);
+  const again = el('button','btn','좌표 다시 읽기'); again.type='button'; again.onclick=doParseGmap;
+  row.appendChild(again);
+  prev.appendChild(row);
+}
+
+/* ---------- 지도에서 직접 찍기 ---------- */
+let pendingPick = null, pickTarget = 'hotel';
+function startPick(target){
+  pickTarget = (target==='place') ? 'place' : 'hotel';
+  closeHotelSheet(); closePlaceSheet();
+  state.pick = true; pendingPick = null;
+  const svg=$('#map'); if(svg) svg.classList.add('picking');
+  showPickBar(false);
+  toast(pickTarget==='place' ? '지도를 눌러 장소 위치를 찍어 주세요' : '지도를 눌러 숙소 위치를 찍어 주세요');
+}
+function endPick(){
+  state.pick=false; pendingPick=null;
+  const svg=$('#map'); if(svg) svg.classList.remove('picking');
+  const bar=$('#pickBar');
+  if(bar){ bar.classList.add('hidden'); bar.innerHTML=''; }
+}
+function onMapTap(e){
+  if(!state.pick || !mapLast) return;
+  const svg=$('#map');
+  if(!svg || !svg.getBoundingClientRect) return;
+  const r = svg.getBoundingClientRect();
+  const cx = (e && e.clientX!=null) ? e.clientX : r.left;
+  const cy = (e && e.clientY!=null) ? e.clientY : r.top;
+  pendingPick = { lat: round6(mapLast.proj.latAt(cy - r.top)), lng: round6(mapLast.proj.lngAt(cx - r.left)) };
+  if(pickTarget === 'place'){
+    if(!placeDraft) placeDraft = newPlaceDraft();
+    placeDraft.lat = pendingPick.lat;
+    placeDraft.lng = pendingPick.lng;
+    placeDraft.prec = '지도에서 직접 찍은 위치';
+    endPick();
+    openPlaceSheet(placeDraft);
+    toast('찍은 위치를 장소 위치로 넣었어요');
+    return;
+  }
+  showPickBar(true);
+}
+function showPickBar(confirming){
+  const bar=$('#pickBar'); if(!bar) return;
+  bar.classList.remove('hidden'); bar.innerHTML='';
+  if(!confirming){
+    bar.appendChild(el('div','pt','📍 숙소로 지정할 자리를 지도에서 눌러 주세요'));
+    const row=el('div','prow');
+    const c=el('button','btn','취소'); c.type='button'; c.onclick=endPick;
+    row.appendChild(c); bar.appendChild(row);
+    return;
+  }
+  const p = pendingPick || {lat:HOTEL.lat, lng:HOTEL.lng};
+  bar.appendChild(el('div','pt','📍 찍은 위치 '+Number(p.lat).toFixed(5)+', '+Number(p.lng).toFixed(5)));
+  const box=el('div','prow'); box.style.width='100%';
+  const nm=document.createElement('input');
+  nm.className='hfield'; nm.id='pickName'; nm.maxLength=60;
+  nm.placeholder='숙소 이름 (예: 동항 숙소)'; nm.style.margin='0'; nm.style.flex='1 1 100%';
+  box.appendChild(nm);
+  const ok=el('button','btn accent','이 위치로 지정'); ok.type='button';
+  ok.onclick = ()=>{
+    const name = cleanStr(nm.value,60);
+    endPick();
+    applyHotel({ nameKo: name || '내 숙소 (지도에서 찍음)', nameZh:'', addrZh:'', note:'지도에서 직접 찍은 위치',
+      lat:p.lat, lng:p.lng, prec:'지도에서 직접 지정한 좌표' });
+  };
+  box.appendChild(ok);
+  const again=el('button','btn','다시 찍기'); again.type='button';
+  again.onclick = ()=>{ pendingPick=null; showPickBar(false); };
+  box.appendChild(again);
+  const cancel=el('button','btn','취소'); cancel.type='button'; cancel.onclick=endPick;
+  box.appendChild(cancel);
+  bar.appendChild(box);
+}
+
+/* =========================================================
+   내 장소 추가 (dm.custom_places) — 기본 장소와 똑같이 동작
+   ========================================================= */
+let CUSTOM = [];
+const CUSTOM_KEY = 'custom_places';
+const CAT_IDS = ['food','cafe','gift','makeup','hair','nail','spa','massage'];
+
+function normalizeCustomPlace(o){
+  if(!o) return null;
+  const lat = Number(o.lat), lng = Number(o.lng);
+  if(!numOk(lat,90) || !numOk(lng,180)) return null;
+  const id = cleanStr(o.id,40) || ('c'+Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36));
+  return {
+    id: id,
+    cat: CAT_IDS.indexOf(o.cat)>=0 ? o.cat : 'food',
+    nameKo: cleanStr(o.nameKo,60) || '내 장소',
+    nameZh: cleanStr(o.nameZh,90),
+    addrZh: cleanStr(o.addrZh,140),
+    lat: round6(lat), lng: round6(lng),
+    prec: cleanStr(o.prec,70) || '내가 지정한 위치',
+    mapsUrl: cleanStr(o.mapsUrl,300) || null,
+    hours: cleanStr(o.hours,60) || '확인 안 됨',
+    price: cleanStr(o.price,200) || '가격 미정',
+    sum: cleanStr(o.sum,400) || cleanStr(o.memo,400) || '내가 추가한 장소예요. 주소·가격은 방문 전에 지도나 후기로 확인하세요.',
+    tips: cleanStr(o.tips,300),
+    rev: [], img:'', imgCap:'',
+    rat:null, ratBasis:'내가 추가한 장소', ratWhy:'후기·평점은 직접 확인이 필요해요',
+    custom:true
+  };
+}
+function loadCustomPlaces(){
+  const raw = LS.get(CUSTOM_KEY);
+  if(!raw) return;
+  let arr;
+  try{ arr = JSON.parse(raw); }catch(e){ return; }
+  if(!Array.isArray(arr)) return;
+  arr.slice(0,300).forEach(o=>{
+    const cp = normalizeCustomPlace(o);
+    if(!cp) return;
+    if(PLACES.some(p=>p.id===cp.id)) return;
+    CUSTOM.push(cp); PLACES.push(cp);
+  });
+  PINS = buildPins();
+}
+function saveCustomPlaces(){
+  LS.set(CUSTOM_KEY, JSON.stringify(CUSTOM.map(p=>({
+    id:p.id, cat:p.cat, nameKo:p.nameKo, nameZh:p.nameZh, addrZh:p.addrZh,
+    lat:p.lat, lng:p.lng, prec:p.prec, hours:p.hours, price:p.price, sum:p.sum, tips:p.tips
+  }))));
+}
+function addCustomPlace(o, opts){
+  opts = opts || {};
+  const exists = o && o.id ? byId(o.id) : null;
+  if(exists) return exists;
+  const cp = normalizeCustomPlace(o);
+  if(!cp) return null;
+  CUSTOM.push(cp); PLACES.push(cp);
+  PINS = buildPins();
+  saveCustomPlaces();
+  if(!opts.silent){
+    afterPlanChange();
+    toast('「'+cp.nameKo+'」를 내 장소로 추가했어요 — 지도·목록·동선에 바로 나와요');
+  }
+  return cp;
+}
+function deleteCustomPlace(id){
+  const p = byId(id);
+  if(!p || !p.custom) return false;
+  CUSTOM = CUSTOM.filter(x=>x.id!==id);
+  const i = PLACES.findIndex(x=>x.id===id);
+  if(i>=0) PLACES.splice(i,1);
+  LS.set('fav_'+id,'0'); LS.del('pos_'+id); LS.del('day_'+id); LS.del('time_'+id); LS.del('memo_'+id);
+  PINS = buildPins();
+  saveCustomPlaces();
+  closeDetail();
+  afterPlanChange();
+  toast('내 장소를 목록에서 지웠어요');
+  return true;
+}
+
+/* ---------- 내 장소 추가 시트 ---------- */
+let placeDraft = null;
+function newPlaceDraft(){
+  return { nameKo:'', cat:'food', nameZh:'', addrZh:'', memo:'', price:'', lat:null, lng:null, link:'' };
+}
+function openPlaceSheet(prefill){
+  if(prefill) placeDraft = prefill;
+  if(!placeDraft) placeDraft = newPlaceDraft();
+  renderPlaceSheet();
+  $('#placeScrim').classList.add('on');
+  $('#placeSheet').classList.add('on');
+  document.body.style.overflow='hidden';
+}
+function closePlaceSheet(){
+  const s=$('#placeSheet'), c=$('#placeScrim');
+  if(s) s.classList.remove('on');
+  if(c) c.classList.remove('on');
+  const d=$('#sheet'), h=$('#hotelSheet');
+  if((!d || !d.classList.contains('on')) && (!h || !h.classList.contains('on'))) document.body.style.overflow='';
+}
+function placeDraftChanged(){
+  if(!placeDraft) return;
+  try{ LS.set('place_draft', JSON.stringify(placeDraft)); }catch(e){}
+}
+function renderPlaceSheet(){
+  const body = $('#placeBody'); if(!body) return;
+  const d = placeDraft || newPlaceDraft();
+  body.innerHTML='';
+
+  const nameLab = el('label','flabel','장소 이름 (한국어) ');
+  const star = el('b',null,'*'); nameLab.appendChild(star);
+  body.appendChild(nameLab);
+  const nameIn = document.createElement('input');
+  nameIn.className='hfield'; nameIn.id='pfName'; nameIn.maxLength=60;
+  nameIn.placeholder='예: 성게만두 집, 동관지에 도자기 가게';
+  nameIn.value = d.nameKo || '';
+  nameIn.oninput = ()=>{ d.nameKo = nameIn.value; placeDraftChanged(); updateGmSearch(); };
+  body.appendChild(nameIn);
+
+  body.appendChild(el('label','flabel','카테고리'));
+  const sel = document.createElement('select'); sel.className='hfield'; sel.id='pfCat';
+  CATS.forEach(c=>{ const o=document.createElement('option'); o.value=c.id; o.textContent=c.ko; sel.appendChild(o); });
+  sel.value = d.cat || 'food';
+  sel.onchange = ()=>{ d.cat = sel.value; placeDraftChanged(); };
+  body.appendChild(sel);
+
+  const posLab = el('label','flabel','위치 — ① 구글맵 링크 붙여넣기 또는 ② 지도에서 찍기 ');
+  posLab.appendChild(el('b',null,'*'));
+  body.appendChild(posLab);
+  const ta = document.createElement('textarea');
+  ta.className='hfield'; ta.id='pfLink';
+  ta.placeholder='https://www.google.com/maps/place/…/@38.92,121.64,17z…   또는   38.9226, 121.6439';
+  ta.value = d.link || '';
+  ta.oninput = ()=>{ d.link = ta.value; placeDraftChanged(); };
+  body.appendChild(ta);
+  const row = el('div','cmpacts');
+  const readBtn = el('button','btn accent','링크에서 좌표 읽기'); readBtn.type='button';
+  readBtn.onclick = ()=>{
+    const r = parseGmapCoords(ta.value);
+    const msg = $('#pfCoordMsg');
+    if(r.err){ if(msg){ msg.textContent = '⚠️ '+r.err; msg.style.color='var(--accent)'; } return; }
+    d.lat = r.lat; d.lng = r.lng; d.prec='구글맵 링크에서 읽은 좌표'; placeDraftChanged();
+    if(msg){ msg.textContent = '📍 '+Number(r.lat).toFixed(6)+', '+Number(r.lng).toFixed(6)+(inDalian(r.lat,r.lng)?'':'  · 대련 밖 좌표?')
+      + (/^https?:/.test(ta.value.trim()) ? '' : ''); msg.style.color='var(--teal)'; }
+    const gl = $('#pfGmLink'); if(gl && /^https?:\/\//.test(ta.value.trim())) gl.href = ta.value.trim();
+    renderPlaceCustomList();
+  };
+  row.appendChild(readBtn);
+  const pickBtn = el('button','btn','지도에서 위치 찍기'); pickBtn.type='button';
+  pickBtn.onclick = ()=>{ placeDraftChanged(); startPick('place'); };
+  row.appendChild(pickBtn);
+  const gm = document.createElement('a');
+  gm.className='btn'; gm.id='pfGmLink'; gm.target='_blank'; gm.rel='noopener noreferrer';
+  gm.href = 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Dalian');
+  gm.textContent='구글맵에서 찾기 ↗';
+  row.appendChild(gm);
+  body.appendChild(row);
+
+  const coordMsg = el('div','pickedTag'); coordMsg.id='pfCoordMsg';
+  coordMsg.textContent = (d.lat && d.lng)
+    ? '📍 '+Number(d.lat).toFixed(6)+', '+Number(d.lng).toFixed(6)+(d.prec? ' · '+d.prec : '')
+    : '위치를 아직 정하지 않았어요 (링크를 읽거나 지도에서 찍어 주세요)';
+  if(!(d.lat && d.lng)) coordMsg.style.color='var(--ink2)';
+  body.appendChild(coordMsg);
+
+  body.appendChild(el('label','flabel','선택 — 중국어 상호'));
+  const zhIn = document.createElement('input');
+  zhIn.className='hfield'; zhIn.id='pfZh'; zhIn.maxLength=90; zhIn.placeholder='예: 喜鼎海胆水饺';
+  zhIn.value = d.nameZh || '';
+  zhIn.oninput = ()=>{ d.nameZh = zhIn.value; placeDraftChanged(); };
+  body.appendChild(zhIn);
+
+  body.appendChild(el('label','flabel','선택 — 현지 주소'));
+  const adIn = document.createElement('input');
+  adIn.className='hfield'; adIn.id='pfAddr'; adIn.maxLength=140; adIn.placeholder='예: 辽宁省大连市中山区…';
+  adIn.value = d.addrZh || '';
+  adIn.oninput = ()=>{ d.addrZh = adIn.value; placeDraftChanged(); };
+  body.appendChild(adIn);
+
+  body.appendChild(el('label','flabel','선택 — 메모 / 예상 가격'));
+  const memTa = document.createElement('textarea');
+  memTa.className='hfield'; memTa.id='pfMemo'; memTa.maxLength=300;
+  memTa.placeholder='예: 친구 추천 · 2인 15,000원 정도 · 예약은 따종디엔핑';
+  memTa.value = d.memo || '';
+  memTa.oninput = ()=>{ d.memo = memTa.value; placeDraftChanged(); };
+  body.appendChild(memTa);
+
+  const saveRow = el('div','cmpacts');
+  const saveBtn = el('button','btn accent','내 장소로 저장'); saveBtn.type='button'; saveBtn.id='pfSave';
+  saveBtn.onclick = savePlaceFromDraft;
+  saveRow.appendChild(saveBtn);
+  const cancel = el('button','btn','닫기'); cancel.type='button'; cancel.onclick = closePlaceSheet;
+  saveRow.appendChild(cancel);
+  body.appendChild(saveRow);
+
+  const promptA = document.createElement('a');
+  promptA.className='promptlink';
+  promptA.href = 'prompt:대련! 여행 미니맵 "내 장소 추가"에 적어 둔 곳을 찾아서 추가해 줘';
+  promptA.textContent = '찾기 어려우면 호잇한테 서칭 요청하기 →';
+  body.appendChild(promptA);
+  body.appendChild(el('div','cmpnote','지금 적은 내용은 임시로 저장돼서, 이 버튼으로 호잇에게 보내면 호잇이 이어서 찾아 줄 수 있어요.'));
+
+  body.appendChild(el('label','flabel','내가 추가한 장소'));
+  const cl = el('div'); cl.id='placeCustomList';
+  body.appendChild(cl);
+  renderPlaceCustomList();
+}
+function updateGmSearch(){
+  const d = placeDraft; const a = $('#pfGmLink');
+  if(!d || !a) return;
+  const q = (d.nameZh || d.nameKo || 'Dalian')+' Dalian';
+  a.href = 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+}
+function renderPlaceCustomList(){
+  const box = $('#placeCustomList'); if(!box) return;
+  box.innerHTML='';
+  if(!CUSTOM.length){ box.appendChild(el('div','cmpnote','아직 추가한 장소가 없어요.')); return; }
+  CUSTOM.forEach(p=>{
+    const r = el('div','placeRow');
+    const nm = el('div','pname');
+    nm.appendChild(el('b',null,p.nameKo));
+    nm.appendChild(el('i',null,(catOf(p.cat)?catOf(p.cat).ko:'')+' · '+Number(p.lat).toFixed(4)+', '+Number(p.lng).toFixed(4)));
+    r.appendChild(nm);
+    const go = el('button',null,'보기'); go.type='button';
+    go.onclick = ()=>{ closePlaceSheet(); openDetail(p.id); };
+    r.appendChild(go);
+    const del = el('button','del','삭제'); del.type='button';
+    del.onclick = ()=>{
+      del.textContent = '정말 삭제?';
+      del.onclick = ()=> deleteCustomPlace(p.id);
+    };
+    r.appendChild(del);
+    box.appendChild(r);
+  });
+}
+function savePlaceFromDraft(){
+  const d = placeDraft || {};
+  const msg = $('#pfCoordMsg');
+  const name = cleanStr(d.nameKo,60);
+  if(!name){ if(msg){ msg.textContent='장소 이름을 먼저 적어 주세요'; msg.style.color='var(--accent)'; } return null; }
+  if(!d.lat || !d.lng){
+    if(msg){ msg.textContent='위치가 필요해요 — 구글맵 링크를 읽거나 지도에서 찍어 주세요'; msg.style.color='var(--accent)'; }
+    return null;
+  }
+  const cp = addCustomPlace({
+    nameKo:name, cat:d.cat, nameZh:d.nameZh, addrZh:d.addrZh,
+    lat:d.lat, lng:d.lng, prec:d.prec || '구글맵 링크로 지정',
+    price:d.price, sum:d.memo, tips:'', mapsUrl:d.link
+  }, {silent:true});
+  if(!cp){ if(msg){ msg.textContent='저장하지 못했어요 — 좌표를 확인해 주세요'; msg.style.color='var(--accent)'; } return null; }
+  placeDraft = null;
+  LS.del('place_draft');
+  closePlaceSheet();
+  afterPlanChange();
+  toast('「'+cp.nameKo+'」를 내 장소로 추가했어요 — 지도·목록·동선에 바로 나와요');
+  openDetail(cp.id);
+  return cp;
+}
+
+/* =========================================================
+   동선 공유 링크 (#route=...) — UTF-8 안전 base64url
+   ========================================================= */
+const PUBLIC_BASE_URL = 'https://neogulmen.github.io/dalian-travel-map/';
+/* 배포된 웹(GitHub Pages)에서는 앱 전용 임베드 지도 경로가 없어 링크로 대신한다 */
+const IS_PUBLIC_WEB = (typeof location!=='undefined') && /github\.io$/i.test(String(location.hostname||''));
+const B64C = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const DAY_LIST = ['', '12/21','12/22','12/23'];
+
+function utf8Bytes(str){
+  const s = String(str), out=[];
+  for(let i=0;i<s.length;i++){
+    let c = s.charCodeAt(i);
+    if(c>=0xD800 && c<=0xDBFF && i+1<s.length){
+      const c2 = s.charCodeAt(i+1);
+      if(c2>=0xDC00 && c2<=0xDFFF){ c = 0x10000 + ((c-0xD800)<<10) + (c2-0xDC00); i++; }
+    }
+    if(c<0x80) out.push(c);
+    else if(c<0x800) out.push(0xC0|(c>>6), 0x80|(c&63));
+    else if(c<0x10000) out.push(0xE0|(c>>12), 0x80|((c>>6)&63), 0x80|(c&63));
+    else out.push(0xF0|(c>>18), 0x80|((c>>12)&63), 0x80|((c>>6)&63), 0x80|(c&63));
+  }
+  return out;
+}
+function utf8String(bytes){
+  let out='', i=0;
+  while(i<bytes.length){
+    const b = bytes[i];
+    let cp = 0, extra = 0;
+    if(b<0x80){ cp=b; }
+    else if((b&0xE0)===0xC0){ cp=b&0x1F; extra=1; }
+    else if((b&0xF0)===0xE0){ cp=b&0x0F; extra=2; }
+    else if((b&0xF8)===0xF0){ cp=b&0x07; extra=3; }
+    else { out += '\uFFFD'; i++; continue; }
+    if(i+extra>=bytes.length){ out += '\uFFFD'; break; }
+    let ok=true;
+    for(let k=1;k<=extra;k++){
+      const bb=bytes[i+k];
+      if((bb&0xC0)!==0x80){ ok=false; break; }
+      cp = (cp<<6) | (bb&0x3F);
+    }
+    if(!ok){ out += '\uFFFD'; i++; continue; }
+    if(cp>0xFFFF){
+      cp -= 0x10000;
+      out += String.fromCharCode(0xD800 + (cp>>10), 0xDC00 + (cp&0x3FF));
+    } else out += String.fromCharCode(cp);
+    i += extra+1;
+  }
+  return out;
+}
+function b64urlEncode(str){
+  const b = utf8Bytes(str), n = b.length;
+  let out = '';
+  for(let i=0;i<n;i+=3){
+    const b0=b[i], b1=(i+1<n)?b[i+1]:0, b2=(i+2<n)?b[i+2]:0;
+    out += B64C[b0>>2] + B64C[((b0&3)<<4)|(b1>>4)];
+    if(i+1<n) out += B64C[((b1&15)<<2)|(b2>>6)];
+    if(i+2<n) out += B64C[b2&63];
+  }
+  return out;
+}
+function b64urlDecode(s){
+  const clean = String(s==null?'':s).replace(/\s+/g,'').replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const bytes=[]; let buf=0, bits=0;
+  for(let i=0;i<clean.length;i++){
+    const v = B64C.indexOf(clean.charAt(i));
+    if(v<0) throw new Error('bad base64');
+    buf = (buf<<6) | v; bits += 6;
+    if(bits>=8){ bits -= 8; bytes.push((buf >> bits) & 0xFF); }
+  }
+  return utf8String(bytes);
+}
+
+function dayToIdx(d){ const i = DAY_LIST.indexOf(d); return i<0 ? 0 : i; }
+function buildRoutePayload(nick){
+  const rows = planRows();
+  const items = rows.map(r=>[
+    r.p.id, cleanStr(r.p.nameKo,60), r.p.lat?round6(r.p.lat):0, r.p.lng?round6(r.p.lng):0, r.p.cat,
+    dayToIdx(r.day), r.time || '', cleanStr(r.memo,300)
+  ]);
+  const am = $('#allMemo');
+  return {
+    v:1,
+    by: cleanStr(nick,20),
+    h: { n: cleanStr(HOTEL.nameKo,60), z: cleanStr(HOTEL.nameZh,90), a: round6(HOTEL.lat), o: round6(HOTEL.lng) },
+    p: items,
+    m: cleanStr(am ? am.value : '', 2000)
+  };
+}
+const ROUTE_CATS = ['food','cafe','makeup','hair','nail','spa','massage','gift'];
+function decodeRouteCode(code){
+  let obj;
+  try{
+    let c = String(code||'');
+    try{ c = decodeURIComponent(c); }catch(e){}
+    obj = JSON.parse(b64urlDecode(c));
+  }catch(e){ return null; }
+  if(!obj || obj.v!==1 || !Array.isArray(obj.p)) return null;
+  const items = [];
+  obj.p.slice(0,80).forEach(a=>{
+    if(!Array.isArray(a) || !a.length) return;
+    const id = cleanStr(a[0],40); if(!id) return;
+    const lat = Number(a[2]), lng = Number(a[3]);
+    const cat = ROUTE_CATS.indexOf(a[4])>=0 ? a[4] : 'food';
+    const d = Number(a[5]);
+    const time = String(a[6]==null?'':a[6]);
+    items.push({
+      id: id,
+      nameKo: cleanStr(a[1],60) || id,
+      lat: numOk(lat,90) ? round6(lat) : null,
+      lng: numOk(lng,180) ? round6(lng) : null,
+      cat: cat,
+      day: DAY_LIST[d] || '',
+      time: /^([01]?\d|2[0-3]):[0-5]\d$/.test(time) ? time : '',
+      memo: cleanStr(a[7],300)
+    });
+  });
+  const h = obj.h || {};
+  return {
+    by: cleanStr(obj.by,20) || '친구',
+    hotel: { nameKo: cleanStr(h.n,60) || '친구의 숙소', nameZh: cleanStr(h.z,90),
+             lat: numOk(h.a,90) ? round6(h.a) : null, lng: numOk(h.o,180) ? round6(h.o) : null },
+    items: items,
+    memo: cleanStr(obj.m,3000)
+  };
+}
+function parseRouteHash(hash){
+  if(!hash) return null;
+  const m = /[#&]route=([^&]+)/.exec(String(hash));
+  if(!m) return null;
+  return decodeRouteCode(m[1]);
+}
+function routeShareUrl(nick){
+  return PUBLIC_BASE_URL + '#route=' + b64urlEncode(JSON.stringify(buildRoutePayload(nick)));
+}
+function makeRouteLink(){
+  const rows = planRows();
+  if(!rows.length){ toast('먼저 ♡로 동선에 담을 곳을 골라 주세요'); return null; }
+  const nickEl = $('#nickInput');
+  const nick = cleanStr(nickEl ? nickEl.value : '', 20);
+  LS.set('nick', nick);
+  let url;
+  try{ url = routeShareUrl(nick); }catch(e){ toast('링크를 만들지 못했어요'); return null; }
+  const out = $('#routeLinkOut'), txt = $('#routeLinkText'), meta = $('#routeLinkMeta'), open = $('#openRouteLink');
+  if(txt) txt.value = url;
+  if(out) out.classList.remove('hidden');
+  if(meta) meta.textContent = rows.length+'곳 · '+(nick? nick+' 님의 동선' : '이름 없이 보내기')+' · 링크 '+url.length+'자';
+  if(open) open.href = url;
+  return url;
+}
+function copyRouteLink(){
+  const txt = $('#routeLinkText');
+  const url = txt ? String(txt.value||'') : '';
+  if(!url) return;
+  const done = ()=>toast('공유 링크를 복사했어요 — 친구에게 붙여넣기');
+  try{
+    const cb = navigator.clipboard;
+    if(cb && cb.writeText){
+      const pr = cb.writeText(url);
+      if(pr && typeof pr.then === 'function'){ pr.then(done).catch(()=>copyText(url,'링크를 길게 눌러 전체 선택 → 복사하세요')); return; }
+      done(); return;
+    }
+  }catch(e){}
+  copyText(url, '링크를 길게 눌러 전체 선택 → 복사하세요');
+}
+
+/* ---------- 친구 동선 도착 ---------- */
+function loadIncomingFromHash(){
+  let h='';
+  try{ h = (typeof location!=='undefined' && location.hash) || ''; }catch(e){}
+  if(!h || h.indexOf('route=')<0) return false;
+  const inc = parseRouteHash(h);
+  if(!inc){ toast('공유 링크를 읽지 못했어요 — 링크가 잘렸는지 확인해 주세요'); return false; }
+  state.incoming = inc;
+  state.cmpFilter = 'all';
+  renderFriendBanner(); renderFriendSection();
+  toast(inc.by+' 님이 보낸 동선이 도착했어요');
+  return true;
+}
+function dismissIncoming(){
+  state.incoming = null; state.undoSnap = null;
+  renderFriendBanner(); renderFriendSection();
+  try{ history.replaceState(null, '', location.pathname + (location.search||'')); }catch(e){}
+}
+function renderFriendBanner(){
+  const box=$('#friendBanner'); if(!box) return;
+  box.innerHTML='';
+  const inc = state.incoming;
+  if(!inc){ box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  const t = el('div','fb-text');
+  t.appendChild(el('b',null,'🎈 '+(inc.by||'친구')+' 님이 보낸 동선 도착!'));
+  t.appendChild(el('span',null, inc.items.length+'곳 · 숙소 '+(inc.hotel.nameKo||'—')));
+  box.appendChild(t);
+  const go = el('button','btn accent','내 동선과 비교'); go.type='button';
+  go.onclick = ()=>{ switchTab('plan'); const s=$('#friendSection'); if(s && s.scrollIntoView) s.scrollIntoView({behavior:'smooth',block:'start'}); };
+  box.appendChild(go);
+  const x = el('button','btn','닫기'); x.type='button'; x.onclick = dismissIncoming;
+  box.appendChild(x);
+}
+function snapshotPlan(){
+  const snap = { allmemo: LS.get('allmemo')||'', items: [] };
+  PLACES.forEach(p=>{
+    if(isFav(p.id)) snap.items.push({
+      id:p.id, pos:LS.get('pos_'+p.id)||'', day:LS.get('day_'+p.id)||'',
+      time:LS.get('time_'+p.id)||'', memo:LS.get('memo_'+p.id)||''
+    });
+  });
+  return snap;
+}
+function afterPlanChange(){
+  renderList(); renderPlan(); renderMap(); updatePlanBadge();
+}
+function restorePlan(snap){
+  if(!snap) return;
+  const keep = {};
+  snap.items.forEach(it=>{ keep[it.id]=1; });
+  PLACES.forEach(p=>{
+    if(!keep[p.id] && isFav(p.id)){ LS.set('fav_'+p.id,'0'); LS.del('pos_'+p.id); }
+  });
+  snap.items.forEach(it=>{
+    LS.set('fav_'+it.id,'1');
+    LS.set('pos_'+it.id, it.pos||'');
+    LS.set('day_'+it.id, it.day||'');
+    LS.set('time_'+it.id, it.time||'');
+    LS.set('memo_'+it.id, it.memo||'');
+  });
+  LS.set('allmemo', snap.allmemo||'');
+  const am=$('#allMemo'); if(am) am.value = snap.allmemo||'';
+  state.undoSnap = null;
+  afterPlanChange();
+}
+function importFriendAddOnly(){
+  const inc = state.incoming; if(!inc) return;
+  const snap = snapshotPlan();
+  let maxPos = 0;
+  PLACES.forEach(p=>{ if(isFav(p.id)){ const v=parseInt(LS.get('pos_'+p.id),10)||0; if(v>maxPos) maxPos=v; } });
+  let added=0, kept=0, skipped=0, made=0;
+  inc.items.forEach(it=>{
+    let p = byId(it.id);
+    if(!p && it.lat && it.lng){
+      p = addCustomPlace({ id:it.id, nameKo:it.nameKo, cat:it.cat, lat:it.lat, lng:it.lng,
+        prec:'친구 동선 공유 링크', sum:'친구가 보낸 동선에서 가져온 장소예요.' }, {silent:true});
+      if(p) made++;
+    }
+    if(!p){ skipped++; return; }
+    if(isFav(p.id)){ kept++; return; }
+    maxPos++;
+    LS.set('fav_'+p.id,'1'); LS.set('pos_'+p.id,String(maxPos));
+    LS.set('day_'+p.id, it.day||''); LS.set('time_'+p.id, it.time||''); LS.set('memo_'+p.id, it.memo||'');
+    added++;
+  });
+  if(added) state.undoSnap = snap;
+  afterPlanChange();
+  toast(added+'곳을 내 동선에 추가했어요'+(made?' (친구가 만든 장소 '+made+'곳도 내 목록에 담았어요)':'')+(kept?' · 이미 있던 '+kept+'곳은 그대로':'')+(skipped?' · 위치가 없어 '+skipped+'곳은 건너뜀':''));
+}
+function importFriendOverwrite(){
+  const inc = state.incoming; if(!inc) return;
+  const snap = snapshotPlan();
+  const first = {};
+  inc.items.forEach(it=>{ if(!first[it.id]) first[it.id]=it; });
+  PLACES.forEach(p=>{
+    if(isFav(p.id) && !first[p.id]){ LS.set('fav_'+p.id,'0'); LS.del('pos_'+p.id); }
+  });
+  let n=0, skipped=0, made=0;
+  inc.items.forEach(it=>{
+    let p = byId(it.id);
+    if(!p && it.lat && it.lng){
+      p = addCustomPlace({ id:it.id, nameKo:it.nameKo, cat:it.cat, lat:it.lat, lng:it.lng,
+        prec:'친구 동선 공유 링크', sum:'친구가 보낸 동선에서 가져온 장소예요.' }, {silent:true});
+      if(p) made++;
+    }
+    if(!p){ skipped++; return; }
+    if(first[it.id]!==it) return;
+    n++;
+    LS.set('fav_'+p.id,'1'); LS.set('pos_'+p.id,String(n));
+    LS.set('day_'+p.id, it.day||''); LS.set('time_'+p.id, it.time||''); LS.set('memo_'+p.id, it.memo||'');
+  });
+  LS.set('allmemo', inc.memo||'');
+  const am=$('#allMemo'); if(am) am.value = inc.memo||'';
+  state.undoSnap = snap;
+  afterPlanChange();
+  toast('친구 동선 '+n+'곳으로 바꿨어요'+(made?' (친구가 만든 장소 '+made+'곳도 담았어요)':'')+(skipped?' · 위치가 없어 '+skipped+'곳은 건너뜀':''));
+}
+function askOverwrite(btn){
+  const wrap = btn && btn.parentNode; if(!wrap) return;
+  const inc = state.incoming; if(!inc) return;
+  wrap.innerHTML='';
+  wrap.appendChild(el('div','cmpnote',
+    '내 동선 '+planRows().length+'곳을 친구 동선 '+inc.items.length+'곳으로 바꿉니다. 지금 순서·날짜·시간·메모가 덮어써져요. 숙소는 그대로 둡니다.'));
+  const ok = el('button','btn accent','정말 덮어쓰기'); ok.type='button'; ok.onclick = importFriendOverwrite;
+  const no = el('button','btn','취소'); no.type='button'; no.onclick = ()=>renderFriendSection();
+  wrap.appendChild(ok); wrap.appendChild(no);
+}
+function renderFriendSection(){
+  const box=$('#friendSection'); if(!box) return;
+  box.innerHTML='';
+  const inc = state.incoming;
+  if(!inc){ box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+
+  const mine = planRows();
+  const h = el('h3');
+  h.appendChild(document.createTextNode('🎈 '));
+  h.appendChild(el('b',null,(inc.by||'친구')+' 님이 보낸 동선'));
+  box.appendChild(h);
+
+  const who = el('div','who');
+  who.appendChild(document.createTextNode('친구 '+inc.items.length+'곳 · 숙소 '+(inc.hotel.nameKo||'—')));
+  who.appendChild(document.createElement('br'));
+  who.appendChild(document.createTextNode('내 동선 '+mine.length+'곳 · 숙소 '+HOTEL.nameKo));
+  box.appendChild(who);
+  if(inc.memo){
+    const m = el('div','who');
+    m.appendChild(el('b',null,'친구 전체 메모: '));
+    m.appendChild(document.createTextNode(inc.memo));
+    box.appendChild(m);
+  }
+  if(inc.hotel.lat && inc.hotel.nameKo !== HOTEL.nameKo){
+    const nh = el('div','cmpnote');
+    nh.appendChild(document.createTextNode('숙소가 달라요 — 친구는 "'+inc.hotel.nameKo+'". '));
+    const hb = el('button','btn','친구 숙소로 바꾸기'); hb.type='button';
+    hb.style.fontSize='11.5px'; hb.style.padding='5px 10px'; hb.style.marginLeft='4px';
+    hb.onclick = ()=> applyHotel({ nameKo:inc.hotel.nameKo, nameZh:inc.hotel.nameZh||'', addrZh:'',
+      note:'친구 동선에서 가져온 숙소', lat:inc.hotel.lat, lng:inc.hotel.lng, prec:'친구 동선 공유 링크의 좌표' });
+    nh.appendChild(hb);
+    box.appendChild(nh);
+  }
+
+  const myById = {}; mine.forEach(r=>{ myById[r.p.id]=r; });
+  const frById = {}, frIdx = {}, order = [];
+  inc.items.forEach((it,i)=>{ if(frById[it.id]) return; frById[it.id]=it; frIdx[it.id]=i; });
+  mine.forEach(r=>{ if(order.indexOf(r.p.id)<0) order.push(r.p.id); });
+  inc.items.forEach(it=>{ if(order.indexOf(it.id)<0) order.push(it.id); });
+
+  let both=0, onlyMine=0, onlyFriend=0, diffN=0;
+  const rows = order.map(id=>{
+    const m = myById[id] || null;
+    const f = frById[id] || null;
+    const p = (m && m.p) || byId(id) || null;
+    const name = p ? p.nameKo : (f ? f.nameKo : id);
+    const tags = [];
+    if(p && p.nameZh) tags.push(p.nameZh);
+    if(m && f){
+      both++;
+      if((m.day||'') !== (f.day||'')) tags.push('날짜 '+(m.day||'미정')+'→'+(f.day||'미정'));
+      if((m.time||'') !== (f.time||'')) tags.push('시간 '+(m.time||'미정')+'→'+(f.time||'미정'));
+      if((m.memo||'') !== (f.memo||'')) tags.push('메모 다름');
+      if((m.idx||0) !== (frIdx[id]||0)) tags.push('순서 다름');
+      if(tags.filter(t=>t!==(p&&p.nameZh)).length) diffN++;
+    } else if(m){ onlyMine++; }
+    else { onlyFriend++; }
+    return { id:id, name:name, zh:(p&&p.nameZh)||'', m:m, f:f, tags:tags, status:(m&&f)?'both':(m?'mine':'friend') };
+  });
+
+  const sum = el('div','cmpsum');
+  sum.appendChild(el('span','both','겹치는 곳 '+both));
+  sum.appendChild(el('span', onlyMine?'diff':'', '내 동선에만 '+onlyMine));
+  sum.appendChild(el('span', onlyFriend?'diff':'', '친구 동선에만 '+onlyFriend));
+  sum.appendChild(el('span', diffN?'diff':'', '내용이 다른 곳 '+diffN));
+  box.appendChild(sum);
+
+  const filt = el('div','cmpfilter');
+  [['all','전체 보기'],['diff','차이만 보기'],['both','겹치는 곳만']].forEach(pair=>{
+    const b = el('button', state.cmpFilter===pair[0] ? 'on' : '', pair[1]);
+    b.type='button';
+    b.onclick = ()=>{ state.cmpFilter = pair[0]; renderFriendSection(); };
+    filt.appendChild(b);
+  });
+  box.appendChild(filt);
+
+  const shown = rows.filter(r=>{
+    if(state.cmpFilter==='both') return r.status==='both';
+    if(state.cmpFilter==='diff') return r.status!=='both' || r.tags.filter(t=>t!==(r.zh||'')).length>0;
+    return true;
+  });
+  const listWrap = el('div','cmprows');
+  if(!shown.length) listWrap.appendChild(el('div','cmpnote','이 조건에 해당하는 곳이 없어요.'));
+  shown.forEach(r=>{
+    const row = el('div','cmprow '+r.status);
+    const head = el('div','cmphead');
+    const no = (r.m && r.m.idx!=null) ? String(r.m.idx+1) : '·';
+    head.appendChild(el('span','cmpno',no));
+    head.appendChild(el('b',null,r.name));
+    head.appendChild(el('span','cmpchip '+r.status, r.status==='both'?'겹침':(r.status==='mine'?'내 것만':'친구 것만')));
+    row.appendChild(head);
+
+    const sides = el('div','cmpsides');
+    const sm = el('div','cmpside'+(r.m?'':' none'));
+    sm.appendChild(el('span','k','내 동선'));
+    sm.appendChild(document.createTextNode(r.m
+      ? ((r.m.day||'날짜 미정')+' '+(r.m.time||'시간 미정')+' · '+(r.m.idx+1)+'번'+(r.m.memo?' · '+r.m.memo:''))
+      : '없음'));
+    sides.appendChild(sm);
+    const sf = el('div','cmpside'+(r.f?'':' none'));
+    sf.appendChild(el('span','k','친구 동선'));
+    sf.appendChild(document.createTextNode(r.f
+      ? ((r.f.day||'날짜 미정')+' '+(r.f.time||'시간 미정')+' · '+(frIdx[r.id]+1)+'번'+(r.f.memo?' · '+r.f.memo:''))
+      : '없음'));
+    sides.appendChild(sf);
+    row.appendChild(sides);
+
+    const onlyTags = r.tags.filter(t=>t!==(r.zh||''));
+    if(onlyTags.length){
+      const tg = el('div','cmptags');
+      onlyTags.forEach(t=>tg.appendChild(el('span',null,t)));
+      row.appendChild(tg);
+    }
+    listWrap.appendChild(row);
+  });
+  box.appendChild(listWrap);
+
+  const acts = el('div','cmpacts');
+  const addBtn = el('button','btn accent','친구 동선 중 내 목록에 없는 곳만 추가'); addBtn.type='button';
+  addBtn.onclick = importFriendAddOnly;
+  acts.appendChild(addBtn);
+  const owBtn = el('button','btn','친구 동선을 내 동선으로 가져오기(덮어쓰기)'); owBtn.type='button';
+  owBtn.onclick = ()=> askOverwrite(owBtn);
+  acts.appendChild(owBtn);
+  box.appendChild(acts);
+
+  if(state.undoSnap){
+    const undo = el('div','cmpnote');
+    undo.appendChild(document.createTextNode('방금 가져온 동선을 되돌릴 수 있어요. '));
+    const ub = el('button','btn','되돌리기'); ub.type='button';
+    ub.style.fontSize='11.5px'; ub.style.padding='5px 10px';
+    ub.onclick = ()=> restorePlan(state.undoSnap);
+    undo.appendChild(ub);
+    box.appendChild(undo);
+  }
+  box.appendChild(el('div','cmpnote','친구가 보낸 내용은 링크에 담긴 글자 그대로만 화면에 그립니다. 순서·날짜·시간·메모가 다르면 위에 표시되고, 겹치는 곳은 초록 테두리로 표시돼요.'));
+}
+
+/* =========================================================
+   INIT
+   ========================================================= */
+function init(){
+  /* 내가 추가한 장소 · 저장된 커스텀 숙소 불러오기 (기본값보다 먼저) */
+  loadCustomPlaces();
+  const savedHotel = hotelFromSaved();
+  if(savedHotel) HOTEL = savedHotel;
+  updateAnchor();
+
+  renderChips();
+  renderMap();
+  renderList();
+  renderPlan();
+  updatePlanBadge();
+
+  $('#favOnly').onclick = e=>{
+    state.favOnly = !state.favOnly;
+    e.currentTarget.classList.toggle('on', state.favOnly);
+    renderList();
+  };
+  $('#tabList').onclick = ()=>switchTab('list');
+  $('#tabPlan').onclick = ()=>switchTab('plan');
+
+  document.querySelectorAll('#mapbtns button').forEach(b=>{
+    b.onclick = ()=>setMapView(b.dataset.view);
+  });
+  const zin=$('#mZoomIn'), zout=$('#mZoomOut'), mfit=$('#mFit');
+  if(zin) zin.onclick = ()=>zoomBy(1.4);
+  if(zout) zout.onclick = ()=>zoomBy(1/1.4);
+  if(mfit) mfit.onclick = ()=>setMapView('fit');
+
+  let _rt=null;
+  window.addEventListener('resize', ()=>{
+    clearTimeout(_rt);
+    _rt = setTimeout(()=>{ renderMap(); renderPlanMap(); }, 180);
+  });
+
+  const anchor = $('#anchorCard');
+  if(anchor){ anchor.onclick = ()=>openDetail('hotel'); }
+  const hc = $('#hotelChange');
+  if(hc) hc.onclick = e=>{ e.stopPropagation(); openHotelSheet(); };
+  const hclose = $('#hotelClose'); if(hclose) hclose.onclick = closeHotelSheet;
+  const hscrim = $('#hotelScrim'); if(hscrim) hscrim.onclick = closeHotelSheet;
+  const ap1 = $('#addPlaceBtn'); if(ap1) ap1.onclick = ()=> openPlaceSheet();
+  const ap2 = $('#addPlaceBtn2'); if(ap2) ap2.onclick = ()=> openPlaceSheet();
+  const pcl = $('#placeClose'); if(pcl) pcl.onclick = closePlaceSheet;
+  const psc = $('#placeScrim'); if(psc) psc.onclick = closePlaceSheet;
+  const mapSvg = $('#map'); if(mapSvg) mapSvg.addEventListener('click', onMapTap);
+  const nick = $('#nickInput'); if(nick) nick.value = LS.get('nick')||'';
+  const mk = $('#makeRouteLink'); if(mk) mk.onclick = makeRouteLink;
+  const cp = $('#copyRouteLink'); if(cp) cp.onclick = copyRouteLink;
+  $('#dClose').onclick = closeDetail;
+  $('#copyClose').onclick = closeCopy;
+  $('#copyscrim').onclick = closeCopy;
+  $('#scrim').onclick = closeDetail;
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeDetail(); });
+
+  $('#sortTime').onclick = sortByTime;
+  $('#clearAll').onclick = ()=>{
+    PLACES.filter(p=>isFav(p.id)).forEach(p=>{ LS.set('fav_'+p.id,'0'); LS.del('pos_'+p.id); LS.del('day_'+p.id); LS.del('time_'+p.id); });
+    renderList(); renderPlan(); renderMap(); updatePlanBadge(); toast('동선을 비웠어요 (메모는 남겨뒀어요)');
+  };
+
+  const allMemo = $('#allMemo');
+  allMemo.value = LS.get('allmemo')||'';
+  allMemo.oninput = ()=>{ LS.set('allmemo', allMemo.value); };
+
+  $('#copyText').onclick = ()=>copyText(buildText('full'),'동선 텍스트를 복사했어요 — 카톡에 붙여넣기');
+  $('#copyCard').onclick = ()=>copyText(buildText('card'),'공유용 카드를 복사했어요');
+  $('#dlTxt').onclick = ()=>download('대련-동선.txt', buildText('full'), 'text/plain;charset=utf-8');
+  $('#dlHtml').onclick = ()=>{
+    const rows = planRows();
+    const body = rows.map(r=>{
+      const prev = (r.idx===0) ? HOTEL : rows[r.idx-1].p;
+      const est = legEstimate(prev, r.p);
+      const legTxt = est ? '<br><span>↳ 이동: 도보 약 '+est.walk+'분 / 차 약 '+est.taxi+'분 (약 '+fmtDist(est.d)+')</span>' : '<br><span>↳ 이동: 위치 미확인 — 이동시간 계산 불가</span>';
+      return `<li><b>${escapeHtml((r.day||'미정')+' '+(r.time||''))}</b> — ${escapeHtml(r.p.nameKo)}<br><span>${escapeHtml(r.p.nameZh)}</span><br><span>${escapeHtml(r.p.addrZh)}</span>${legTxt}${r.memo?'<br><em>메모: '+escapeHtml(r.memo)+'</em>':''}</li>`;
+    }).join('');
+    const html = `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>대련 동선</title>
+<style>body{font-family:-apple-system,Pretendard,sans-serif;max-width:640px;margin:0 auto;padding:24px;line-height:1.6;color:#1d2930;background:#F7F1E5}h1{font-size:22px}li{margin-bottom:12px}span{font-size:13px;color:#5c6b72}em{font-size:13px;color:#BE4E2A}</style></head>
+<body><h1>대련 2박3일 · 내 동선</h1><p>12/21–23 · 숙소 아투어 S 호텔 다롄 중산광장</p><ol>${body}</ol><p>${escapeHtml($('#allMemo').value.trim())}</p></body></html>`;
+    download('대련-동선.html', html, 'text/html;charset=utf-8');
+  };
+
+  $('#notes').innerHTML = notesHtml();
+  $('#notesInline').innerHTML = notesHtml();
+
+  /* 친구가 보낸 동선(#route=...) */
+  loadIncomingFromHash();
+  window.addEventListener('hashchange', ()=>{ if(!loadIncomingFromHash()){ state.incoming=null; state.undoSnap=null; renderFriendBanner(); renderFriendSection(); } });
+
+  // keep plan fresh if storage changed elsewhere
+  window.addEventListener('storage', ()=>{ renderList(); renderPlan(); renderMap(); updatePlanBadge(); });
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function switchTab(t){
+  state.tab=t;
+  $('#tabList').classList.toggle('on', t==='list');
+  $('#tabPlan').classList.toggle('on', t==='plan');
+  $('#listSection').classList.toggle('hidden', t!=='list');
+  $('#notesInline').classList.toggle('hidden', t!=='list');
+  $('#planSection').classList.toggle('hidden', t!=='plan');
+  if(t==='plan') renderPlan();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
