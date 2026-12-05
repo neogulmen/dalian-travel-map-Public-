@@ -3875,11 +3875,14 @@ function initTripUI(){
     syncDays(); pruneDays();
     renderPlan(); renderPlanMap(); renderMap();
   };
-  st.onchange = ()=>{
+  const applyStart = ()=>{
     const v = st.value || '';
     if(/^\d{4}-\d{2}-\d{2}$/.test(v)) LS.set('trip_start', v); else LS.del('trip_start');
     updateTripHint(); renderPlan();
   };
+  st.onchange = applyStart;
+  st.oninput = applyStart;
+  st.onblur = applyStart;
   if(cl) cl.onclick = ()=>{
     LS.del('trip_start'); st.value='';
     updateTripHint(); renderPlan();
