@@ -336,7 +336,9 @@ svg.map{display:block; background:
 .revlist a span{color:var(--ink2); font-size:11px; display:block; margin-top:2px}
 .mapframe{margin-top:10px; border-radius:12px; overflow:hidden; border:1px solid var(--line); background:var(--paper2)}
 .mapframe iframe{width:100%; height:220px; border:0; display:block}
-.sheet .floating{display:flex; gap:8px; margin-top:16px}
+.sheet .floating{display:flex; gap:8px; margin-top:16px; flex-wrap:wrap}
+.sheet .floating .btn{flex:0 0 auto}
+.sheet .floating .note{flex:1 1 100%; margin-top:2px}
 
 
 .copyscrim{position:fixed; inset:0; background:rgba(17,35,25,.4); opacity:0; pointer-events:none; transition:.2s; z-index:71}
@@ -592,7 +594,7 @@ a.btn,a.pill,a.mini{display:inline-flex; align-items:center; gap:4px}
 
 /* 고덕지도 바로 열기 */
 .maplinks2{display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:8px}
-.maplinks2 a{font-size:12.5px}
+.maplinks2 a{font-size:12.5px; line-height:1.5}
 .pill.amap,.mini.amap{background:var(--bamboo-soft); border-color:#CFE5D7; color:var(--bamboo-deep)}
 </style>
 </head>
@@ -764,7 +766,6 @@ a.btn,a.pill,a.mini{display:inline-flex; align-items:center; gap:4px}
     <div class="budget" id="budgetCard">
       <div class="bhead">
         <b>여행 가계부 · N빵</b>
-        <span class="bsub">카드의 지출 칸에 적으면 바로 합산</span>
         <span class="bparty"><label for="partySel">인원</label><select id="partySel" aria-label="함께 가는 인원"></select></span>
       </div>
       <div class="btotal">
@@ -772,7 +773,7 @@ a.btn,a.pill,a.mini{display:inline-flex; align-items:center; gap:4px}
         <div class="bnum per"><span>1인당</span><b id="bPerCny">¥0</b><em id="bPerKrw">—</em></div>
       </div>
       <div class="bdays" id="bDays"></div>
-      <p class="bnote" id="bHint">1위안 ≈ 197.5원 · <b>이 기기에만</b> 저장되고 공유 링크에는 들어가지 않아요.</p>
+      <p class="bnote" id="bHint">카드의 지출 칸에 위안으로 적으면 바로 합산돼요 · 1위안 ≈ 197.5원 · <b>이 기기에만</b> 저장되고 공유 링크에는 들어가지 않아요.</p>
     </div>
     <div class="planhead">
       <span class="cnt" id="planStat"></span>
@@ -2965,17 +2966,18 @@ function openDetail(id){
       fM.appendChild(note);
     }
     const mrow = el('div','maplinks2');
-    const link = mapsLink(p);
-    if(link){
-      const a = document.createElement('a');
-      a.href = link; a.target='_blank'; a.rel='noopener noreferrer';
-      a.textContent = '구글 지도에서 열기 ↗';
-      mrow.appendChild(a);
-    }
     if(p.lat){
       const am = mkLink('pill amap', amapMarkerUrl(p), '🧭 고덕지도에서 열기');
       am.title = '고덕지도(高德地图)에서 ' + p.nameKo + ' 열기';
       mrow.appendChild(am);
+    }
+    const link = mapsLink(p);
+    if(link){
+      const a = document.createElement('a');
+      a.className = 'pill';
+      a.href = link; a.target='_blank'; a.rel='noopener noreferrer';
+      a.textContent = '🗺️ 구글 지도';
+      mrow.appendChild(a);
     }
     if(p.nameZh){
       const as = mkLink('pill', amapSearchUrl(p.nameZh), '고덕지도 검색');
