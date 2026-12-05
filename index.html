@@ -447,6 +447,14 @@ svg.map.picking{cursor:crosshair}
 .toast.on{opacity:1; transform:translate(-50%,0)}
 .hidden{display:none !important}
 
+/* ---------- 여행 기간·시작일 ---------- */
+.tripc{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:11px 13px; box-shadow:var(--shadow-soft); margin:0 0 12px}
+.tripc .trow{display:flex; flex-wrap:wrap; align-items:center; gap:8px}
+.tripc .tk{font-size:11.5px; font-weight:800; color:var(--bamboo-deep)}
+.tripc select,.tripc input[type=date]{font-family:inherit; font-size:13px; font-weight:700; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:6px 9px; min-width:0}
+.tripc .thint{margin:7px 0 0; font-size:10.5px; line-height:1.5; color:var(--ink3); word-break:keep-all}
+@media (max-width:430px){ .tripc .trow{gap:6px} .tripc select,.tripc input[type=date]{font-size:12.5px; padding:6px 7px} }
+
 /* ---------- 메뉴판 (네이버 플레이스 스타일) ---------- */
 .menu-sec{margin:16px 0 0}
 .menu-hd{display:flex;align-items:baseline;gap:8px;padding:0 0 8px;border-bottom:2px solid var(--ink)}
@@ -625,10 +633,21 @@ svg.map.picking{cursor:crosshair}
       <div class="gmrow" id="gmRoute"></div>
     </div>
     <div id="friendSection" class="friendbox hidden"></div>
+    <div class="tripc" id="tripCard">
+      <div class="trow">
+        <span class="tk">여행 기간</span>
+        <select id="tripLen" aria-label="여행 기간"></select>
+        <span class="tk">시작일</span>
+        <input type="date" id="tripStart" aria-label="여행 시작일">
+        <button class="btn mini" id="tripClear" type="button">날짜 지우기</button>
+      </div>
+      <p class="thint" id="tripHint"></p>
+    </div>
     <div class="planhead">
       <span class="cnt" id="planStat"></span>
       <div class="tools">
         <button class="btn" id="addPlaceBtn2" type="button">＋ 내 장소</button>
+        <button class="btn" id="autoPlan" type="button">✨ 최적 동선 다시 추천</button>
         <button class="btn" id="sortTime">시간순 정렬</button>
         <button class="btn" id="clearAll">비우기</button>
       </div>
@@ -1413,9 +1432,42 @@ const LS = {
   set(k,v){ try{ localStorage.setItem('dm.'+k, v); }catch(e){} },
   del(k){ try{ localStorage.removeItem('dm.'+k); }catch(e){} }
 };
-/* 여행 날짜(개월/일)는 페이지에 남기지 않는다 — 동선은 일차로만 표기 */
+/* 여행 날짜(개월/일)는 페이지에 남기지 않는다 — 동선은 일차로만 표기.
+   다만 사용자가 직접 여행 기간·시작일을 넣으면 그 기기에서만 일차 옆에 날짜를 붙여 보여 준다. */
 const DAY_KEYS = ['1일차','2일차','3일차'];
+const MAX_NIGHTS = 6;
 function normDay(v){ const s = String(v==null?'':v); return DAY_KEYS.indexOf(s)>=0 ? s : ''; }
+function tripNights(){ const n = parseInt(LS.get('trip_nights'),10); return (n>=1 && n<=MAX_NIGHTS) ? n : 2; }
+function tripStart(){
+  const s = LS.get('trip_start')||'';
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s)) return '';
+  const d = new Date(s+'T00:00:00');
+  if(isNaN(d.getTime())) return '';
+  const p2 = n => (n<10?'0':'')+n;
+  return (d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())) === s ? s : '';
+}
+function syncDays(){
+  const keys = [];
+  for(let i=1;i<=tripNights()+1;i++) keys.push(i+'일차');
+  DAY_KEYS.length = 0; keys.forEach(k=>DAY_KEYS.push(k));
+  if(typeof DAYS !== 'undefined'){ DAYS.length = 1; keys.forEach(k=>DAYS.push(k)); }
+  if(typeof DAY_LIST !== 'undefined'){ DAY_LIST.length = 1; keys.forEach(k=>DAY_LIST.push(k)); }
+}
+const WD = ['일','월','화','수','목','금','토'];
+function dayDate(k){
+  const s = tripStart(); const i = DAY_KEYS.indexOf(k);
+  if(!s || i<0) return '';
+  const d = new Date(s+'T00:00:00');
+  d.setDate(d.getDate()+i);
+  return (d.getMonth()+1)+'/'+d.getDate()+' '+WD[d.getDay()];
+}
+function dayLabel(k){ const dt = dayDate(k); return dt ? k+' ('+dt+')' : k; }
+function pruneDays(){
+  PLACES.filter(p=>isFav(p.id)).forEach(p=>{
+    const d = LS.get('day_'+p.id);
+    if(d && DAY_KEYS.indexOf(d)<0) LS.del('day_'+p.id);
+  });
+}
 const isFav  = id => LS.get('fav_'+id) === '1';
 const isDone = id => LS.get('done_'+id) === '1';
 
@@ -2118,6 +2170,7 @@ function toggleFav(id){
     state.view = 'fit';
   }else{
     LS.del('pos_'+id); LS.del('day_'+id); LS.del('time_'+id);
+    markManual();
   }
   renderList(); renderMap(); renderPlan(); updatePlanBadge();
   if(on) toast('찜했어요 · 지도가 내 동선에 맞춰 확대됐어요');
@@ -2133,8 +2186,105 @@ function updatePlanBadge(){
   $('#planCount').textContent = n? String(n) : '';
 }
 
+/* =========================================================
+   최초 1회 최적 동선 추천 (사용자가 손대면 다시는 덮어쓰지 않음)
+   ========================================================= */
+function markManual(){ LS.set('manual_edited','1'); }
+function autoPlannable(){
+  if(LS.get('manual_edited')==='1') return false;
+  if(LS.get('auto_ok')==='1') return true;
+  // 이 기능이 생기기 전에 직접 일차·시간을 정해 둔 흔적이 있으면 건드리지 않는다
+  return !PLACES.some(p=>isFav(p.id) && (LS.get('day_'+p.id)||LS.get('time_'+p.id)));
+}
+function _d(a,b){ return (a&&a.lat&&b&&b.lat) ? haversineKm(a,b) : 0; }
+function _nearestChain(start, list){
+  const rest = list.slice(); const out = []; let cur = start;
+  while(rest.length){
+    let bi=0, bd=Infinity;
+    rest.forEach((p,i)=>{ const d = (cur&&cur.lat&&p.lat) ? haversineKm(cur,p) : 999; if(d<bd){ bd=d; bi=i; } });
+    cur = rest[bi]; out.push(cur); rest.splice(bi,1);
+  }
+  return out;
+}
+function _twoOpt(start, chain){
+  const path = chain.slice(); let improved = true, guard = 0;
+  while(improved && guard++ < 40){
+    improved = false;
+    for(let i=0;i<path.length-1;i++){
+      for(let j=i+1;j<path.length;j++){
+        const a = (i===0) ? start : path[i-1];
+        const b = path[i], c = path[j], e = (j+1<path.length) ? path[j+1] : null;
+        const before = _d(a,b) + (e ? _d(c,e) : 0);
+        const after  = _d(a,c) + (e ? _d(b,e) : 0);
+        if(after + 0.02 < before){
+          const seg = path.slice(i,j+1).reverse();
+          for(let k=0;k<seg.length;k++) path[i+k] = seg[k];
+          improved = true;
+        }
+      }
+    }
+  }
+  return path;
+}
+function _suggestTime(cat, seen){
+  if(cat==='food'){ const n = seen.food||0; seen.food = n+1; return n===0 ? '12:00' : '18:00'; }
+  if(cat==='cafe'){ const n = seen.cafe||0; seen.cafe = n+1; return n===0 ? '15:00' : '16:30'; }
+  if(cat==='gift'){ const n = seen.gift||0; seen.gift = n+1; return n===0 ? '17:00' : '17:40'; }
+  const n = seen.beauty||0; seen.beauty = n+1; return n===0 ? '10:00' : '16:00';
+}
+/* 거리(최근접+2-opt) + 하루 흐름(식사·카페·뷰티/쇼핑)을 고려해 일차·순서·시간을 짠다 */
+function optimizePlan(){
+  const days = tripNights()+1;
+  const favs = PLACES.filter(p=>isFav(p.id));
+  const loc = favs.filter(p=>p.lat);
+  const noLoc = favs.filter(p=>!p.lat);
+  if(!loc.length) return 0;
+
+  const chain = _twoOpt(HOTEL, _nearestChain(HOTEL, loc));
+  const groups = [];
+  for(let i=0;i<days;i++) groups.push([]);
+  chain.forEach((p,i)=>{ groups[Math.min(days-1, Math.floor(i*days/chain.length))].push(p); });
+
+  // 빈 날짜가 있으면 사람이 가장 많은 날에서 하나씩 옮긴다
+  groups.forEach((g,i)=>{
+    if(g.length) return;
+    let bi=-1; groups.forEach((x,j)=>{ if(x.length>1 && (bi<0 || x.length>groups[bi].length)) bi=j; });
+    if(bi>=0) g.push(groups[bi].pop());
+  });
+
+  const tours = groups.map(g=> g.length ? _twoOpt(HOTEL, _nearestChain(HOTEL, g)) : []);
+  let pos = 1;
+  tours.forEach((t,di)=>{
+    const seen = {};
+    t.forEach(p=>{
+      LS.set('day_'+p.id, DAY_KEYS[di] || DAY_KEYS[DAY_KEYS.length-1]);
+      LS.set('pos_'+p.id, String(pos++));
+      LS.set('time_'+p.id, _suggestTime(p.cat, seen));
+    });
+  });
+  noLoc.forEach(p=>{
+    LS.set('day_'+p.id, DAY_KEYS[DAY_KEYS.length-1]);
+    LS.set('pos_'+p.id, String(pos++));
+  });
+  return favs.length;
+}
+function runAutoPlan(force){
+  const n = PLACES.filter(p=>isFav(p.id)).length;
+  if(n < 2) { if(force) toast('찜한 곳이 2곳 이상이어야 동선을 짤 수 있어요'); return false; }
+  optimizePlan();
+  LS.set('auto_ok','1');
+  if(force) markManual();
+  renderPlan(); renderMap();
+  return true;
+}
+
 function renderPlan(){
   const wrap = $('#planList'); wrap.innerHTML='';
+  // 처음 동선 탭을 열었을 때 한 번, 거리·흐름 순으로 자동 정리
+  if(state.tab==='plan' && !state.incoming && autoPlannable() && PLACES.filter(p=>isFav(p.id)).length>=2){
+    optimizePlan(); LS.set('auto_ok','1');
+    if(LS.get('auto_done')!=='1'){ LS.set('auto_done','1'); setTimeout(()=>toast('✨ 거리 순으로 동선을 한 번 짜 봤어요 · 직접 고치면 그대로 유지돼요'), 60); }
+  }
   const all = PLACES.filter(p=>isFav(p.id));
   if(all.length){
     const cnt = { '':0 };
@@ -2173,14 +2323,14 @@ function renderPlan(){
     const ctr = el('div','controls');
     // day
     const sel = document.createElement('select');
-    DAYS.forEach(d=>{ const o=document.createElement('option'); o.value=d; o.textContent = d||'날짜 미정'; sel.appendChild(o); });
+    DAYS.forEach(d=>{ const o=document.createElement('option'); o.value=d; o.textContent = d? dayLabel(d) : '날짜 미정'; sel.appendChild(o); });
     sel.value = normDay(LS.get('day_'+p.id));
-    sel.onchange = ()=>{ LS.set('day_'+p.id, sel.value); renderMap(); };
+    sel.onchange = ()=>{ LS.set('day_'+p.id, sel.value); markManual(); renderMap(); renderPlan(); };
     ctr.appendChild(sel);
     // time
     const tm = document.createElement('input'); tm.type='time';
     tm.value = LS.get('time_'+p.id)||'';
-    tm.onchange = ()=>{ LS.set('time_'+p.id, tm.value); renderMap(); };
+    tm.onchange = ()=>{ LS.set('time_'+p.id, tm.value); markManual(); renderMap(); };
     ctr.appendChild(tm);
     // order
     const ord = el('div','ord');
@@ -2270,6 +2420,7 @@ function moveStop(id, dir){
   if(i<0||j<0||j>=list.length) return;
   const tmp = list[i]; list[i] = list[j]; list[j] = tmp;
   list.forEach((pid,idx)=> LS.set('pos_'+pid, String(idx+1)));
+  markManual();
   renderPlan(); renderMap();
 }
 
@@ -2283,6 +2434,7 @@ function sortByTime(){
     return ta.localeCompare(tb);
   });
   list.forEach((p,i)=> LS.set('pos_'+p.id, String(i+1)));
+  markManual();
   renderPlan(); renderMap(); toast('날짜·시간 순으로 정렬했어요');
 }
 
@@ -2306,9 +2458,10 @@ function buildText(mode){
   const rows = planRows();
   const out = [];
   const total = rows.length;
-  out.push('🗺️ 대련 2박3일 · 내 동선');
+  const tripName = tripNights()+'박 '+(tripNights()+1)+'일';
+  out.push('🗺️ 대련 '+tripName+' · 내 동선');
   out.push('숙소 ★ '+HOTEL.nameKo+(HOTEL.addrZh? ' ('+HOTEL.addrZh+')':''));
-  out.push('2박 3일 · 총 '+total+'곳');
+  out.push(tripName+' · 총 '+total+'곳');
   out.push('');
   if(!total){
     out.push('아직 담은 곳이 없어요.');
@@ -2630,6 +2783,8 @@ function notesHtml(){
     <li><b>미용실</b>: 이번에 성별·연령 제한을 풀고 다시 찾았지만, 대련에서 커트·파마를 받은 한국인 후기는 여전히 확인되지 않았습니다(일본인·교민의 일본어 블로그만 나옴). FAVIS는 '헤드스파' 후기 중심, KILALA는 일본인 거주자용이라 <b>한국인 후기 없음</b>을 표시했습니다.</li>
     <li><b>네일</b>: 星冉은 실제 한국인 후기(2026.6·7)가 있고, 승리광장 지점은 상권 후기만 확인되어 따로 표시했습니다. 星冉과 가격표(자석 108·원컬러 150위안~)가 같은 샵에서 가격 안내가 어긋났다는 비추천 후기도 있어 미리 가격을 확정하라고 적었습니다.</li>
     <li>영업시간은 후기 작성 시점 기준입니다. 방문 전 <b>따종디엔핑</b>에서 한 번 더 확인하세요.</li>
+    <li><b>메뉴판</b>: 식당·카페·뷰티 39곳은 상세 화면 안에 <b>메뉴·시술 가격표</b>를 넣었습니다. 이름은 그 매장 메뉴판·QR 주문 화면·영수증에 적힌 <b>중국어 원어</b>를 그대로 쓰고 괄호에 한국어를 붙였어요(예: 原汁海胆水饺 = 성게알 만두). 가격은 영수증·메뉴판 사진·따종디엔핑·메이투안 메뉴에 숫자가 확인된 것만 적고, 확인되지 않은 항목은 <b>현지 확인</b>으로 두었습니다. 음식 사진은 그 메뉴가 맞는 것을 눈으로 확인해 320×320으로 잘라 넣었고, 사진이 없는 항목은 아이콘으로 표시합니다. 한국돈은 화면과 같은 <b>1위안 = 197.5원</b>으로 앱이 직접 계산합니다.</li>
+    <li><b>여행 기간·시작일</b>: 동선 탭에서 1박2일~6박7일과 시작일을 고를 수 있습니다. 시작일은 <b>기본 비움</b>이고, 넣으면 「1일차 (월/일 요일)」처럼 일차 옆에 날짜가 붙습니다. 시작일은 이 미니앱에만 저장되며 공유 링크·복사 글에는 들어가지 않습니다.</li>
     <li><b>가격 환산</b>: 2026-12-05 기준 <b>1위안 ≈ 197.5원</b>. 출처는 한국경제 CNY/KRW 고시 197.50원, xe.com 미드마켓 197.61원, 중국은행 한국지점 현찰 살 때 203.32원입니다. 화면의 한국돈은 고시 환율로 계산한 참고값이고, 실제 카드·알리페이 결제나 현찰 환전은 수수료·환율 때문에 조금 더 나올 수 있어요.</li>
     <li>이번에 보강한 곳은 시딩·루왕자이·밍지카오위·천후촨·허띠우이즈시에 인민로점과 마사지·헤드스파·네일입니다. 허띠우이즈시에 <b>글로벌 본점</b>은 이번에도 한국인 후기가 확인되지 않아 중국 후기·매체로만 채웠습니다.</li>
     <li><b>소품/선물 7곳</b>을 새로 넣었습니다: 동관지에 소품샵 거리, 블랜버니(차 선물), 猫的天空之城 동방수성점, 미니소·KKV·팝마트(파빌리온), 러시아거리 곰돌이 서점. 마그넷·키링·엽서·과자·차 같은 선물용 품목 위주이고, 파빌리온 3곳은 같은 건물이라 핀을 살짝 흘어 놓았습니다(점선이 실제 건물 위치). 가게별 좌표가 구글에 없는 곳은 거리 좌표를 쓰고 카드에 그렇게 적었습니다. 가격은 후기 시점 기준이라 매장에서 다시 확인하세요.</li>
@@ -3696,6 +3851,41 @@ function renderFriendSection(){
 /* =========================================================
    INIT
    ========================================================= */
+function updateTripHint(){
+  const p = $('#tripHint'); if(!p) return;
+  p.textContent = tripStart()
+    ? '시작일은 이 기기(미니앱)에만 저장돼요. 공유 링크·복사한 동선 글에는 날짜가 들어가지 않고 1일차·2일차로만 나가요. 다른 사람에게 초대할 때는 [날짜 지우기]를 눌러 주세요.'
+    : '시작일을 비우면 1일차·2일차로만 표시돼요. 날짜를 넣으면 「1일차 (월/일 요일)」처럼 자동으로 붙어요.';
+}
+function initTripUI(){
+  const sel = $('#tripLen'), st = $('#tripStart'), cl = $('#tripClear');
+  if(!sel || !st) return;
+  syncDays();
+  sel.innerHTML = '';
+  for(let n=1;n<=MAX_NIGHTS;n++){
+    const o = document.createElement('option');
+    o.value = String(n); o.textContent = n+'박 '+(n+1)+'일';
+    sel.appendChild(o);
+  }
+  sel.value = String(tripNights());
+  st.value = tripStart();
+  updateTripHint();
+  sel.onchange = ()=>{
+    LS.set('trip_nights', sel.value);
+    syncDays(); pruneDays();
+    renderPlan(); renderPlanMap(); renderMap();
+  };
+  st.onchange = ()=>{
+    const v = st.value || '';
+    if(/^\d{4}-\d{2}-\d{2}$/.test(v)) LS.set('trip_start', v); else LS.del('trip_start');
+    updateTripHint(); renderPlan();
+  };
+  if(cl) cl.onclick = ()=>{
+    LS.del('trip_start'); st.value='';
+    updateTripHint(); renderPlan();
+  };
+}
+
 function init(){
   /* 내가 추가한 장소 · 저장된 커스텀 숙소 불러오기 (기본값보다 먼저) */
   loadCustomPlaces();
@@ -3751,9 +3941,13 @@ function init(){
   $('#scrim').onclick = closeDetail;
   document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeDetail(); });
 
+  initTripUI();
   $('#sortTime').onclick = sortByTime;
+  const ap2b = $('#autoPlan');
+  if(ap2b) ap2b.onclick = ()=>{ runAutoPlan(true); toast('✨ 거리·흐름 순으로 다시 짰어요'); };
   $('#clearAll').onclick = ()=>{
     PLACES.filter(p=>isFav(p.id)).forEach(p=>{ LS.set('fav_'+p.id,'0'); LS.del('pos_'+p.id); LS.del('day_'+p.id); LS.del('time_'+p.id); });
+    LS.del('auto_ok'); LS.del('auto_done'); LS.del('manual_edited');
     renderList(); renderPlan(); renderMap(); updatePlanBadge(); toast('동선을 비웠어요 (메모는 남겨뒀어요)');
   };
 
