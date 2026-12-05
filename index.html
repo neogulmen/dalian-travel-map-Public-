@@ -2087,7 +2087,7 @@ function buildText(mode){
       out.push((mode==='card'? '· ' : (n+'. ')) + head);
       if(mode!=='card'){
         out.push('   '+r.p.nameZh);
-        out.push('   '+r.p.addrZh);
+        if(r.p.addrZh) out.push('   '+r.p.addrZh);
         if(r.p.hours) out.push('   영업: '+r.p.hours);
         if(r.memo) out.push('   메모: '+r.memo);
         const l = mapsLink(r.p); if(l) out.push('   지도: '+l);
@@ -2844,10 +2844,17 @@ function renderPlaceSheet(){
   adIn.oninput = ()=>{ d.addrZh = adIn.value; placeDraftChanged(); };
   body.appendChild(adIn);
 
-  body.appendChild(el('label','flabel','선택 — 메모 / 예상 가격'));
+  body.appendChild(el('label','flabel','선택 — 예상 가격'));
+  const prIn = document.createElement('input');
+  prIn.className='hfield'; prIn.id='pfPrice'; prIn.maxLength=200; prIn.placeholder='예: 20위안(약 4,000원)';
+  prIn.value = d.price || '';
+  prIn.oninput = ()=>{ d.price = prIn.value; placeDraftChanged(); };
+  body.appendChild(prIn);
+
+  body.appendChild(el('label','flabel','선택 — 메모'));
   const memTa = document.createElement('textarea');
   memTa.className='hfield'; memTa.id='pfMemo'; memTa.maxLength=300;
-  memTa.placeholder='예: 친구 추천 · 2인 15,000원 정도 · 예약은 따종디엔핑';
+  memTa.placeholder='예: 친구 추천 · 예약은 따종디엔핑 · 2층 창가 자리';
   memTa.value = d.memo || '';
   memTa.oninput = ()=>{ d.memo = memTa.value; placeDraftChanged(); };
   body.appendChild(memTa);
@@ -3079,14 +3086,17 @@ function copyRouteLink(){
   const url = txt ? String(txt.value||'') : '';
   if(!url) return;
   const done = ()=>toast('공유 링크를 복사했어요 — 친구에게 붙여넣기');
-  try{
-    const cb = navigator.clipboard;
-    if(cb && cb.writeText){
-      const pr = cb.writeText(url);
-      if(pr && typeof pr.then === 'function'){ pr.then(done).catch(()=>copyText(url,'링크를 길게 눌러 전체 선택 → 복사하세요')); return; }
-      done(); return;
-    }
-  }catch(e){}
+  /* 앱 화면(WebView)에는 클립보드 객체가 없거나 막혀 있어 선택 패널을 먼저 쓴다.
+     배포된 웹(Pages)에서만 navigator.clipboard를 시도하고, 실패하면 역시 패널로 떨어진다. */
+  if(IS_PUBLIC_WEB){
+    try{
+      const cb = navigator.clipboard;
+      if(cb && cb.writeText){
+        const pr = cb.writeText(url);
+        if(pr && typeof pr.then === 'function'){ pr.then(done).catch(()=>copyText(url,'링크를 길게 눌러 전체 선택 → 복사하세요')); return; }
+      }
+    }catch(e){}
+  }
   copyText(url, '링크를 길게 눌러 전체 선택 → 복사하세요');
 }
 
@@ -3265,18 +3275,18 @@ function renderFriendSection(){
     const f = frById[id] || null;
     const p = (m && m.p) || byId(id) || null;
     const name = p ? p.nameKo : (f ? f.nameKo : id);
+    const zh = p ? (p.nameZh||'') : '';
     const tags = [];
-    if(p && p.nameZh) tags.push(p.nameZh);
     if(m && f){
       both++;
-      if((m.day||'') !== (f.day||'')) tags.push('날짜 '+(m.day||'미정')+'→'+(f.day||'미정'));
-      if((m.time||'') !== (f.time||'')) tags.push('시간 '+(m.time||'미정')+'→'+(f.time||'미정'));
+      if((m.day||'') !== (f.day||'')) tags.push('날짜 '+(m.day||'미정')+' → '+(f.day||'미정'));
+      if((m.time||'') !== (f.time||'')) tags.push('시간 '+(m.time||'미정')+' → '+(f.time||'미정'));
       if((m.memo||'') !== (f.memo||'')) tags.push('메모 다름');
       if((m.idx||0) !== (frIdx[id]||0)) tags.push('순서 다름');
-      if(tags.filter(t=>t!==(p&&p.nameZh)).length) diffN++;
+      if(tags.length) diffN++;
     } else if(m){ onlyMine++; }
     else { onlyFriend++; }
-    return { id:id, name:name, zh:(p&&p.nameZh)||'', m:m, f:f, tags:tags, status:(m&&f)?'both':(m?'mine':'friend') };
+    return { id:id, name:name, zh:zh, m:m, f:f, tags:tags, status:(m&&f)?'both':(m?'mine':'friend') };
   });
 
   const sum = el('div','cmpsum');
@@ -3297,7 +3307,7 @@ function renderFriendSection(){
 
   const shown = rows.filter(r=>{
     if(state.cmpFilter==='both') return r.status==='both';
-    if(state.cmpFilter==='diff') return r.status!=='both' || r.tags.filter(t=>t!==(r.zh||'')).length>0;
+    if(state.cmpFilter==='diff') return r.status!=='both' || r.tags.length>0;
     return true;
   });
   const listWrap = el('div','cmprows');
@@ -3310,6 +3320,7 @@ function renderFriendSection(){
     head.appendChild(el('b',null,r.name));
     head.appendChild(el('span','cmpchip '+r.status, r.status==='both'?'겹침':(r.status==='mine'?'내 것만':'친구 것만')));
     row.appendChild(head);
+    if(r.zh) row.appendChild(el('div','cmpside', r.zh));
 
     const sides = el('div','cmpsides');
     const sm = el('div','cmpside'+(r.m?'':' none'));
@@ -3326,7 +3337,7 @@ function renderFriendSection(){
     sides.appendChild(sf);
     row.appendChild(sides);
 
-    const onlyTags = r.tags.filter(t=>t!==(r.zh||''));
+    const onlyTags = r.tags;
     if(onlyTags.length){
       const tg = el('div','cmptags');
       onlyTags.forEach(t=>tg.appendChild(el('span',null,t)));
