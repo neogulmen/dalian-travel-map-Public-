@@ -479,18 +479,19 @@ svg.map.picking{cursor:crosshair}
 .tripc .trow{display:flex; flex-wrap:wrap; align-items:center; gap:8px}
 .tripc .tk{font-size:11.5px; font-weight:800; color:var(--bamboo-deep)}
 .tripc select,.tripc input[type=date],.tripc input[type=time]{font-family:inherit; font-size:13px; font-weight:700; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:6px 9px; min-width:0}
-.tripc input[type=time]{width:104px}
+.tripc input[type=time]{width:134px}
 .tripc .trow.frow{margin-top:8px; padding-top:8px; border-top:1px dashed var(--line2)}
 .tripc .thint{margin:7px 0 0; font-size:10.5px; line-height:1.5; color:var(--ink3); word-break:keep-all}
 .tripc .thint + .thint{margin-top:3px}
 .tripc .thint b{color:var(--bamboo-deep)}
-@media (max-width:430px){ .tripc .trow{gap:6px} .tripc select,.tripc input[type=date],.tripc input[type=time]{font-size:12.5px; padding:6px 7px} .tripc input[type=time]{width:96px} }
+@media (max-width:430px){ .tripc .trow{gap:6px} .tripc select,.tripc input[type=date],.tripc input[type=time]{font-size:12.5px; padding:6px 7px} .tripc input[type=time]{width:126px} }
 /* ---------- 비행기 도착·출발 흐름 ---------- */
-.ac-flow{display:flex; flex-wrap:wrap; align-items:center; gap:3px 7px; margin-top:6px; font-size:11.5px; color:var(--ink2); line-height:1.5}
-.ac-flow b{font-size:12px}
-.ac-flow em{font-style:normal; font-weight:800; color:var(--ink); font-variant-numeric:tabular-nums}
-.ac-flow .ar{color:var(--ink3); font-weight:700}
-.ac-flow .sm{font-size:10px; color:var(--ink3)}
+.ac-flow{display:grid; gap:2px; margin-top:7px}
+.ac-flow .ac-step{display:flex; align-items:baseline; gap:6px; font-size:11.5px; color:var(--ink2); line-height:1.45}
+.ac-flow .ac-step b{font-size:12px; flex:0 0 auto}
+.ac-flow .ac-step .lb{flex:0 0 auto; font-weight:700; color:var(--ink2)}
+.ac-flow .ac-step em{font-style:normal; font-weight:800; color:var(--ink); font-variant-numeric:tabular-nums; margin-left:auto}
+.ac-flow .ac-step .sm{font-size:10px; color:var(--ink3); flex:0 0 auto}
 
 /* ---------- 메뉴판 (네이버 플레이스 스타일) ---------- */
 .menu-sec{margin:16px 0 0}
@@ -798,8 +799,10 @@ a.btn,a.pill,a.mini{display:inline-flex; align-items:center; gap:4px}
       </div>
       <p class="thint" id="tripHint"></p>
       <div class="trow frow">
-        <span class="tk">✈️ 첫날 도착</span>
+        <span class="tk">✈️ 첫날 대련 도착</span>
         <input type="time" id="flightArr" aria-label="첫날 대련 도착 시간">
+      </div>
+      <div class="trow">
         <span class="tk">🛫 마지막 날 출발</span>
         <input type="time" id="flightDep" aria-label="마지막 날 출발 시간">
         <button class="btn mini" id="flightClear" type="button">시간 지우기</button>
@@ -3345,17 +3348,15 @@ function appendDayStart(wrap, g, seq){
     a.body.appendChild(el('div','ac-zh', AIRPORT.nameKo+' · '+AIRPORT.addrZh));
     const flow = el('div','ac-flow');
     const step = (ico, label, time, sub)=>{
-      const s = el('span');
-      s.appendChild(el('b',null,ico));
-      s.appendChild(document.createTextNode(' '+label+' '));
-      s.appendChild(el('em',null,time));
-      if(sub) s.appendChild(el('span','sm',' '+sub));
-      return s;
+      const row = el('span','ac-step');
+      row.appendChild(el('b',null,ico));
+      row.appendChild(el('span','lb',label));
+      row.appendChild(el('em',null,time));
+      if(sub) row.appendChild(el('span','sm',sub));
+      return row;
     };
     flow.appendChild(step('✈️','도착',tl.arr));
-    flow.appendChild(el('span','ar','→'));
     flow.appendChild(step('🧳','수속·출발',tl.leave,'약 +1시간'));
-    flow.appendChild(el('span','ar','→'));
     flow.appendChild(step('🏨','숙소 도착',tl.hotel));
     a.body.appendChild(flow);
     const ea = legEstimate(AIRPORT, HOTEL);
