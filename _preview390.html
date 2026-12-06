@@ -3,5 +3,28 @@
   html,body{margin:0;background:#dfe6e1}
   .wrap{width:390px;margin:0 auto;background:#fff}
   iframe{width:390px;height:844px;border:0;display:block}
-</style></head>
+</style>
+<script>
+/* 390px 검수용 상태 주입 — 실제 앱에서는 사용자가 직접 찜·시간을 넣는다 */
+try{
+  var favs = ['xiding','luwangzhai','xinxing','mingji','seesaw','tarlaoji','miniso','oudi','mantang','copenhagen'];
+  Object.keys(localStorage).forEach(function(k){
+    if(k.indexOf('dm.fav_')===0) localStorage.setItem(k,'0');
+  });
+  favs.forEach(function(id){
+    localStorage.setItem('dm.fav_'+id,'1');
+    localStorage.removeItem('dm.day_'+id);
+    localStorage.removeItem('dm.time_'+id);
+    localStorage.removeItem('dm.pos_'+id);
+  });
+  localStorage.setItem('dm.trip_nights','2');
+  localStorage.setItem('dm.flight_arr','13:15');
+  localStorage.setItem('dm.flight_dep','14:25');
+  localStorage.setItem('dm.day1_airport','1');
+  localStorage.removeItem('dm.manual_edited');
+  localStorage.removeItem('dm.auto_ok');
+  localStorage.removeItem('dm.auto_done');
+}catch(e){}
+</script>
+</head>
 <body><div class="wrap"><iframe id="f" src="./index.html"></iframe></div></body></html>
