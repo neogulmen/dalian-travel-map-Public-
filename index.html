@@ -171,6 +171,10 @@ svg.map{display:block; background:
 .gmlink{display:inline-flex; align-items:center; gap:4px; font-size:12.5px; font-weight:700; text-decoration:none;
   border:1px solid #BFDECB; color:var(--bamboo-deep); padding:8px 13px; border-radius:100px; background:var(--bamboo-soft); white-space:nowrap}
 .gmlink.primary{background:var(--bamboo); color:#fff; border-color:var(--bamboo); box-shadow:0 4px 12px rgba(45,122,77,.18)}
+#gmRoute{gap:6px; padding:9px 12px 11px}
+#gmRoute .gmlink.primary{background:var(--card); color:var(--bamboo-deep); border-color:var(--line);
+  box-shadow:none; font-size:11.5px; padding:6px 10px}
+#gmRoute .gmlink.primary small{opacity:.65; font-size:10.5px}
 .gmlink small{font-weight:600; opacity:.85; font-size:11px}
 .gmlink:active{opacity:.85}
 
@@ -2608,6 +2612,7 @@ function renderRouteLinks(){
 function renderPlanMap(){
   const card=$('#mmCard'), wrap=$('#mmwrap'), svg=$('#planMap');
   if(!card || !wrap || !svg) return;
+  renderRouteLinks();
   const sel = planDaySel();
   const groups = planDayGroups().filter(g=> !sel || g.day===sel);
   const pts = [];
@@ -2626,7 +2631,6 @@ function renderPlanMap(){
   svg.style.height=pr.H.toFixed(1)+'px';
   drawMapContent(svg, pr, {labels:true, day:sel});
   const cnt=$('#mmCount'); if(cnt) cnt.textContent = sel ? (sel+' · '+stopCount+'곳') : (stopCount+'곳 · 일차별 숙소 출발·복귀');
-  renderRouteLinks();
 }
 
 /* =========================================================
@@ -3797,15 +3801,7 @@ function renderPlan(){
       head.appendChild(el('span','dh-sub', g.stops.length+'곳 · 날짜를 고르면 그 날 숙소 출발·복귀가 붙어요'));
     }
     wrap.appendChild(head);
-    if(g.day){
-      const links = dayRouteLinks(g.day, g.stops);
-      if(links.length){
-        const roww = el('div','ac-row'); roww.style.margin='-2px 0 8px';
-        roww.appendChild(mkLink('mini daylink', links[0].url, '구글맵으로 이 날 동선 열기 ↗'));
-        wrap.appendChild(roww);
-      }
-      if(g.stops.length) appendDayStart(wrap, g, seq);
-    }
+    if(g.day && g.stops.length) appendDayStart(wrap, g, seq);
 
     /* ---- 그 날 장소들 ---- */
     g.stops.forEach((s, i)=>{
