@@ -236,6 +236,10 @@ svg.map{display:block; background:
 .stop .idx{width:27px;height:27px;border-radius:50%; display:grid;place-items:center; color:#fff; font-size:12.5px; font-weight:800; font-family:var(--sans)}
 .stop .body{min-width:0}
 .stop .nm{font-size:14.5px; font-weight:700; line-height:1.3; letter-spacing:-.02em}
+.stop .nmrow{display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-width:0}
+.stop .nmrow .nm{min-width:0}
+.mealbadge{flex:0 0 auto; font-size:9.5px; font-weight:800; letter-spacing:.02em; border-radius:100px; padding:2px 7px; border:1px solid #EBD9B4; background:#FBF3DF; color:#8A6A25}
+.mealbadge.dinner{border-color:#D6C6E4; background:#F4EEFA; color:#6C4B8E}
 .stop .zh{font-size:11px; color:var(--ink2); margin-top:1px; word-break:keep-all}
 .stop .controls{display:flex; gap:5px; flex-wrap:wrap; align-items:center; margin-top:8px}
 .stop select,.stop input[type=time],.stop textarea{
@@ -474,9 +478,19 @@ svg.map.picking{cursor:crosshair}
 .tripc{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:11px 13px; box-shadow:var(--shadow-soft); margin:0 0 12px}
 .tripc .trow{display:flex; flex-wrap:wrap; align-items:center; gap:8px}
 .tripc .tk{font-size:11.5px; font-weight:800; color:var(--bamboo-deep)}
-.tripc select,.tripc input[type=date]{font-family:inherit; font-size:13px; font-weight:700; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:6px 9px; min-width:0}
+.tripc select,.tripc input[type=date],.tripc input[type=time]{font-family:inherit; font-size:13px; font-weight:700; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:6px 9px; min-width:0}
+.tripc input[type=time]{width:104px}
+.tripc .trow.frow{margin-top:8px; padding-top:8px; border-top:1px dashed var(--line2)}
 .tripc .thint{margin:7px 0 0; font-size:10.5px; line-height:1.5; color:var(--ink3); word-break:keep-all}
-@media (max-width:430px){ .tripc .trow{gap:6px} .tripc select,.tripc input[type=date]{font-size:12.5px; padding:6px 7px} }
+.tripc .thint + .thint{margin-top:3px}
+.tripc .thint b{color:var(--bamboo-deep)}
+@media (max-width:430px){ .tripc .trow{gap:6px} .tripc select,.tripc input[type=date],.tripc input[type=time]{font-size:12.5px; padding:6px 7px} .tripc input[type=time]{width:96px} }
+/* ---------- 비행기 도착·출발 흐름 ---------- */
+.ac-flow{display:flex; flex-wrap:wrap; align-items:center; gap:3px 7px; margin-top:6px; font-size:11.5px; color:var(--ink2); line-height:1.5}
+.ac-flow b{font-size:12px}
+.ac-flow em{font-style:normal; font-weight:800; color:var(--ink); font-variant-numeric:tabular-nums}
+.ac-flow .ar{color:var(--ink3); font-weight:700}
+.ac-flow .sm{font-size:10px; color:var(--ink3)}
 
 /* ---------- 메뉴판 (네이버 플레이스 스타일) ---------- */
 .menu-sec{margin:16px 0 0}
@@ -783,6 +797,14 @@ a.btn,a.pill,a.mini{display:inline-flex; align-items:center; gap:4px}
         <button class="btn mini" id="tripClear" type="button">날짜 지우기</button>
       </div>
       <p class="thint" id="tripHint"></p>
+      <div class="trow frow">
+        <span class="tk">✈️ 첫날 도착</span>
+        <input type="time" id="flightArr" aria-label="첫날 대련 도착 시간">
+        <span class="tk">🛫 마지막 날 출발</span>
+        <input type="time" id="flightDep" aria-label="마지막 날 출발 시간">
+        <button class="btn mini" id="flightClear" type="button">시간 지우기</button>
+      </div>
+      <p class="thint" id="flightHint"></p>
     </div>
     <div class="budget" id="budgetCard">
       <div class="bhead">
@@ -1937,9 +1959,14 @@ function dayEndPoint(day){
 function planDayGroups(){
   const all = planOrder();
   const out = [];
+  const lastKey = lastDayKey();
   DAY_KEYS.forEach(d=>{
     const stops = all.filter(s=>s.d===d);
     if(stops.length) out.push({day:d, stops:stops});
+    else if(d === lastKey && all.length && DAY_KEYS.length > 1 && lastEndsAtAirport() && flightDep()){
+      /* 출발 시간을 넣었는데 이른 비행기라 마지막 날이 비어도 공항 카드만은 보여 준다 */
+      out.push({day:d, stops:[]});
+    }
   });
   const undecided = all.filter(s=>!s.d);
   if(undecided.length) out.push({day:'', stops:undecided});
@@ -2735,11 +2762,92 @@ function _twoOpt(start, chain){
   }
   return path;
 }
-function _suggestTime(cat, seen){
-  if(cat==='food'){ const n = seen.food||0; seen.food = n+1; return n===0 ? '12:00' : '18:00'; }
-  if(cat==='cafe'){ const n = seen.cafe||0; seen.cafe = n+1; return n===0 ? '15:00' : '16:30'; }
-  if(cat==='gift'){ const n = seen.gift||0; seen.gift = n+1; return n===0 ? '17:00' : '17:40'; }
-  const n = seen.beauty||0; seen.beauty = n+1; return n===0 ? '10:00' : '16:00';
+/* ---------------------------------------------------------
+   비행기 시간 (선택 입력) — 여행 날짜는 저장하지 않고 시간만 쓴다
+   --------------------------------------------------------- */
+const FLIGHT_ARR_DEFAULT = '09:30';   // 비워 두면 오전 도착으로 본다
+const FLIGHT_DEP_DEFAULT = '17:00';   // 비워 두면 오후 출발로 본다
+const ARR_PROCESS_MIN = 60;           // 공항 도착 → 입국수속·수하물 수령 (약 +1시간)
+const CHECKIN_MIN = 120;              // 출발 2시간 전 공항 도착
+const LUNCH_AT = '13:00';             // 점심 슬롯 13:00~15:00
+const DINNER_AT = '18:30';            // 저녁 슬롯 18:00~21:00
+const STAY_MIN = 60;                  // 한 곳에 머무는 시간(계산용)
+const STEP_MIN = 40;                  // 다음 곳으로 움직이고 보는 시간(계산용)
+const MOVE_GAP_MIN = 15;              // 이동 여유(계산용)
+
+function timeOk(v){ return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v==null?'':v)); }
+function t2m(v){
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(v==null?'':v));
+  return m ? (+m[1])*60 + (+m[2]) : null;
+}
+function m2t(min){
+  if(!isFinite(min)) return '';
+  let m = Math.round(min); m = ((m % 1440) + 1440) % 1440;
+  const h = Math.floor(m/60), mi = m % 60;
+  return (h<10?'0':'')+h+':'+(mi<10?'0':'')+mi;
+}
+function roundUp10(min){ return Math.ceil(min/10)*10; }
+function flightArr(){ const v = LS.get('flight_arr'); return timeOk(v) ? v : ''; }
+function flightDep(){ const v = LS.get('flight_dep'); return timeOk(v) ? v : ''; }
+function flightArrOr(){ return flightArr() || FLIGHT_ARR_DEFAULT; }
+function flightDepOr(){ return flightDep() || FLIGHT_DEP_DEFAULT; }
+function airportRideMin(a, b){
+  const e = legEstimate(a, b);
+  return e ? Math.max(20, Math.round(e.taxi)) : 35;
+}
+/* 1일차: ✈️ 공항 도착 → 🧳 수속·출발(+1시간) → 🏨 숙소 도착 = 그날 일정 시작 */
+function firstDayTimeline(){
+  const arr = flightArrOr(), arrM = t2m(arr);
+  const leaveMin = arrM + ARR_PROCESS_MIN;
+  const ride = airportRideMin(AIRPORT, HOTEL);
+  const hotelMin = roundUp10(leaveMin + ride);
+  return { arr:arr, arrM:arrM, leaveMin:leaveMin, leave:m2t(leaveMin),
+           ride:ride, hotelMin:hotelMin, hotel:m2t(hotelMin),
+           startMin:hotelMin, given:!!flightArr() };
+}
+/* 마지막 날: ✈️ 공항 도착 목표 = 출발 − 2시간 */
+function lastDayTimeline(){
+  const dep = flightDepOr(), depM = t2m(dep);
+  const targetMin = depM - CHECKIN_MIN;
+  return { dep:dep, depM:depM, targetMin:targetMin, target:m2t(targetMin), given:!!flightDep() };
+}
+/* 마지막 장소를 이 시각까지 떠나면 공항 도착 목표에 맞는다 */
+function lastStopDeadline(p){
+  return lastDayTimeline().targetMin - airportRideMin(p, AIRPORT) - 10;
+}
+/* 식당 영업시간에서 첫 영업 구간을 읽는다 (확인 안 된 곳은 null) */
+function _hoursRange(p){
+  const h = String((p && p.hours) || '');
+  if(/24시간/.test(h)) return {open:0, close:24*60};
+  const m = /(\d{1,2}):(\d{2})\s*[–—~\-]\s*(새벽\s*)?(\d{1,2}):(\d{2})/.exec(h);
+  if(!m) return null;
+  const o = (+m[1])*60 + (+m[2]);
+  let c = (+m[4])*60 + (+m[5]);
+  if(m[3]) c += 24*60;          // 새벽 03:00
+  if(c <= o) c += 24*60;        // 11:00–02:00 같은 표기
+  return {open:o, close:c};
+}
+/* 영업시간이 있으면 점심(13:00)·저녁(18:30) 슬롯에 맞는지 본다.
+   확인 안 된 곳은 지어내지 않고 둘 다 가능으로 둔다. */
+function mealFit(p, kind){
+  const r = _hoursRange(p);
+  if(!r){
+    const h = String((p && p.hours) || '');
+    if(/야식|심야|새벽/.test(h)) return kind === 'dinner';
+    if(/점심|브런치/.test(h)) return kind === 'lunch';
+    return true;
+  }
+  if(kind === 'lunch') return r.open <= t2m('13:30') && r.close >= t2m('15:00');
+  return r.open <= t2m('18:30') && r.close >= t2m('19:30');
+}
+/* 그 날 저장된 시간이 점심·저녁 슬롯인지 (카드 배지용) */
+function mealTagOf(p){
+  if(!p || p.cat !== 'food') return '';
+  const t = t2m(LS.get('time_'+p.id));
+  if(t == null) return '';
+  if(t >= t2m('13:00') && t < t2m('15:30')) return '점심';
+  if(t >= t2m('17:30') && t <= t2m('21:30')) return '저녁';
+  return '';
 }
 /* 시작·끝이 고정된 경로(숙소→…→숙소, 숙소→…→공항)를 2-opt로 다듬는다 */
 function _twoOptFixed(start, end, list){
@@ -2763,6 +2871,174 @@ function _twoOptFixed(start, end, list){
   }
   return full.slice(1, full.length-1);
 }
+/* =========================================================
+   맞춤 동선 엔진
+   - 사용자가 정한 일수(박+1)만큼 배분, 시작일 없이도 동작
+   - 마지막 날을 뺀 하루에 식당 2끼 (점심 13:00 · 저녁 18:30)
+   - 나머지 카테고리는 그 날 식당·동선 권역과 가장 가까운 날로 묶고
+     하루 안은 숙소 출발 → 최단 경로(nearest+2-opt) → 숙소/공항 순서
+   - 비행기 도착·출발 시간이 있으면 첫날 시작과 마지막 날 마무리를 거기 맞춘다
+   ========================================================= */
+function _dayStartMin(i, days){
+  return (i === 0 && arrivalFromAirport()) ? firstDayTimeline().startMin : t2m('09:30');
+}
+function _dayEndPoint(i, days){
+  return (i === days-1 && lastEndsAtAirport()) ? AIRPORT : HOTEL;
+}
+/* 하루 두 끼 슬롯 — 마지막 날은 1끼(이른 비행기면 0끼) */
+function mealSlotsFor(days){
+  const last = lastDayTimeline();
+  const ride = airportRideMin(HOTEL, AIRPORT);
+  const slots = [];
+  for(let i=0;i<days;i++){
+    if(i < days-1){
+      const startMin = _dayStartMin(i, days);
+      if(startMin <= t2m('13:30')) slots.push({idx:i, kind:'lunch', at:LUNCH_AT});
+      slots.push({idx:i, kind:'dinner', at:DINNER_AT});
+      continue;
+    }
+    /* 마지막 날: 점심이 시간상 되면 점심, 아주 늦은 비행기면 저녁 1끼 */
+    const lunchOK  = last.targetMin >= t2m('14:00') + ride;
+    const dinnerOK = last.targetMin >= t2m('19:00') + ride;
+    if(dinnerOK && last.depM >= t2m('21:00')) slots.push({idx:i, kind:'dinner', at:DINNER_AT, last:true});
+    else if(lunchOK) slots.push({idx:i, kind:'lunch', at:LUNCH_AT, last:true});
+    else if(dinnerOK) slots.push({idx:i, kind:'dinner', at:DINNER_AT, last:true});
+  }
+  return slots;
+}
+/* 식당을 슬롯에 배정 — 하루에 한 끼씩 먼저 채워 날마다 식사를 고루 두고,
+   두 번째 끼는 그 날 첫 식당 근처로 고른다 */
+function assignFoods(foods, slots){
+  const used = {}, bySlot = {}, dayPick = {}, byDay = {};
+  slots.forEach(sl=>{ (byDay[sl.idx] = byDay[sl.idx] || []).push(sl); });
+  const idxs = Object.keys(byDay).map(Number).sort((a,b)=>a-b);
+  let cur = HOTEL;
+  let maxRound = 0;
+  idxs.forEach(i=>{ maxRound = Math.max(maxRound, byDay[i].length); });
+  for(let round=0; round<maxRound; round++){
+    idxs.forEach(i=>{
+      const sl = byDay[i][round];
+      if(!sl) return;
+      const ref = dayPick[i] || cur;
+      let best = null, bs = Infinity;
+      foods.forEach(p=>{
+        if(used[p.id] || !mealFit(p, sl.kind)) return;
+        let sc = _d(ref, p);
+        if(sl.kind === 'lunch' && !mealFit(p, 'dinner')) sc -= 0.3;   // 점심 전용
+        if(sl.kind === 'dinner' && !mealFit(p, 'lunch')) sc -= 0.3;   // 저녁 전용
+        if(sl.last) sc = sc*0.4 + _d(p, AIRPORT)*0.9;                 // 마지막 날은 공항 쪽
+        if(sc < bs){ bs = sc; best = p; }
+      });
+      if(!best) return;
+      used[best.id] = true;
+      bySlot[sl.idx+'|'+sl.kind] = best;
+      dayPick[i] = best;
+      cur = best;
+    });
+  }
+  return {used:used, bySlot:bySlot};
+}
+/* 나머지 카테고리(카페·헤메·소품 등)를 그 날 권역과 가까운 날로 묶는다
+   — 날마다 담을 수 있는 양을 고르게 잡아 하루에 몰리지 않게 한다 */
+function assignRestToDays(rest, dayPlaces, days, lastIdx){
+  const out = [];
+  for(let i=0;i<days;i++) out.push([]);
+  if(!rest.length) return out;
+  const mealCounts = dayPlaces.map(a=>a.length);
+  let total = rest.length;
+  mealCounts.forEach(n=>{ total += n; });
+  const base = Math.floor(total/days), rem = total % days;
+  const cap = [];
+  for(let i=0;i<days;i++){
+    cap.push(base + (i < rem ? 1 : 0));
+    /* 마지막 날은 1끼 + 주변 1~2곳만 */
+    if(i === lastIdx && days > 1) cap[i] = Math.min(cap[i], mealCounts[i] + 2);
+  }
+  const anchorsOf = i =>{
+    if(dayPlaces[i].length) return dayPlaces[i].concat(out[i]);
+    /* 식당이 없는 날은 앞(없으면 뒤) 날의 권역을 이어받는다 */
+    for(let j=i-1;j>=0;j--) if(dayPlaces[j].length) return dayPlaces[j].concat(out[j]);
+    for(let j=i+1;j<days;j++) if(dayPlaces[j].length) return dayPlaces[j].concat(out[j]);
+    return [HOTEL];
+  };
+  rest.slice().sort((a,b)=>_d(HOTEL,a) - _d(HOTEL,b)).forEach(p=>{
+    let bi = -1, bs = Infinity;
+    for(let i=0;i<days;i++){
+      const load = mealCounts[i] + out[i].length;
+      if(load >= cap[i]) continue;
+      const anchors = anchorsOf(i);
+      const dd = Math.min.apply(null, anchors.map(a=>_d(a,p))) + 0.3 * load;
+      if(dd < bs){ bs = dd; bi = i; }
+    }
+    if(bi < 0){
+      let minLoad = Infinity;
+      for(let i=0;i<days;i++){
+        const load = mealCounts[i] + out[i].length;
+        if(load < minLoad){ minLoad = load; bi = i; }
+      }
+    }
+    out[bi].push(p);
+  });
+  return out;
+}
+/* 끼니(고정 시각)를 지키면서 나머지를 가장 짧은 경로로 끼워 넣는다 */
+function orderDayWithMeals(startP, endP, meals, restList){
+  const anchors = meals.slice().sort((a,b)=>t2m(a.at) - t2m(b.at));
+  const segs = [];
+  let prev = startP;
+  anchors.forEach(a=>{ segs.push({from:prev, to:a.p, items:[]}); prev = a.p; });
+  segs.push({from:prev, to:endP, items:[]});
+  restList.forEach(p=>{
+    let bi = 0, bs = Infinity;
+    for(let i=0;i<segs.length;i++){
+      const s = segs[i];
+      const c = _d(s.from,p) + _d(p,s.to) - _d(s.from,s.to);
+      if(c < bs){ bs = c; bi = i; }
+    }
+    segs[bi].items.push(p);
+  });
+  const out = [];
+  segs.forEach((s,i)=>{
+    _twoOptFixed(s.from, s.to, s.items).forEach(p=>out.push(p));
+    if(anchors[i]) out.push(anchors[i].p);
+  });
+  return out;
+}
+function scheduleDay(ordered, mealAt, startMin){
+  const out = [];
+  let cur = roundUp10(startMin);
+  ordered.forEach(p=>{
+    const at = mealAt[p.id];
+    const t = at ? Math.max(t2m(at), cur) : roundUp10(cur);
+    out.push({p:p, time:m2t(t), meal:!!at});
+    cur = t + (at ? STAY_MIN + MOVE_GAP_MIN : STEP_MIN + MOVE_GAP_MIN);
+  });
+  return out;
+}
+function buildDayPlans(days, dayMeals, dayRest){
+  const plans = [];
+  for(let i=0;i<days;i++){
+    const startMin = _dayStartMin(i, days);
+    const endP = _dayEndPoint(i, days);
+    const meals = dayMeals[i];
+    const mealAt = {};
+    meals.forEach(m=>{ mealAt[m.p.id] = m.at; });
+    const ordered = orderDayWithMeals(HOTEL, endP, meals, dayRest[i]);
+    plans.push(scheduleDay(ordered, mealAt, startMin));
+  }
+  return plans;
+}
+/* 마지막 날: 공항 도착 목표를 넘기는 뒷부분은 잘라 내고 다른 날로 보낸다 */
+function fitLastDay(plan, targetMin){
+  const spill = [];
+  while(plan.length){
+    const s = plan[plan.length-1];
+    const arrive = t2m(s.time) + STAY_MIN + airportRideMin(s.p, AIRPORT) + 10;
+    if(arrive <= targetMin) break;
+    plan.pop(); spill.push(s.p);
+  }
+  return spill;
+}
 /* 거리(최근접+2-opt) + 하루 흐름(식사·카페·뷰티/쇼핑)을 고려해 일차·순서·시간을 짠다
    — 1~중간 일차는 숙소 출발→숙소 복귀 루프, 마지막 날은 숙소→공항 방향으로 잡는다. */
 function optimizePlan(){
@@ -2772,50 +3048,109 @@ function optimizePlan(){
   const noLoc = favs.filter(p=>!p.lat);
   if(!loc.length) return 0;
 
-  const chain = _twoOpt(HOTEL, _nearestChain(HOTEL, loc));
-  const groups = [];
-  for(let i=0;i<days;i++) groups.push([]);
-  chain.forEach((p,i)=>{ groups[Math.min(days-1, Math.floor(i*days/chain.length))].push(p); });
+  const slots = mealSlotsFor(days);
+  const foods = loc.filter(p=>p.cat==='food');
+  const others = loc.filter(p=>p.cat!=='food');
+  const fa = assignFoods(foods, slots);
 
-  // 빈 날짜가 있으면 사람이 가장 많은 날에서 하나씩 옮긴다
-  groups.forEach((g,i)=>{
-    if(g.length) return;
-    let bi=-1; groups.forEach((x,j)=>{ if(x.length>1 && (bi<0 || x.length>groups[bi].length)) bi=j; });
-    if(bi>=0) g.push(groups[bi].pop());
+  const dayMeals = [], dayRest = [];
+  for(let i=0;i<days;i++){ dayMeals.push([]); dayRest.push([]); }
+  slots.forEach(sl=>{
+    const p = fa.bySlot[sl.idx+'|'+sl.kind];
+    if(p) dayMeals[sl.idx].push({kind:sl.kind, at:sl.at, p:p});
+  });
+  dayMeals.forEach(l=>l.sort((a,b)=>t2m(a.at) - t2m(b.at)));
+
+  /* 슬롯보다 식당이 많으면 사람이 적은 날 저녁 뒤로 (야식) */
+  foods.filter(p=>!fa.used[p.id]).forEach(p=>{
+    let bi = 0, bm = Infinity;
+    for(let i=0;i<days;i++){
+      const n = dayMeals[i].length + dayRest[i].length + ((i === days-1) ? 1.5 : 0);
+      if(n < bm){ bm = n; bi = i; }
+    }
+    dayRest[bi].push(p);
   });
 
-  // 마지막 날은 공항 가는 방향(숙소→공항 경로에서 덜 돌아가는 곳) 그룹을 마지막으로
-  const filled = groups.filter(g=>g.length);
-  if(filled.length > 1){
-    const detour = p => _d(HOTEL,p) + _d(p,AIRPORT) - _d(HOTEL,AIRPORT);
-    const score = g => g.length ? g.reduce((s,p)=>s+detour(p),0)/g.length : Infinity;
-    let li = 0;
-    groups.forEach((g,i)=>{ if(score(g) < score(groups[li])) li = i; });
-    if(li !== groups.length-1){
-      const moved = groups.splice(li,1)[0];
-      groups.push(moved);
+  /* 카페·뷰티·소품은 그 날 식당·동선 권역과 가장 가까운 날로 */
+  const anchors = dayMeals.map(l=>l.map(m=>m.p));
+  const restGroups = assignRestToDays(others, anchors, days, days-1);
+  restGroups.forEach((g,i)=>{ g.forEach(p=>dayRest[i].push(p)); });
+
+  /* 마지막 날은 1끼 + 주변 1~2곳만 — 공항에서 먼 곳은 앞 날로 넘긴다 */
+  if(days > 1){
+    const lastMealP = dayMeals[days-1][0] ? dayMeals[days-1][0].p : null;
+    const pool = dayRest[days-1].slice();
+    const nearMeal = pool.filter(p=>lastMealP && _d(p, lastMealP) <= 2.5);
+    const byAir = pool.slice().sort((a,b)=>_d(a,AIRPORT) - _d(b,AIRPORT));
+    const keep = [];
+    nearMeal.forEach(p=>{ if(keep.length < 2 && keep.indexOf(p) < 0) keep.push(p); });
+    byAir.forEach(p=>{ if(keep.length < 2 && keep.indexOf(p) < 0) keep.push(p); });
+    dayRest[days-1].forEach(p=>{
+      if(keep.indexOf(p) >= 0) return;
+      let bi = 0, bm = Infinity;
+      for(let i=0;i<days-1;i++){
+        const n = dayMeals[i].length + dayRest[i].length;
+        if(n < bm){ bm = n; bi = i; }
+      }
+      dayRest[bi].push(p);
+    });
+    dayRest[days-1] = keep;
+  }
+
+  /* 빈 날짜가 무의미하게 생기지 않게 사람이 많은 날에서 하나씩 옮긴다 */
+  (function fillEmpty(){
+    const total = i => dayMeals[i].length + dayRest[i].length;
+    for(let guard=0; guard<8; guard++){
+      let empty = -1;
+      for(let i=0;i<days;i++){ if(total(i) === 0){ empty = i; break; } }
+      if(empty < 0) break;
+      let from = -1, best = 1;
+      for(let i=0;i<days;i++){
+        if(i === empty) continue;
+        if(dayRest[i].length > best){ best = dayRest[i].length; from = i; }
+      }
+      if(from < 0) break;
+      const list = dayRest[from], anchors2 = dayMeals[from].map(m=>m.p);
+      let mi = 0, md = -1;
+      list.forEach((p,i)=>{
+        const dd = anchors2.length ? Math.min.apply(null, anchors2.map(a=>_d(a,p))) : _d(HOTEL,p);
+        if(dd > md){ md = dd; mi = i; }
+      });
+      dayRest[empty].push(list.splice(mi,1)[0]);
+    }
+  })();
+
+  /* 일차별 최단 경로 + 시간 */
+  let plans = buildDayPlans(days, dayMeals, dayRest);
+  if(days > 1 && lastEndsAtAirport()){
+    const target = lastDayTimeline().targetMin;
+    for(let guard=0; guard<8; guard++){
+      const spill = fitLastDay(plans[days-1], target);
+      if(!spill.length) break;
+      spill.forEach(p=>{
+        for(let i=dayRest[days-1].length-1;i>=0;i--) if(dayRest[days-1][i] === p) dayRest[days-1].splice(i,1);
+        for(let i=dayMeals[days-1].length-1;i>=0;i--) if(dayMeals[days-1][i].p === p) dayMeals[days-1].splice(i,1);
+        let bi = 0, bm = Infinity;
+        for(let d=0; d<days-1; d++){
+          const n = dayMeals[d].length + dayRest[d].length;
+          if(n < bm){ bm = n; bi = d; }
+        }
+        dayRest[bi].push(p);
+      });
+      plans = buildDayPlans(days, dayMeals, dayRest);
     }
   }
 
-  const lastKey = DAY_KEYS[DAY_KEYS.length-1];
-  const tours = groups.map((g,di)=>{
-    if(!g.length) return [];
-    const dayKey = DAY_KEYS[di] || lastKey;
-    const end = (dayKey === lastKey && lastEndsAtAirport()) ? AIRPORT : HOTEL;
-    return _twoOptFixed(HOTEL, end, g);
-  });
-
   let pos = 1;
-  tours.forEach((t,di)=>{
-    const seen = {};
-    t.forEach(p=>{
-      LS.set('day_'+p.id, DAY_KEYS[di] || DAY_KEYS[DAY_KEYS.length-1]);
-      LS.set('pos_'+p.id, String(pos++));
-      LS.set('time_'+p.id, _suggestTime(p.cat, seen));
+  plans.forEach((plan, di)=>{
+    plan.forEach(s=>{
+      LS.set('day_'+s.p.id, DAY_KEYS[di]);
+      LS.set('pos_'+s.p.id, String(pos++));
+      LS.set('time_'+s.p.id, s.time);
     });
   });
   noLoc.forEach(p=>{
-    LS.set('day_'+p.id, DAY_KEYS[DAY_KEYS.length-1]);
+    LS.set('day_'+p.id, DAY_KEYS[days-1]);
     LS.set('pos_'+p.id, String(pos++));
   });
   return favs.length;
@@ -2873,7 +3208,10 @@ function renderPlan(){
       const dot = el('span','dh-dot'); dot.style.background = dayColor(g.day);
       head.appendChild(dot);
       head.appendChild(el('b',null,dayLabel(g.day)));
-      head.appendChild(el('span','dh-sub', g.stops.length+'곳 · 숙소 출발 → '+(endP===AIRPORT?'대련 공항 도착':'숙소 복귀')));
+      const sub = g.stops.length
+        ? (g.stops.length+'곳 · 숙소 출발 → '+(endP===AIRPORT?'대련 공항 도착':'숙소 복귀'))
+        : '이른 비행기 — 숙소에서 바로 공항으로';
+      head.appendChild(el('span','dh-sub', sub));
     } else {
       head.appendChild(el('b',null,'날짜 미정'));
       head.appendChild(el('span','dh-sub', g.stops.length+'곳 · 날짜를 고르면 그 날 숙소 출발·복귀가 붙어요'));
@@ -2886,7 +3224,7 @@ function renderPlan(){
         roww.appendChild(mkLink('mini daylink', l.url, (links.length>1 ? l.label+' · ' : '')+'구글맵으로 이 날 동선 열기 ↗'));
       });
       wrap.appendChild(roww);
-      appendDayStart(wrap, g, seq);
+      if(g.stops.length) appendDayStart(wrap, g, seq);
     }
 
     /* ---- 그 날 장소들 ---- */
@@ -2899,7 +3237,11 @@ function renderPlan(){
       row.appendChild(idx);
 
       const body = el('div','body');
-      body.appendChild(el('div','nm', p.nameKo));
+      const nameRow = el('div','nmrow');
+      nameRow.appendChild(el('div','nm', p.nameKo));
+      const mt = mealTagOf(p);
+      if(mt) nameRow.appendChild(el('span','mealbadge'+(mt==='점심'?'':' dinner'), mt));
+      body.appendChild(nameRow);
       body.appendChild(el('div','zh', p.nameZh));
 
       const ctr = el('div','controls');
@@ -2994,12 +3336,28 @@ function appendDayStart(wrap, g, seq){
 
   /* 1일차를 공항 도착으로 시작하는 모드 */
   if(isFirstDay && arrivalFromAirport()){
+    const tl = firstDayTimeline();
     const a = anchorCard('air','✈️');
     const top = el('div','ac-top');
     top.appendChild(el('b',null,'대련 공항 도착 → 숙소'));
-    top.appendChild(el('span','dh-sub', AIRPORT.nameZh));
+    top.appendChild(el('span','dh-sub', tl.given ? ('일정은 '+tl.hotel+'부터') : ('도착 시간 미입력 · 오전 '+tl.arr+' 도착으로 계산')));
     a.body.appendChild(top);
     a.body.appendChild(el('div','ac-zh', AIRPORT.nameKo+' · '+AIRPORT.addrZh));
+    const flow = el('div','ac-flow');
+    const step = (ico, label, time, sub)=>{
+      const s = el('span');
+      s.appendChild(el('b',null,ico));
+      s.appendChild(document.createTextNode(' '+label+' '));
+      s.appendChild(el('em',null,time));
+      if(sub) s.appendChild(el('span','sm',' '+sub));
+      return s;
+    };
+    flow.appendChild(step('✈️','도착',tl.arr));
+    flow.appendChild(el('span','ar','→'));
+    flow.appendChild(step('🧳','수속·출발',tl.leave,'약 +1시간'));
+    flow.appendChild(el('span','ar','→'));
+    flow.appendChild(step('🏨','숙소 도착',tl.hotel));
+    a.body.appendChild(flow);
     const ea = legEstimate(AIRPORT, HOTEL);
     a.body.appendChild(el('div','ac-mv', '공항에서 숙소까지 '+(ea? '🚕 차 약 '+ea.taxi+'분 · 🚇 지하철 2호선 (약 '+fmtDist(ea.d)+')' : '이동시간 계산 불가')));
     const row = el('div','ac-row');
@@ -3038,19 +3396,24 @@ function appendDayStart(wrap, g, seq){
 
 /* ---------- 일차 끝 카드 (🏨 숙소 복귀 / 마지막 날 ✈️ 공항 도착) ---------- */
 function appendDayEnd(wrap, g, seq){
-  const last = g.stops[g.stops.length-1].p;
-  const lastNo = seq.get(last.id);
+  const hasStops = g.stops.length > 0;
+  const last = hasStops ? g.stops[g.stops.length-1].p : HOTEL;
+  const lastNo = hasStops ? seq.get(last.id) : 0;
   const endP = dayEndPoint(g.day);
+  const where = hasStops ? (lastNo+'번에서 ') : '숙소에서 ';
 
   if(endP === AIRPORT){
     const est = legEstimate(last, AIRPORT);
+    const lt = lastDayTimeline();
     const c = anchorCard('air end','✈️');
     const top = el('div','ac-top');
     top.appendChild(el('b',null,'대련 저우쉐이쯔 국제공항 도착'));
+    top.appendChild(el('span','dh-sub','목표 '+lt.target+' · 출발 2시간 전'));
     c.body.appendChild(top);
     c.body.appendChild(el('div','ac-zh', '大连周水子国际机场 · '+AIRPORT.addrZh));
-    c.body.appendChild(el('div','ac-sub', '지하철 2호선 机场역 A출구가 터미널 앞 · 시내에서 차 30분 안팎'));
-    c.body.appendChild(el('div','ac-mv', lastNo+'번에서 '+(est? '🚕 차 약 '+est.taxi+'분 · 🚇 지하철 2호선 (약 '+fmtDist(est.d)+')' : '이동시간 계산 불가')));
+    c.body.appendChild(el('div','ac-sub', (lt.given ? ('출발 '+lt.dep+' → 공항 '+lt.target+' 도착 목표') : ('출발 시간 미입력 · 오후 '+lt.dep+' 기준'))
+      + (hasStops ? (' · 마지막 장소는 '+m2t(lastStopDeadline(last))+'까지 출발') : '')));
+    c.body.appendChild(el('div','ac-mv', where+(est? '🚕 차 약 '+est.taxi+'분 · 🚇 지하철 2호선 (약 '+fmtDist(est.d)+')' : '이동시간 계산 불가')));
     const row = el('div','ac-row');
     row.appendChild(mkLink('mini', gmapsRefQuery(AIRPORT), '구글맵 ↗'));
     row.appendChild(mkLink('mini amap', amapMarkerUrl(AIRPORT), '고덕지도 ↗'));
@@ -3073,7 +3436,7 @@ function appendDayEnd(wrap, g, seq){
   top.appendChild(el('b',null,'숙소 복귀'));
   top.appendChild(el('span','dh-sub','숙소 ★ '+hotelShort()));
   c.body.appendChild(top);
-  c.body.appendChild(el('div','ac-mv', lastNo+'번에서 '+(est? '🚶 도보 약 '+est.walk+'분 · 🚕 차 약 '+est.taxi+'분 (약 '+fmtDist(est.d)+')' : '위치 미확인 — 이동시간 계산 불가')));
+  c.body.appendChild(el('div','ac-mv', where+(est? '🚶 도보 약 '+est.walk+'분 · 🚕 차 약 '+est.taxi+'분 (약 '+fmtDist(est.d)+')' : '위치 미확인 — 이동시간 계산 불가')));
   const row = el('div','ac-row');
   if(est) row.appendChild(mkLink('mini', gmapsDirUrl(last, HOTEL, est.d>=2.5?'transit':'walking'), (est.d>=2.5?'🚇':'🚶')+' 길찾기 ↗'));
   if(g.day === lastDayKey()){
@@ -3195,10 +3558,10 @@ function buildText(mode){
     const day = g.day;
     const endP = day ? dayEndPoint(day) : null;
     out.push('▍'+(day||'날짜 미정')+(day?' · '+g.stops.length+'곳':' — 나중에 정할 곳'));
-    if(day){
+    if(day && g.stops.length){
       if(day === DAY_KEYS[0] && arrivalFromAirport()){
-        const ea = legEstimate(AIRPORT, HOTEL);
-        out.push('   ✈️ 대련 공항 도착 → 🏨 숙소'+(ea? ' (차 약 '+ea.taxi+'분 · 지하철 2호선, 약 '+fmtDist(ea.d)+')':''));
+        const tl = firstDayTimeline();
+        out.push('   ✈️ 대련 공항 도착 '+tl.arr+' → 🧳 수속·출발 '+tl.leave+' (약 +1시간) → 🏨 숙소 도착 '+tl.hotel);
       }
       const ef = legEstimate(HOTEL, g.stops[0].p);
       out.push('    숙소 출발 → '+seq.get(g.stops[0].p.id)+'번 '+(ef? '(도보 약 '+ef.walk+'분 / 차 약 '+ef.taxi+'분)':''));
@@ -3228,11 +3591,12 @@ function buildText(mode){
       }
     });
     if(day){
-      const last = g.stops[g.stops.length-1].p;
+      const last = g.stops.length ? g.stops[g.stops.length-1].p : HOTEL;
       const ee = legEstimate(last, endP);
+      const lt = lastDayTimeline();
       if(endP === AIRPORT){
-        out.push('   ✈️ 대련 저우쉐이쯔 국제공항 도착 (大连周水子国际机场 · '+AIRPORT.addrZh+')');
-        out.push('   ↳ 이동: 차 약 '+(ee? ee.taxi : '—')+'분 · 지하철 2호선 공항역'+(ee? ' (약 '+fmtDist(ee.d)+')':''));
+        out.push('   ✈️ 대련 저우쉐이쯔 국제공항 도착 (목표 '+lt.target+' · 출발 '+lt.dep+' 2시간 전)');
+        out.push('   ↳ '+(g.stops.length?('마지막 장소는 '+m2t(lastStopDeadline(last))+'까지 출발'):'숙소에서 바로')+' · 차 약 '+(ee? ee.taxi : '—')+'분 · 지하철 2호선 공항역'+(ee? ' (약 '+fmtDist(ee.d)+')':''));
       }else{
         out.push('   🏨 숙소 복귀'+(ee? ' (도보 약 '+ee.walk+'분 / 차 약 '+ee.taxi+'분, 약 '+fmtDist(ee.d)+')':''));
       }
@@ -4261,6 +4625,7 @@ function buildRoutePayload(nick){
   return {
     v:1,
     by: cleanStr(nick,20),
+    f: { a: flightArr(), d: flightDep() },
     h: { n: cleanStr(HOTEL.nameKo,60), z: cleanStr(HOTEL.nameZh,90), a: round6(HOTEL.lat), o: round6(HOTEL.lng) },
     p: items,
     m: cleanStr(am ? am.value : '', 2000)
@@ -4295,8 +4660,10 @@ function decodeRouteCode(code){
     });
   });
   const h = obj.h || {};
+  const f = obj.f || {};
   return {
     by: cleanStr(obj.by,20) || '친구',
+    flight: { arr: timeOk(f.a) ? f.a : '', dep: timeOk(f.d) ? f.d : '' },
     hotel: { nameKo: cleanStr(h.n,60) || '친구의 숙소', nameZh: cleanStr(h.z,90),
              lat: numOk(h.a,90) ? round6(h.a) : null, lng: numOk(h.o,180) ? round6(h.o) : null },
     items: items,
@@ -4470,6 +4837,15 @@ function importFriendOverwrite(){
   });
   LS.set('allmemo', inc.memo||'');
   const am=$('#allMemo'); if(am) am.value = inc.memo||'';
+  if(inc.flight){
+    if(timeOk(inc.flight.arr)) LS.set('flight_arr', inc.flight.arr); else LS.del('flight_arr');
+    if(timeOk(inc.flight.dep)) LS.set('flight_dep', inc.flight.dep); else LS.del('flight_dep');
+    if(flightArr()) LS.set('day1_airport','1');
+    const fa=$('#flightArr'), fd=$('#flightDep');
+    if(fa) fa.value = flightArr();
+    if(fd) fd.value = flightDep();
+    renderFlightHint();
+  }
   state.undoSnap = snap;
   afterPlanChange();
   toast('친구 동선 '+n+'곳으로 바꿨어요'+(made?' (친구가 만든 장소 '+made+'곳도 담았어요)':'')+(skipped?' · 위치가 없어 '+skipped+'곳은 건너뜀':''));
@@ -4887,7 +5263,42 @@ function updateTripHint(){
   const p = $('#tripHint'); if(!p) return;
   p.textContent = tripStart()
     ? '시작일은 이 기기(미니앱)에만 저장돼요. 공유 링크·복사한 동선 글에는 날짜가 들어가지 않고 1일차·2일차로만 나가요. 다른 사람에게 초대할 때는 [날짜 지우기]를 눌러 주세요.'
-    : '시작일을 비우면 1일차·2일차로만 표시돼요. 날짜를 넣으면 「1일차 (월/일 요일)」처럼 자동으로 붙어요.';
+    : '시작일 없이도 박수만 정하면 1일차·2일차로 바로 나눠 담아요. 시작일을 넣으면 「1일차 (월/일 요일)」처럼 붙어요.';
+}
+/* 비행기 시간을 넣으면 그 시간에 맞춰 동선을 다시 짠다(직접 고친 동선은 그대로 둔다) */
+function replanIfAuto(){
+  if(state.tab !== 'plan') return false;
+  if(PLACES.filter(p=>isFav(p.id)).length < 2) return false;
+  if(!autoPlannable()) return false;
+  optimizePlan(); LS.set('auto_ok','1');
+  return true;
+}
+function renderFlightHint(){
+  const p = $('#flightHint'); if(!p) return;
+  const f = firstDayTimeline(), l = lastDayTimeline();
+  const out = [];
+  out.push('✈️ 1일차 '+f.arr+' 도착 → 🧳 '+f.leave+' 수속·출발 → 🏨 '+f.hotel+' 숙소 도착, 일정은 '+f.hotel+'부터.');
+  out.push('🛫 마지막 날 '+l.dep+' 출발 → '+l.target+' 공항 도착 목표(출발 2시간 전).');
+  if(!flightArr() || !flightDep()){
+    const miss = [];
+    if(!flightArr()) miss.push('도착 '+FLIGHT_ARR_DEFAULT);
+    if(!flightDep()) miss.push('출발 '+FLIGHT_DEP_DEFAULT);
+    out.push('비운 칸은 '+miss.join(' · ')+' 기준으로 계산해요.');
+  }
+  p.textContent = out.join(' ');
+}
+function applyFlightTimes(){
+  const a = $('#flightArr'), d = $('#flightDep');
+  if(a){ const v = timeOk(a.value) ? a.value : ''; if(v) LS.set('flight_arr', v); else LS.del('flight_arr'); }
+  if(d){ const v = timeOk(d.value) ? d.value : ''; if(v) LS.set('flight_dep', v); else LS.del('flight_dep'); }
+  if(flightArr()) LS.set('day1_airport','1');
+  renderFlightHint();
+  const replanned = replanIfAuto();
+  renderPlan(); renderMap();
+  const n = PLACES.filter(p=>isFav(p.id)).length;
+  if(!replanned && n >= 2 && !autoPlannable()){
+    toast('비행기 시간을 저장했어요 — ✨ 최적 동선 다시 추천을 누르면 이 시간에 맞춰 다시 짜요');
+  }
 }
 function initTripUI(){
   const sel = $('#tripLen'), st = $('#tripStart'), cl = $('#tripClear');
@@ -4902,9 +5313,15 @@ function initTripUI(){
   sel.value = String(tripNights());
   st.value = tripStart();
   updateTripHint();
+  const fa = $('#flightArr'), fd = $('#flightDep'), fc = $('#flightClear');
+  if(fa){ fa.value = flightArr(); fa.onchange = applyFlightTimes; fa.onblur = applyFlightTimes; }
+  if(fd){ fd.value = flightDep(); fd.onchange = applyFlightTimes; fd.onblur = applyFlightTimes; }
+  if(fc) fc.onclick = ()=>{ LS.del('flight_arr'); LS.del('flight_dep'); if(fa) fa.value=''; if(fd) fd.value=''; applyFlightTimes(); };
+  renderFlightHint();
   sel.onchange = ()=>{
     LS.set('trip_nights', sel.value);
     syncDays(); pruneDays();
+    replanIfAuto();
     renderPlan(); renderPlanMap(); renderMap();
   };
   const applyStart = ()=>{
