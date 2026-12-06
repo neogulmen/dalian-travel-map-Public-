@@ -2630,8 +2630,8 @@ function drawBaseTile(ctx, x, y, z, size){
   fillArea(area('ww'), BASE_C.sea);
 
   /* 건물 블록: 확대했을 때만 */
-  if(z >= 15 && BASE.build && BASE.build.length){
-    fillArea(BASE.build, '#E7E0D2');
+  if(z >= 14 && BASE.build && BASE.build.length){
+    fillArea(BASE.build, z >= 15 ? '#E7E0D2' : '#EAE5DA');
     if(z >= 17){
       ctx.strokeStyle = '#DFD7C9'; ctx.lineWidth = 0.6; ctx.beginPath();
       BASE.build.forEach(it => {
@@ -2931,7 +2931,7 @@ function leafletView(mode){
   const favs = PLACES.filter(p => isFav(p.id) && p.lat);
   if(mode === 'hotel'){
     const h = wll(HOTEL);
-    return { bounds:[[h[0]-0.0058, h[1]-0.0075], [h[0]+0.0058, h[1]+0.0075]], label:'숙소 주변', maxZoom:15 };
+    return { bounds:[[h[0]-0.0049, h[1]-0.0060], [h[0]+0.0049, h[1]+0.0060]], label:'숙소 주변', maxZoom:15 };
   }
   if(mode === 'donggang'){
     return { bounds:[gcj2wgs(38.9188, 121.6540), gcj2wgs(38.9342, 121.7000)], label:'동항(东港)', maxZoom:15 };
