@@ -9126,12 +9126,15 @@ function switchTab(t){
     mounjaroTab();
     if(leafletOn()) setTimeout(()=>{ try{ mjMapRender(); }catch(e){} }, 120);
     const ms = $('#mjSection');
-    if(ms && ms.getBoundingClientRect){
+    const jump = ()=>{
+      if(!ms || !ms.getBoundingClientRect) return;
       const bar = document.querySelector('.sticky');
       const barH = bar ? bar.getBoundingClientRect().height : 96;
       const y = Math.max(0, ms.getBoundingClientRect().top + (window.scrollY || 0) - barH + 6);
-      try{ window.scrollTo({top: y, behavior:'smooth'}); }catch(e){}
-    }
+      try{ window.scrollTo(0, y); }catch(e){ try{ window.scrollTo({ top:y }); }catch(e2){} }
+    };
+    if(typeof requestAnimationFrame === 'function') requestAnimationFrame(jump);
+    setTimeout(jump, 40);
     return;
   }
   if(t==='plan'){
