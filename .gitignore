@@ -1,0 +1,30 @@
+# 비밀·키
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+secrets
+secrets.*
+secrets/
+*.secret
+*.secrets
+credentials.json
+service-account*.json
+.npmrc
+.netrc
+
+# 운영체제·에디터
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# 로그·임시 파일
+*.log
+tmp/
+.cache/
