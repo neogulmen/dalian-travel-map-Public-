@@ -9125,7 +9125,13 @@ function switchTab(t){
   if(t==='mj'){
     mounjaroTab();
     if(leafletOn()) setTimeout(()=>{ try{ mjMapRender(); }catch(e){} }, 120);
-    window.scrollTo({top:0, behavior:'smooth'});
+    const ms = $('#mjSection');
+    if(ms && ms.getBoundingClientRect){
+      const bar = document.querySelector('.sticky');
+      const barH = bar ? bar.getBoundingClientRect().height : 96;
+      const y = Math.max(0, ms.getBoundingClientRect().top + (window.scrollY || 0) - barH + 6);
+      try{ window.scrollTo({top: y, behavior:'smooth'}); }catch(e){}
+    }
     return;
   }
   if(t==='plan'){
