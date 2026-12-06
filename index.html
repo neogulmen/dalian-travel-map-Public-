@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>대련! 여행 미니맵</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
 <style>
 :root{
   color-scheme: light;
@@ -165,6 +166,48 @@ svg.map{display:block; background:
 .mapmode{position:absolute; left:10px; bottom:12px; z-index:3; font-size:11px; font-weight:700; color:var(--bamboo-deep);
   background:var(--card); border:1px solid var(--line); border-radius:100px; padding:5px 11px; box-shadow:0 2px 8px rgba(24,58,38,.10)}
 .pinslayer{cursor:pointer}
+
+/* ---------- 실제 지도(Leaflet) ---------- */
+.mapwrap.leaf{height:clamp(430px,108vw,560px)}
+#leafmap,#planLeaf{position:absolute; left:0; right:0; top:0; bottom:0; z-index:1}
+.leafmap.hidden{display:none}
+.mapwrap .leafmap,.mmwrap .leafmap{background:#EAF1EC}
+.leaflet-container{background:#EAF1EC; font-family:var(--sans); font-size:12px; outline:none}
+.leaflet-container .leaflet-control-attribution{font-size:9px; line-height:1.35; padding:1px 4px;
+  background:rgba(255,255,255,.82); color:#6E7D73; border-radius:6px 0 0 0; box-shadow:0 1px 3px rgba(20,40,28,.10)}
+.leaflet-container .leaflet-control-attribution a{color:#55655B}
+.mapmode.offline{background:#FFF9E9; border-color:#EBD9A8; color:#7A5B1E}
+.dmpin{background:none; border:0}
+.dmpin i,.dmpin b{position:absolute; left:0; top:0; width:100%; height:100%; box-sizing:border-box}
+.dmpin i{border-radius:50%; border:2.4px solid #fff; box-shadow:0 1px 5px rgba(20,40,28,.35)}
+.dmpin b{display:flex; align-items:center; justify-content:center;
+  font:700 11.5px/1 Pretendard,-apple-system,sans-serif; color:#fff; letter-spacing:0}
+.dmpin.hotel b,.dmpin.air b{font-size:13px}
+.dmdot{background:none; border:0}
+.dmdot i{display:block; width:14px; height:14px; margin:1px; box-sizing:border-box;
+  border-radius:50%; border:2px solid #fff; box-shadow:0 1px 3px rgba(20,40,28,.30)}
+.dmlab{background:none; border:0; white-space:nowrap; pointer-events:none}
+.dmlab span{position:absolute; left:16px; top:-13px; display:inline-block; padding:1px 5px 2px;
+  background:rgba(255,255,255,.93); border:1px solid #E2EDE6; border-radius:6px;
+  font:600 10.5px/1.35 Pretendard,-apple-system,sans-serif; color:#26312A;
+  box-shadow:0 1px 3px rgba(20,40,28,.12)}
+.dmlab span b{color:#B8452F; font-weight:700}
+.dmlab.hotel span{border-color:#BFDECB; color:#1F5A39}
+.dmlab .dmlab.air span{color:#2F6E9B}
+.dmarr{background:none; border:0; pointer-events:none}
+.dmarr i{display:block; width:0; height:0; margin:1px 0 0 2px; border:5px solid transparent;
+  border-left:8px solid #3D2E24; filter:drop-shadow(0 0 1.3px #fff) drop-shadow(0 0 1.3px #fff)}
+.baselab{background:none; border:0; white-space:nowrap; pointer-events:none}
+.baselab i{position:absolute; left:0; top:0; font:600 10.5px/1.1 Pretendard,-apple-system,sans-serif; font-style:normal;
+  color:#6C6353; white-space:nowrap; transform:translate(-50%,-50%);
+  text-shadow:0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 5px #fff}
+.baselab i span{display:inline-block; transform-origin:50% 50%}
+.baselab.pk i{color:#3E6B44; font-weight:700}
+.baselab.sq i{color:#7A5B2E; font-weight:700; font-size:10.5px}
+.baselab.nb i{color:#94897A; font-size:9.5px; letter-spacing:.14em}
+.baselab.ap i{color:#2F6E9B; font-weight:700; font-size:11px}
+.baselab.st i{color:#55504A; font-weight:700}
+.baselab.poi i{color:#6B5B4A}
 .legend{display:flex; gap:12px; flex-wrap:wrap; padding:10px 14px; font-size:11.5px; color:var(--ink2); border-top:1px solid var(--line2)}
 .legend i{display:inline-block; width:10px;height:10px;border-radius:50%; margin-right:5px; vertical-align:-1px}
 .maplinks{display:flex; flex-wrap:wrap; gap:7px; align-items:center; padding:0 14px 13px}
@@ -830,6 +873,7 @@ a.btn,a.pill,a.mini{display:inline-flex; align-items:center; gap:4px}
         <div class="mapscroll" id="mapscroll">
           <svg class="map" id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="대련 장소 지도"></svg>
         </div>
+        <div class="leafmap hidden" id="leafmap" role="application" aria-label="대련 장소 지도"></div>
         <div class="mapmode" id="mapMode">내 동선</div>
         <div class="mapctl">
           <button id="mZoomIn" aria-label="확대">＋</button>
@@ -855,7 +899,7 @@ a.btn,a.pill,a.mini{display:inline-flex; align-items:center; gap:4px}
     <div class="daytabs" id="dayTabs" role="tablist" aria-label="일차 선택"></div>
     <div class="mmcard" id="mmCard">
       <div class="mmhead"><b>동선 한눈에</b><span id="mmCount"></span></div>
-      <div class="mmwrap" id="mmwrap"><svg id="planMap" role="img" aria-label="내 동선 지도"></svg></div>
+      <div class="mmwrap" id="mmwrap"><svg id="planMap" role="img" aria-label="내 동선 지도"></svg><div class="leafmap hidden" id="planLeaf" aria-label="내 동선 지도"></div></div>
       <div class="gmrow" id="gmRoute"></div>
     </div>
     <div id="friendSection" class="friendbox hidden"></div>
@@ -1056,6 +1100,8 @@ a.btn,a.pill,a.mini{display:inline-flex; align-items:center; gap:4px}
 
 <div class="toast" id="toast"></div>
 
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/dalian-basemap.js"></script>
 <script>
 /* =========================================================
    DATA
@@ -2434,6 +2480,532 @@ function drawMapContent(svg, pr, cfg){
   svg.appendChild(bt);
 }
 
+/* =========================================================
+   실제 지도 — Leaflet + CartoDB Voyager 타일
+   · 인터넷이 되면 실제 도로·지명 타일이 뜨고,
+   · 피클 미니앱처럼 바깥 이미지가 막힌 곳에서는
+     OSM 데이터로 만든 오프라인 벡터 배경(도로·공원·바다·지명)이 대신 깔린다.
+   · 저장된 좌표는 중국 구글맵 기준(GCJ-02)이라, 지도에 그릴 때만
+     WGS-84로 바꿔서 꽂는다(안 바꾸면 핀이 500m쯤 밀린다).
+   ========================================================= */
+const LFT = (typeof L !== 'undefined' && L && typeof L.map === 'function' && typeof L.tileLayer === 'function') ? L : null;
+/* CartoDB Voyager는 지금 API 키를 요구해(워터마크) 공개 페이지에는 못 쓴다.
+   키 없는 OpenStreetMap 표준 타일을 쓴다 — 실제 도로·지명이 그대로 나온다. */
+const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const TILE_ATTR = '© OpenStreetMap contributors';
+const BASE_DATA = (typeof window !== 'undefined' && window.DALIAN_MAP) ? window.DALIAN_MAP : null;
+
+/* ---------- 좌표계: GCJ-02 ⇄ WGS-84 ---------- */
+const GCJ_A = 6378245.0, GCJ_EE = 0.00669342162296594323;
+function gcjOutside(lat, lng){
+  if(!(lat > 0.8293 && lat < 55.8271 && lng > 72.004 && lng < 137.8347)) return true;
+  /* 한반도·일본은 GCJ-02를 쓰지 않으니 건드리지 않는다 */
+  if(lat > 33 && lat < 39.8 && lng > 124 && lng < 132.4) return true;
+  if(lat > 30 && lat < 46 && lng > 129.4 && lng < 146) return true;
+  return false;
+}
+function _gLat(x, y){
+  let r = -100 + 2*x + 3*y + 0.2*y*y + 0.1*x*y + 0.2*Math.sqrt(Math.abs(x));
+  r += (20*Math.sin(6*x*Math.PI) + 20*Math.sin(2*x*Math.PI)) * 2/3;
+  r += (20*Math.sin(y*Math.PI) + 40*Math.sin(y/3*Math.PI)) * 2/3;
+  r += (160*Math.sin(y/12*Math.PI) + 320*Math.sin(y*Math.PI/30)) * 2/3;
+  return r;
+}
+function _gLng(x, y){
+  let r = 300 + x + 2*y + 0.1*x*x + 0.1*x*y + 0.1*Math.sqrt(Math.abs(x));
+  r += (20*Math.sin(6*x*Math.PI) + 20*Math.sin(2*x*Math.PI)) * 2/3;
+  r += (20*Math.sin(x*Math.PI) + 40*Math.sin(x/3*Math.PI)) * 2/3;
+  r += (150*Math.sin(x/12*Math.PI) + 300*Math.sin(x/30*Math.PI)) * 2/3;
+  return r;
+}
+function wgs2gcj(lat, lng){
+  if(gcjOutside(lat, lng)) return [lat, lng];
+  let dLat = _gLat(lng-105, lat-35), dLng = _gLng(lng-105, lat-35);
+  const rad = lat/180*Math.PI, magic = 1 - GCJ_EE*Math.sin(rad)*Math.sin(rad);
+  dLat = (dLat*180) / ((GCJ_A*(1-GCJ_EE))/(magic*Math.sqrt(magic))*Math.PI);
+  dLng = (dLng*180) / (GCJ_A/Math.sqrt(magic)*Math.cos(rad)*Math.PI);
+  return [lat+dLat, lng+dLng];
+}
+function gcj2wgs(lat, lng){
+  if(gcjOutside(lat, lng)) return [lat, lng];
+  const g = wgs2gcj(lat, lng);
+  return [lat-(g[0]-lat), lng-(g[1]-lng)];
+}
+const toWgs = (lat, lng) => gcj2wgs(lat, lng);
+const toGcj = (lat, lng) => wgs2gcj(lat, lng);
+/* 저장된 좌표(GCJ) → 지도용 [lat,lng](WGS) */
+function wll(p){ const c = gcj2wgs(p.lat, p.lng); return [c[0], c[1]]; }
+const CAT_HEX = { food:'#B8452F', cafe:'#8A5E33', makeup:'#B0467A', hair:'#6A55A4', nail:'#96700C', spa:'#2A7482', massage:'#3F7A46', gift:'#A8435B' };
+const catHex = p => CAT_HEX[p && p.cat] || '#55655B';
+const DAY_HEX = ['#C93F32','#2F7E9B','#8A6BA8','#4C8A5F','#B8532F','#3F6FA8','#A05A7A'];
+function dayHex(day){ const i = DAY_KEYS.indexOf(day); return i < 0 ? '#9DB3A8' : DAY_HEX[i % DAY_HEX.length]; }
+
+/* ---------- 오프라인 벡터 배경 ---------- */
+/* 건물 외곽선: base36 델타 문자열(좌표당 2글자, 1e-5도)을 푼다 */
+function decodeRing(str){
+  const parts = String(str).split(',');
+  let la = parseInt(parts[0], 36), ln = parseInt(parts[1], 36);
+  const out = [la/1e5, ln/1e5];
+  let i = 2;
+  while(i < parts.length){
+    const p = parts[i];
+    if(p.charAt(0) === '!'){ la = parseInt(p.slice(1), 36); ln = parseInt(parts[i+1], 36); i += 2; }
+    else { la += parseInt(p.slice(0, 2), 36) - 648; ln += parseInt(p.slice(2), 36) - 648; i += 1; }
+    out.push(la/1e5, ln/1e5);
+  }
+  return out;
+}
+const BASE = (function(){
+  if(!BASE_DATA || !BASE_DATA.r) return null;
+  const bbx = co => {
+    let a = 90, b = 180, c = -90, d = -180;
+    for(let i = 0; i < co.length; i += 2){
+      const la = co[i], ln = co[i+1];
+      if(la < a) a = la; if(la > c) c = la;
+      if(ln < b) b = ln; if(ln > d) d = ln;
+    }
+    return [a, b, c, d];
+  };
+  const pack = o => Object.keys(o || {}).map(k => ({ n: o[k][0], c: o[k][1], b: bbx(o[k][1]) }));
+  const out = { road:{}, area:{}, rail:[], lb: BASE_DATA.lb || [] };
+  Object.keys(BASE_DATA.r || {}).forEach(k => { out.road[k] = pack(BASE_DATA.r[k]); });
+  Object.keys(BASE_DATA.a || {}).forEach(k => { out.area[k] = pack(BASE_DATA.a[k]); });
+  out.rail = (BASE_DATA.rail || []).map(r => ({ k: r[1], c: r[2], b: bbx(r[2]) }));
+  out.build = (BASE_DATA.bd || []).map(it => { const c = decodeRing(it[1]); return { c: c, b: bbx(c) }; });
+  return out;
+})();
+
+const BASE_C = {
+  land:'#F7F5F0', sea:'#A9D2EE', park:'#D9EACD', grass:'#E6F0DC', square:'#EDE5D8',
+  com:'#F6EDEA', ind:'#EFEAE5', res:'#F0EAE0', casing:'#DDD5C5', fill:'#FFFFFF',
+  major:'#FBD98C', majorCase:'#E4B75C', prim:'#FCE7AE', primCase:'#E3CB92', rail:'#D5CEBF'
+};
+function mercY(lat){ return Math.log(Math.tan(Math.PI/4 + lat*Math.PI/360)); }
+
+function drawBaseTile(ctx, x, y, z, size){
+  const n = Math.pow(2, z), N = 256*n, ox = x*256, oy = y*256;
+  const X = lng => (lng + 180)/360*N - ox;
+  const Y = lat => (0.5 - mercY(lat)/(2*Math.PI))*N - oy;
+  const lngW = x/n*360 - 180, lngE = (x+1)/n*360 - 180;
+  const latN = Math.atan(Math.sinh(Math.PI*(1 - 2*y/n)))*180/Math.PI;
+  const latS = Math.atan(Math.sinh(Math.PI*(1 - 2*(y+1)/n)))*180/Math.PI;
+  const hit = b => b[0] <= latN && b[2] >= latS && b[1] <= lngE && b[3] >= lngW;
+
+  ctx.fillStyle = BASE_C.land; ctx.fillRect(0, 0, size, size);
+  if(!BASE) return;
+
+  const fillArea = (list, color) => {
+    ctx.fillStyle = color; ctx.beginPath();
+    list.forEach(it => {
+      if(!hit(it.b)) return;
+      const c = it.c; ctx.moveTo(X(c[1]), Y(c[0]));
+      for(let i = 2; i < c.length; i += 2) ctx.lineTo(X(c[i+1]), Y(c[i]));
+      ctx.closePath();
+    });
+    ctx.fill();
+  };
+  const strokeList = (list, color, w, dash) => {
+    ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.setLineDash(dash || []);
+    ctx.beginPath();
+    list.forEach(it => {
+      if(!hit(it.b)) return;
+      const c = it.c; ctx.moveTo(X(c[1]), Y(c[0]));
+      for(let i = 2; i < c.length; i += 2) ctx.lineTo(X(c[i+1]), Y(c[i]));
+    });
+    ctx.stroke();
+    if(dash) ctx.setLineDash([]);
+  };
+  const area = k => BASE.area[k] || [];
+  const road = k => BASE.road[k] || [];
+
+  fillArea(area('sea'), BASE_C.sea);
+  fillArea(area('rs'), BASE_C.res);
+  fillArea(area('gr'), BASE_C.grass);
+  fillArea(area('pk'), BASE_C.park);
+  fillArea(area('cm'), BASE_C.com);
+  fillArea(area('id'), BASE_C.ind);
+  fillArea(area('sq'), BASE_C.square);
+  fillArea(area('wt'), BASE_C.sea);
+  fillArea(area('ww'), BASE_C.sea);
+
+  /* 건물 블록: 확대했을 때만 */
+  if(z >= 15 && BASE.build && BASE.build.length){
+    fillArea(BASE.build, '#E7E0D2');
+    if(z >= 17){
+      ctx.strokeStyle = '#DFD7C9'; ctx.lineWidth = 0.6; ctx.beginPath();
+      BASE.build.forEach(it => {
+        if(!hit(it.b)) return;
+        const c = it.c; ctx.moveTo(X(c[1]), Y(c[0]));
+        for(let i = 2; i < c.length; i += 2) ctx.lineTo(X(c[i+1]), Y(c[i]));
+        ctx.closePath();
+      });
+      ctx.stroke();
+    }
+  }
+
+  /* 철도 */
+  BASE.rail.forEach(r => {
+    if(!hit(r.b)) return;
+    strokeList([r], BASE_C.rail, r.k === 'subway' ? 2.2 : 1.6, r.k === 'subway' ? [6, 4] : [3, 3]);
+  });
+
+  /* 도로: 아래 등급부터(굵은 간선이 위로) */
+  const w = {
+    re: z >= 17 ? 3.4 : z >= 16 ? 2.4 : 1.5,
+    te: z >= 16 ? 4.6 : z >= 15 ? 3.6 : 2.4,
+    se: z >= 16 ? 5.8 : z >= 15 ? 4.6 : 3.1,
+    pr: z >= 16 ? 7.6 : z >= 15 ? 6.2 : 4.2,
+    hw: z >= 16 ? 9.6 : z >= 15 ? 8 : 5.4
+  };
+  const steps = [['re', BASE_C.fill, BASE_C.casing], ['te', BASE_C.fill, BASE_C.casing],
+                 ['se', BASE_C.fill, BASE_C.casing], ['pr', BASE_C.prim, BASE_C.primCase],
+                 ['hw', BASE_C.major, BASE_C.majorCase]];
+  steps.forEach(st => {
+    const k = st[0];
+    if(!road(k).length) return;
+    strokeList(road(k), st[2], w[k] + 1.7);
+    strokeList(road(k), st[1], w[k]);
+  });
+  if(z >= 16) strokeList(road('pe'), '#E9DFD2', 2.4, [5, 3]);
+}
+
+function makeBaseLayer(){
+  const BaseGrid = LFT.GridLayer.extend({
+    createTile: function(coords, done){
+      const size = this.getTileSize();
+      const dpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(size.x*dpr); cv.height = Math.round(size.y*dpr);
+      if(cv.style){ cv.style.width = size.x+'px'; cv.style.height = size.y+'px'; }
+      const ctx = cv.getContext ? cv.getContext('2d') : null;
+      if(ctx){ ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawBaseTile(ctx, coords.x, coords.y, coords.z, size.x); }
+      if(done) setTimeout(() => done(null, cv), 0);
+      return cv;
+    }
+  });
+  return new BaseGrid({ tileSize: 256, minZoom: 10, maxZoom: 18, attribution: '' });
+}
+
+/* ---------- 지도 인스턴스 ---------- */
+const MAPS = { main:null, plan:null };
+function mapStore(kind){
+  if(MAPS[kind]) return MAPS[kind];
+  const el = $(kind === 'plan' ? '#planLeaf' : '#leafmap');
+  if(!el) return null;
+  let map;
+  try{
+    map = LFT.map(el, {
+      zoomControl:false, attributionControl:false, preferCanvas:true,
+      minZoom:11, maxZoom:18, center:[38.9208, 121.6389], zoom:14,
+      scrollWheelZoom: kind === 'main', dragging:true, boxZoom:false,
+      keyboard:false, doubleClickZoom:true, touchZoom:true
+    });
+  }catch(e){ return null; }
+  const S = { kind:kind, map:map, tile:null, base:null, baseOn:false, ok:0, err:0,
+    pins: LFT.layerGroup().addTo(map), route: LFT.layerGroup().addTo(map),
+    labels: LFT.layerGroup().addTo(map), dots: LFT.layerGroup().addTo(map) };
+  if(LFT.control && LFT.control.attribution){
+    try{
+      const att = LFT.control.attribution({ prefix:false, position:'bottomright' });
+      att.addAttribution(TILE_ATTR); att.addTo(map);
+    }catch(e){}
+  }
+  const tile = LFT.tileLayer(TILE_URL, {
+    minZoom:11, maxZoom:19, className:'leaftiles', updateWhenIdle:true
+  });
+  tile.on('tileload', () => {
+    S.ok++;
+    if(S.baseOn && S.ok > 3) baseOff(S);
+  });
+  tile.on('tileerror', () => {
+    S.err++;
+    if(!S.ok && S.err >= 2) baseOn(S);
+  });
+  tile.addTo(map);
+  S.tile = tile;
+  if(typeof navigator !== 'undefined' && navigator.onLine === false) baseOn(S);
+  else setTimeout(() => { if(!S.ok && !S.baseOn) baseOn(S); }, 3600);
+  map.on('moveend zoomend', () => { updateBaseLabels(S); updatePlaceLabels(S); syncDotZoom(S); });
+  map.on('click', e => { if(kind === 'main') leafletTap(e); });
+  MAPS[kind] = S;
+  return S;
+}
+function baseOn(S){
+  if(!BASE || !S || S.baseOn) return;
+  S.baseOn = true;
+  try{ S.base = makeBaseLayer().addTo(S.map); if(S.base.bringToBack) S.base.bringToBack(); }catch(e){ S.base = null; }
+  if(S.kind === 'main'){ const mode = $('#mapMode'); if(mode) mode.classList.add('offline'); }
+  updateBaseLabels(S);
+}
+function baseOff(S){
+  if(!S || !S.baseOn) return;
+  S.baseOn = false;
+  try{ if(S.base) S.map.removeLayer(S.base); }catch(e){}
+  S.base = null;
+  if(S.labels) S.labels.clearLayers();
+  if(S.kind === 'main'){ const mode = $('#mapMode'); if(mode) mode.classList.remove('offline'); }
+}
+
+/* ---------- 배경 지도 지명 ---------- */
+function updateBaseLabels(S){
+  if(!S || !S.labels) return;
+  S.labels.clearLayers();
+  if(!S.baseOn || !BASE) return;
+  const map = S.map, z = map.getZoom();
+  if(z < 13) return;
+  let b;
+  try{ b = map.getBounds(); }catch(e){ return; }
+  const W = b.getWest(), E = b.getEast(), N = b.getNorth(), Ss = b.getSouth();
+  const cand = [];
+  (BASE.lb || []).forEach(it => {
+    const la = it[0], ln = it[1], kind = it[3];
+    if(la < Ss || la > N || ln < W || ln > E) return;
+    if(kind === 'rd'){
+      const rank = it[5] || 1;
+      if(z < 14) return;
+      if(z < 15 && rank < 2) return;
+      if(z >= 16 && rank < 3 && S.kind === 'plan') return;
+    }else if(kind === 'sq' || kind === 'pk'){
+      if(z < 13.5) return;
+    }else if(kind === 'nb'){
+      if(z > 14.5) return;
+    }
+    cand.push(it);
+  });
+  if(!cand.length) return;
+  const placed = [];
+  const seen = [];
+  const limit = S.kind === 'plan' ? 16 : 38;
+  for(const it of cand){
+    if(placed.length >= limit) break;
+    let pt;
+    try{ pt = map.latLngToContainerPoint([it[0], it[1]]); }catch(e){ continue; }
+    const sameName = seen.some(q => q.t === String(it[2]));
+    if(sameName) continue;
+    const wpx = Math.min(150, 11*String(it[2]).length*0.95 + 8), hpx = 15;
+    const box = { x: pt.x - wpx/2, y: pt.y - hpx/2, w: wpx, h: hpx };
+    let over = false;
+    for(const q of placed){
+      if(!(box.x + box.w < q.x || q.x + q.w < box.x || box.y + box.h < q.y || q.y + q.h < box.y)){ over = true; break; }
+    }
+    if(over) continue;
+    placed.push(box); seen.push({ t:String(it[2]), x:pt.x, y:pt.y });
+    const cls = 'baselab ' + (it[3] || '');
+    const nm = String(it[2]);
+    let html = escapeHtml(nm);
+    if(it[3] === 'rd' && it[4]) html = '<i><span style="transform:rotate(' + (-it[4]).toFixed(1) + 'deg)">' + html + '</span></i>';
+    else html = '<i><span>' + html + '</span></i>';
+    const ic = LFT.divIcon({ className: cls, html: html, iconSize:[0, 0], iconAnchor:[0, 0] });
+    S.labels.addLayer(LFT.marker([it[0], it[1]], { icon: ic, interactive:false, keyboard:false }));
+  }
+}
+
+/* ---------- 핀·라벨 아이콘 ---------- */
+function pinIcon(hex, num, big, cls){
+  const size = big ? 28 : 26;
+  let html;
+  if(num == null) html = '<i' + (hex ? ' style="background:' + hex + '"' : '') + '></i>';
+  else html = '<i' + (hex ? ' style="background:' + hex + '"' : '') + '></i><b>' + escapeHtml(String(num)) + '</b>';
+  return LFT.divIcon({ className: 'dmpin' + (cls ? ' ' + cls : ''), html: html, iconSize:[size, size], iconAnchor:[size/2, size/2] });
+}
+function dotIcon(p){
+  return LFT.divIcon({ className:'dmdot', html:'<i style="background:' + catHex(p) + '"></i>', iconSize:[16,16], iconAnchor:[8,8] });
+}
+function nameIcon(text, cls){
+  return LFT.divIcon({ className:'dmlab' + (cls ? ' ' + cls : ''), html:'<span>' + text + '</span>', iconSize:[0, 0], iconAnchor:[0, 12] });
+}
+function arrowIcon(hex, deg){
+  return LFT.divIcon({ className:'dmarr', html:'<i style="transform:rotate(' + deg.toFixed(1) + 'deg)"></i>', iconSize:[12, 12], iconAnchor:[6, 6] });
+}
+function calcAngle(a, b){
+  const kx = Math.cos(a[0]*Math.PI/180);
+  return -Math.atan2(b[0]-a[0], (b[1]-a[1])*kx) * 180/Math.PI;
+}
+
+/* ---------- 공통 레이어 ---------- */
+function drawLeafletStops(S, groups, opts){
+  const o = opts || {};
+  const posMap = new Map();
+  groups.forEach(g => g.stops.forEach((s, i) => posMap.set(s.p.id, i+1)));
+  const plan = []; groups.forEach(g => g.stops.forEach(s => plan.push(s)));
+  const hasPlan = plan.length > 0;
+  const names = [];
+
+  /* 동선 */
+  groups.forEach(g => {
+    const pts = [wll(HOTEL)];
+    g.stops.forEach(s => { if(s.p.lat) pts.push(wll(s.p)); });
+    if(g.day){ const end = dayEndPoint(g.day); if(end && end.lat) pts.push(wll(end)); }
+    if(pts.length < 2) return;
+    const col = g.day ? dayHex(g.day) : '#9DB3A8';
+    try{
+      S.route.addLayer(LFT.polyline(pts, { color:'#FFFFFF', weight:7.5, opacity:.95, lineCap:'round', lineJoin:'round' }));
+      S.route.addLayer(LFT.polyline(pts, { color: col, weight:4.2, opacity:.96, lineCap:'round', lineJoin:'round', dashArray: g.day ? null : '7 6' }));
+      if(o.arrows !== false && pts.length <= 12){
+        for(let i = 1; i < pts.length; i++){
+          const a = pts[i-1], b = pts[i];
+          if(haversineKm({ lat:a[0], lng:a[1] }, { lat:b[0], lng:b[1] }) < 0.25) continue;
+          const mid = [(a[0]+b[0])/2, (a[1]+b[1])/2];
+          S.route.addLayer(LFT.marker(mid, { icon: arrowIcon(col, calcAngle(a, b)), interactive:false }));
+        }
+      }
+    }catch(e){}
+  });
+
+  /* 찜 안 한 곳: 작은 점 */
+  PLACES.filter(p => p.lat && !posMap.has(p.id)).forEach(p => {
+    try{
+      const m = LFT.marker(wll(p), { icon: dotIcon(p), title: p.nameKo + ' · ' + (p.nameZh || ''), riseOnHover:true });
+      m.on('click', () => { if(state.pick) return; openDetail(p.id); });
+      (S.dots || S.pins).addLayer(m);
+    }catch(e){}
+  });
+
+  /* 찜한 곳: 번호 핀 + 이름 라벨 */
+  plan.forEach(s => {
+    const p = s.p;
+    if(!p.lat) return;
+    try{
+      const m = LFT.marker(wll(p), { icon: pinIcon(catHex(p), posMap.get(p.id)), title: p.nameKo, riseOnHover:true, zIndexOffset:200 });
+      m.on('click', () => { if(state.pick) return; openDetail(p.id); });
+      S.pins.addLayer(m);
+      if(o.names !== false && hasPlan) names.push({ ll: wll(p), text: '<b>' + posMap.get(p.id) + '</b> ' + escapeHtml(shortName(p)), cls:'' });
+    }catch(e){}
+  });
+
+  /* 숙소 ★ */
+  try{
+    const hm = LFT.marker(wll(HOTEL), { icon: pinIcon('#2D7A4D', '★', true, 'hotel'), title: HOTEL.nameKo, zIndexOffset:600 });
+    hm.on('click', () => { if(state.pick) return; openDetail('hotel'); });
+    S.pins.addLayer(hm);
+    if(o.names !== false) names.push({ ll: wll(HOTEL), text: '숙소 ★ ' + escapeHtml(hotelShort()), cls:'hotel' });
+  }catch(e){}
+
+  /* 공항 ✈ */
+  if(groups.some(g => g.day && dayEndPoint(g.day) === AIRPORT)){
+    try{
+      S.pins.addLayer(LFT.marker(wll(AIRPORT), { icon: pinIcon('#2F6E9B', '✈', true, 'air'), title: AIRPORT.nameKo, interactive:false }));
+      if(o.names !== false) names.push({ ll: wll(AIRPORT), text: '✈️ 저우쉐이쯔 공항', cls:'air' });
+    }catch(e){}
+  }
+  S.names = names;
+  updatePlaceLabels(S);
+  return { posMap: posMap, plan: plan };
+}
+
+/* 핀 이름표: 화면에서 겹치면 뒤쪽 것을 접는다 */
+function updatePlaceLabels(S){
+  if(!S || !S.labels) return;
+  if(!S.nameLayer) S.nameLayer = LFT.layerGroup().addTo(S.map);
+  S.nameLayer.clearLayers();
+  if(!S.names || !S.names.length) return;
+  const map = S.map;
+  const placed = [];
+  S.names.slice().sort((a, b) => (b.cls === 'hotel' ? 1 : 0) - (a.cls === 'hotel' ? 1 : 0)).forEach((n, i) => {
+    if(i >= 12) return;
+    let pt;
+    try{ pt = map.latLngToContainerPoint(n.ll); }catch(e){ return; }
+    const wpx = Math.min(150, 11*String(n.text.replace(/<[^>]+>/g, '')).length*0.95 + 10), hpx = 17;
+    const box = { x: pt.x + 14, y: pt.y - 12, w: wpx, h: hpx };
+    for(const q of placed){
+      if(!(box.x + box.w < q.x || q.x + q.w < box.x || box.y + box.h < q.y || q.y + q.h < box.y)) return;
+    }
+    placed.push(box);
+    S.nameLayer.addLayer(LFT.marker(n.ll, { icon: nameIcon(n.text, n.cls), interactive:false }));
+  });
+}
+
+/* 너무 멀리 보일 때는 찜 안 한 점을 접어 지도를 깔끔하게 */
+function syncDotZoom(S){
+  if(!S || !S.dots) return;
+  let z = 14;
+  try{ z = S.map.getZoom(); }catch(e){}
+  const on = S.map.hasLayer(S.dots);
+  if(z < 13 && on) S.map.removeLayer(S.dots);
+  else if(z >= 13 && !on) S.map.addLayer(S.dots);
+}
+
+/* ---------- 메인 지도 ---------- */
+function leafletView(mode){
+  const favs = PLACES.filter(p => isFav(p.id) && p.lat);
+  if(mode === 'hotel'){
+    const h = wll(HOTEL);
+    return { bounds:[[h[0]-0.0058, h[1]-0.0075], [h[0]+0.0058, h[1]+0.0075]], label:'숙소 주변', maxZoom:15 };
+  }
+  if(mode === 'donggang'){
+    return { bounds:[gcj2wgs(38.9188, 121.6540), gcj2wgs(38.9342, 121.7000)], label:'동항(东港)', maxZoom:15 };
+  }
+  if(mode === 'west'){
+    return { bounds:[gcj2wgs(38.9030, 121.5860), gcj2wgs(38.9245, 121.6340)], label:'시내 서쪽', maxZoom:15 };
+  }
+  if(mode === 'all'){
+    const pts = PLACES.filter(p => p.lat).map(wll);
+    pts.push(wll(HOTEL));
+    if(usesAirportEnd()) pts.push(wll(AIRPORT));
+    return { bounds: pts, label:'대련 전체', maxZoom:14 };
+  }
+  const pts = [];
+  if(mode === 'fit' && favs.length){
+    /* 공항(15km 밖)까지 넣으면 도심이 손톱만 해지니, 숙소·동선만 맞춘다 */
+    favs.forEach(p => pts.push(wll(p)));
+    pts.push(wll(HOTEL));
+    return { bounds: pts, label:'내 동선 ' + favs.length + '곳', maxZoom:16 };
+  }
+  PLACES.filter(p => p.lat).forEach(p => pts.push(wll(p)));
+  pts.push(wll(HOTEL));
+  if(usesAirportEnd()) pts.push(wll(AIRPORT));
+  return { bounds: pts, label: favs.length ? '내 동선 ' + favs.length + '곳' : '숙소 주변', maxZoom: favs.length ? 16 : 15 };
+}
+
+function renderLeafletMain(){
+  const S = mapStore('main');
+  if(!S) return null;
+  S.pins.clearLayers(); S.route.clearLayers(); if(S.dots) S.dots.clearLayers();
+  drawLeafletStops(S, planDayGroups());
+  syncDotZoom(S);
+  const emptyFav = !PLACES.some(p => isFav(p.id));
+  const v = leafletView(state.view === 'fit' && emptyFav ? 'hotel' : state.view);
+  try{ S.map.fitBounds(v.bounds, { padding:[26, 26], maxZoom: v.maxZoom || 16, animate:false }); }catch(e){}
+  const tag = $('#mapMode');
+  if(tag){ tag.textContent = v.label + (S.baseOn ? ' · 오프라인' : ''); }
+  updateBaseLabels(S);
+  return S;
+}
+
+/* ---------- 동선 미니 지도 ---------- */
+function renderLeafletPlanMap(){
+  const S = mapStore('plan');
+  if(!S) return null;
+  S.pins.clearLayers(); S.route.clearLayers(); if(S.dots) S.dots.clearLayers();
+  const sel = planDaySel();
+  const groups = planDayGroups().filter(g => !sel || g.day === sel);
+  const pts = [];
+  groups.forEach(g => g.stops.forEach(s => { if(s.p.lat) pts.push(wll(s.p)); }));
+  const stopCount = pts.length;
+  if(!pts.length) return null;
+  drawLeafletStops(S, groups, { names:false });
+  syncDotZoom(S);
+  pts.push(wll(HOTEL));
+  if(sel && sel === lastDayKey() && lastEndsAtAirport()) pts.push(wll(AIRPORT));
+  try{
+    const sz = S.map.getSize();
+    if(!sz || !sz.x) S.map.invalidateSize();
+    S.map.fitBounds(pts, { padding:[22, 22], maxZoom:16, animate:false });
+  }catch(e){}
+  const cnt = $('#mmCount');
+  if(cnt) cnt.textContent = sel ? (sel + ' · ' + stopCount + '곳') : (stopCount + '곳 · 일차별 숙소 출발·복귀');
+  updateBaseLabels(S);
+  return S;
+}
+
+/* ---------- 지도에서 찍기(Leaflet) ---------- */
+function leafletTap(e){
+  if(!state.pick || !e || !e.latlng) return;
+  const g = toGcj(e.latlng.lat, e.latlng.lng);
+  applyPick({ lat: round6(g[0]), lng: round6(g[1]) });
+}
+
 /* ---------- 지도 그리기 / 모드 ---------- */
 let mapLast=null;
 
@@ -2455,15 +3027,25 @@ function paintMap(bounds, scale, label){
   const tag=$('#mapMode'); if(tag) tag.textContent=label||'';
 }
 
-function renderMap(){
-  const sc=$('#mapscroll'); if(!sc) return;
-  const cw=sc.clientWidth||340, ch=sc.clientHeight||440;
-  const v=viewFor(state.view, cw, ch);
-  paintMap(v.bounds, v.scale, v.label);
-  renderLegend();
-  renderMapLinks();
+/* Leaflet을 쓸 수 있으면 실제 지도, 아니면(스크립트 차단·구형) SVG 지도 */
+function leafletOn(){ return !!LFT && !state.noLeaflet; }
+function markMapBtns(){
   const shown = (state.view==='fit' && !PLACES.some(p=>isFav(p.id))) ? 'hotel' : state.view;
   document.querySelectorAll('#mapbtns button').forEach(b=>b.classList.toggle('on', b.dataset.view===shown));
+}
+
+function renderMap(){
+  renderLegend();
+  renderMapLinks();
+  if(leafletOn()){
+    renderLeafletMain();
+  }else{
+    const sc=$('#mapscroll'); if(!sc) return;
+    const cw=sc.clientWidth||340, ch=sc.clientHeight||440;
+    const v=viewFor(state.view, cw, ch);
+    paintMap(v.bounds, v.scale, v.label);
+  }
+  markMapBtns();
 }
 
 function setMapView(mode){
@@ -2472,6 +3054,12 @@ function setMapView(mode){
 }
 
 function zoomBy(f){
+  if(leafletOn()){
+    const S = mapStore('main'); if(!S) return;
+    if(f>1) S.map.zoomIn(1); else S.map.zoomOut(1);
+    const tag=$('#mapMode'); if(tag) tag.textContent='자유 보기';
+    return;
+  }
   const sc=$('#mapscroll'); if(!sc) return;
   if(!mapLast){ renderMap(); }
   const cw=sc.clientWidth||340, ch=sc.clientHeight||440;
@@ -2611,8 +3199,15 @@ function renderRouteLinks(){
 /* ---------- 동선 탭 미니맵 ---------- */
 function renderPlanMap(){
   const card=$('#mmCard'), wrap=$('#mmwrap'), svg=$('#planMap');
-  if(!card || !wrap || !svg) return;
+  if(!card || !wrap) return;
   renderRouteLinks();
+  if(leafletOn()){
+    const S = renderLeafletPlanMap();
+    if(!S){ card.classList.add('hidden'); return; }
+    card.classList.remove('hidden');
+    return;
+  }
+  if(!svg) return;
   const sel = planDaySel();
   const groups = planDayGroups().filter(g=> !sel || g.day===sel);
   const pts = [];
@@ -4708,7 +5303,12 @@ function onMapTap(e){
   const r = svg.getBoundingClientRect();
   const cx = (e && e.clientX!=null) ? e.clientX : r.left;
   const cy = (e && e.clientY!=null) ? e.clientY : r.top;
-  pendingPick = { lat: round6(mapLast.proj.latAt(cy - r.top)), lng: round6(mapLast.proj.lngAt(cx - r.left)) };
+  applyPick({ lat: round6(mapLast.proj.latAt(cy - r.top)), lng: round6(mapLast.proj.lngAt(cx - r.left)) });
+}
+/* 찍은 좌표(저장 좌표계 = GCJ-02)를 숙소나 새 장소에 적용한다 */
+function applyPick(p){
+  if(!p) return;
+  pendingPick = { lat: p.lat, lng: p.lng };
   if(pickTarget === 'place'){
     if(!placeDraft) placeDraft = newPlaceDraft();
     placeDraft.lat = pendingPick.lat;
@@ -5848,6 +6448,20 @@ function init(){
   if(savedHotel) HOTEL = savedHotel;
   updateAnchor();
 
+  /* Leaflet이 있으면 실제 도로 지도로, 없으면 기존 SVG 지도로 */
+  if(leafletOn()){
+    try{
+      const ms=$('#mapscroll'); if(ms) ms.classList.add('hidden');
+      const lm=$('#leafmap'); if(lm) lm.classList.remove('hidden');
+      const mw=$('#mapwrap'); if(mw) mw.classList.add('leaf');
+      const pm=$('#planMap'); if(pm) pm.classList.add('hidden');
+      const pl=$('#planLeaf'); if(pl) pl.classList.remove('hidden');
+    }catch(e){ state.noLeaflet = true; }
+  }else{
+    const lm=$('#leafmap'); if(lm) lm.classList.add('hidden');
+    const pl=$('#planLeaf'); if(pl) pl.classList.add('hidden');
+  }
+
   renderChips();
   renderMap();
   renderList();
@@ -5979,6 +6593,10 @@ function switchTab(t){
     /* 처음 열 때는 1일차(그 날이 비었으면 처음 담은 날)만 깔끔하게 보여 준다 */
     if(!state.planDaySet){ state.planDay = defaultPlanDay(); state.planDaySet = true; }
     renderPlan();
+    if(leafletOn()) setTimeout(()=>{
+      const S = MAPS.plan;
+      if(S && S.map){ try{ S.map.invalidateSize(); renderPlanMap(); }catch(e){} }
+    }, 60);
     const ps = $('#planSection');
     if(ps && ps.getBoundingClientRect){
       const bar = document.querySelector('.sticky');
