@@ -87,7 +87,7 @@
 
 - 미니앱: `mini-app update 31be8507-f2a4-414a-9b9e-f2c7d7a01688 --file mini-apps/dalian-girls-map/index.html --seen <marker>`
 - GitHub Pages: `sh scripts/deploy_dalian_pages.sh neogulmen/dalian-travel-map-Public- main`
-- 배포 전 검사: `python3 tests/dalian_features_test.py` (652개 검사 0 FAIL)
+- 배포 전 검사: `python3 tests/dalian_features_test.py` (657개 검사 0 FAIL)
 - 배포 전 개인정보 확인: `grep -c "12/21\|12/22\|12/23\|12\.21" work/dalian-travel-map/index.html` 결과가 `0`
 
 사진은 각 장소의 한국인 후기 글에서 실제 매장·메뉴를 확인해 사용했고(출처는 사진 아래 표기), 확인이 어려운 곳은 카테고리 타일을 둡니다.
