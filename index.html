@@ -1181,7 +1181,7 @@ body.hasbn .toast{bottom:calc(82px + env(safe-area-inset-bottom))}
     <div id="mjBody"></div>
     <div class="mjstamp">
       <span><b id="mjStamp">최종 업데이트 2026-12-06</b><br>제보·오류 신고는 메일이나 GitHub Issue로 받아요. 개인정보를 저장하지 않고, 인증 없이 직접 고치는 구조도 아니에요.</span>
-      <a class="btn" id="mjReportMail" href="mailto:ica13289@gmail.com?subject=%5B%EB%8C%80%EB%A0%A8%20%EB%AF%B8%EB%8B%88%EB%A7%B5%5D%20%EB%A7%88%EC%9A%B4%EC%9E%90%EB%A1%9C%20%ED%83%AD%20%EC%A0%9C%EB%B3%B4">메일로 제보</a>
+      <button class="btn" type="button" id="mjReportMail">메일 주소 복사</button>
       <a class="btn" id="mjReportIssue" href="https://github.com/neogulmen/dalian-travel-map-Public-/issues/new" target="_blank" rel="noopener noreferrer">GitHub Issue</a>
     </div>
     <p class="mjfoot">이 탭은 의료 조언이 아니에요. 처방·용량·복용은 현지 의사와 사용자 주치의가 결정합니다. 가격·재고·규정은 2026-12-06 확인값이고 그 뒤 바뀔 수 있어요.</p>
@@ -8577,6 +8577,8 @@ function init(){
   const mfC2 = $('#mjFullClose2'); if(mfC2) mfC2.onclick = closeMjFull;
   const mfS = $('#mjFullScrim'); if(mfS) mfS.onclick = closeMjFull;
   const mfCp = $('#mjFullCopy'); if(mfCp) mfCp.onclick = mjFullCopy;
+  const mjMail = $('#mjReportMail');
+  if(mjMail) mjMail.onclick = ()=> copyText('ica13289@gmail.com', '제보 메일 주소를 복사했어요 — 앱에서는 메일 앱 주소창에 붙여넣기하세요');
 
   document.querySelectorAll('#mapbtns button').forEach(b=>{
     b.onclick = ()=>setMapView(b.dataset.view);
