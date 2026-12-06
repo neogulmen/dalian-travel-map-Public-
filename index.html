@@ -9123,7 +9123,8 @@ function switchTab(t){
   if(chipsEl) chipsEl.classList.toggle('hidden', t==='mj');
   if(favEl) favEl.classList.toggle('hidden', t==='mj');
   /* 마운자로 탭은 여행 화면(표지·날씨·도구·숙소 카드)을 접고 이 탭만 보여 준다 */
-  [document.querySelector('header.top'), document.querySelector('.hero'), $('#wxCard'), $('#toolStrip'), $('#friendBanner')]
+  [document.querySelector('header.top'), document.querySelector('.hero'), $('#wxCard'), $('#toolStrip'),
+   $('#friendBanner'), $('#mapSection'), $('#listSection')]
     .forEach(el=>{ if(el && el.classList) el.classList.toggle('hidden', t==='mj'); });
   if(t==='mj'){
     mounjaroTab();
