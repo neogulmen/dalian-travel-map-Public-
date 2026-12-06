@@ -3327,10 +3327,25 @@ function optimizePlanPinned(favs, days){
     else dayHard[di].push({p:p, t:t});
   });
 
-  /* 고정 식당이 이미 채운 끼니는 중복 배정하지 않는다 (하루 최대 2끼) */
+  /* 고정 식당이 이미 채운 끼니는 중복 배정하지 않고, 하루 2끼 상한도 지킨다 */
   const filled = {};
   dayMeals.forEach((l,di)=>l.forEach(m=>{ filled[di+'|'+m.kind] = 1; }));
-  const slots = mealSlotsFor(days).filter(sl=>!filled[sl.idx+'|'+sl.kind]);
+  const foodPin = {};
+  pinned.forEach(p=>{
+    if(p.cat !== 'food') return;
+    const di = DAY_KEYS.indexOf(normDay(LS.get('day_'+p.id)));
+    foodPin[di] = (foodPin[di] || 0) + 1;
+  });
+  const keptSlots = {};
+  const slots = [];
+  mealSlotsFor(days).forEach(sl=>{
+    if(filled[sl.idx+'|'+sl.kind]) return;
+    const left = Math.max(0, 2 - (foodPin[sl.idx] || 0));
+    keptSlots[sl.idx] = keptSlots[sl.idx] || 0;
+    if(keptSlots[sl.idx] >= left) return;
+    keptSlots[sl.idx]++;
+    slots.push(sl);
+  });
   const foods = free.filter(p=>p.cat==='food');
   const others = free.filter(p=>p.cat!=='food');
   const fa = assignFoods(foods, slots);
