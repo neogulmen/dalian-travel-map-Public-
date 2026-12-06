@@ -2735,7 +2735,10 @@ function baseOn(S){
   if(!BASE || !S || S.baseOn) return;
   S.baseOn = true;
   try{ S.base = makeBaseLayer().addTo(S.map); if(S.base.bringToBack) S.base.bringToBack(); }catch(e){ S.base = null; }
-  if(S.kind === 'main'){ const mode = $('#mapMode'); if(mode) mode.classList.add('offline'); }
+  if(S.kind === 'main'){
+    const mode = $('#mapMode');
+    if(mode){ mode.classList.add('offline'); if(mode.textContent.indexOf('오프라인') < 0) mode.textContent += ' · 오프라인'; }
+  }
   updateBaseLabels(S);
 }
 function baseOff(S){
@@ -2744,7 +2747,10 @@ function baseOff(S){
   try{ if(S.base) S.map.removeLayer(S.base); }catch(e){}
   S.base = null;
   if(S.labels) S.labels.clearLayers();
-  if(S.kind === 'main'){ const mode = $('#mapMode'); if(mode) mode.classList.remove('offline'); }
+  if(S.kind === 'main'){
+    const mode = $('#mapMode');
+    if(mode){ mode.classList.remove('offline'); mode.textContent = String(mode.textContent).replace(' · 오프라인', ''); }
+  }
 }
 
 /* ---------- 배경 지도 지명 ---------- */
