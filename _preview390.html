@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>390px preview</title>
+<style>
+  html,body{margin:0;padding:0;background:#dfe9e3;font-family:sans-serif}
+  #stage{width:390px;margin:0 auto;background:#fff;box-shadow:0 0 24px rgba(0,0,0,.12)}
+  #f{display:block;width:390px;height:1400px;border:0;background:#fff}
+</style>
+</head>
+<body>
+<div id="stage"><iframe id="f" src="index.html"></iframe></div>
+<script>
+  var f = document.getElementById('f');
+  var seeded = false;
+  function openPlan(){
+    try{
+      var w = f.contentWindow;
+      w.switchTab('plan');
+      w.scrollTo(0,0);
+    }catch(e){}
+  }
+  f.onload = function(){
+    if(seeded){ setTimeout(openPlan, 300); return; }
+    seeded = true;
+    try{
+      var s = f.contentWindow.localStorage;
+      for(var i=s.length-1;i>=0;i--){ var k=s.key(i); if(/^dm\.(fav_|pos_|day_|time_|pin_|memo_|spend_)/.test(k)) s.removeItem(k); }
+      var items = [
+        ['xiding','1일차','12:30',1],
+        ['seesaw','1일차','15:00',0],
+        ['miniso','1일차','16:30',0],
+        ['luwangzhai','1일차','18:30',0],
+        ['xinxing','2일차','13:00',0],
+        ['tarlaoji','2일차','15:30',0],
+        ['oudi','3일차','10:00',0],
+        ['mingji','3일차','11:30',0]
+      ];
+      items.forEach(function(it,i){
+        s.setItem('dm.fav_'+it[0],'1'); s.setItem('dm.pos_'+it[0],String(i+1));
+        s.setItem('dm.day_'+it[0],it[1]); s.setItem('dm.time_'+it[0],it[2]);
+        if(it[3]) s.setItem('dm.pin_'+it[0],'1');
+      });
+      s.setItem('dm.memo_xiding','예약 12:30 · 성게만두 3인분');
+      s.setItem('dm.spend_luwangzhai','120');
+      s.setItem('dm.spend_tarlaoji','80');
+      s.setItem('dm.trip_nights','2'); s.setItem('dm.party','3');
+      s.setItem('dm.flight_arr','13:15'); s.setItem('dm.flight_dep','14:25');
+      s.setItem('dm.day1_airport','1'); s.setItem('dm.manual_edited','1'); s.setItem('dm.auto_ok','1');
+      f.contentWindow.location.reload();
+    }catch(e){ document.title = 'ERR ' + e; }
+  };
+</script>
+</body>
+</html>
