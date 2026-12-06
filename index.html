@@ -958,7 +958,7 @@ body.hasbn .toast{bottom:calc(82px + env(safe-area-inset-bottom))}
       </div>
       <h1>대련! 여행 미니맵<span class="zh">大連 · 中山廣場</span></h1>
     </div>
-    <p class="lede">한국인 여행자 후기로 실제 확인한 식당·카페·디저트·소품/선물·헤메·미용실·네일·스파·마사지, 그리고 처방 때 들를 병원 3곳·약국 15곳까지. 별점은 구글 지도 평점과 네이버 후기 호불호를 함께 반영했고, 목록은 숙소에서 가까운 순서입니다.</p>
+    <p class="lede">한국인 여행자 후기로 실제 확인한 식당·카페·디저트·소품/선물·헤메·미용실·네일·스파·마사지, 그리고 처방 때 들를 병원 3곳·약국 15곳까지. 별점은 구글 지도 평점과 네이버 후기 호불호를 함께 반영했고, 목록은 기준점(중산광장)에서 가까운 순서입니다.</p>
     <p class="fxnote"><span class="rate">💱 2026-12-06 · 1위안 <b>≈ 198.0원</b></span><span>모든 가격은 위안 옆에 한국돈으로도 적었습니다</span></p>
 
     <div class="anchor" id="anchorCard" role="button" tabindex="0">
@@ -972,12 +972,12 @@ body.hasbn .toast{bottom:calc(82px + env(safe-area-inset-bottom))}
         <path d="M13.8 23 Q16 24.8 18.2 23" fill="none" stroke="#26312A" stroke-width=".9" stroke-linecap="round"/>
       </svg></div>
       <div class="anchor-main">
-        <b id="anchorName">아투어 S 호텔 다롄 중산광장</b>
-        <span id="anchorZh">大连中山广场中山路亚朵S酒店 · 中山广场2号附2号</span>
-        <span id="anchorNote">중산광장역(2호선) 도보 1분 · 2025년 오픈</span>
+        <b id="anchorName">중산광장 (대련 시내 중심)</b>
+        <span id="anchorZh">中山广场 · 辽宁省大连市中山区中山广场</span>
+        <span id="anchorNote">대련 시내 중심 · 내 숙소는 '숙소 변경'에서 지정</span>
       </div>
       <div class="anchor-side">
-        <span class="anchor-tag">기준 숙소</span>
+        <span class="anchor-tag">기준점</span>
         <button class="hotelbtn" id="hotelChange" type="button">숙소 변경</button>
       </div>
     </div>
@@ -1326,14 +1326,14 @@ body.hasbn .toast{bottom:calc(82px + env(safe-area-inset-bottom))}
    DATA
    ========================================================= */
 const HOTEL_DEFAULT = {
-  id:'hotel', cat:'hotel', rat:4.7, ratBasis:'트립닷컴 4.7(2,406)', ratWhy:'2025년 오픈·중산광장 도보 1분, 위치 만족도 높음', nameKo:'아투어 S 호텔 다롄 중산광장', nameZh:'大连中山广场中山路亚朵S酒店',
-  addrZh:'辽宁省大连市中山区中山路552号 中山广场2号附2号',
-  note:'중산광장역(2호선) 도보 1분 · 2025년 오픈',
-  lat:38.920748, lng:121.642711, prec:'트립닷컴 지도 좌표 · GCJ-02 (고덕지도 POI와 90m 이내)', mapsUrl:null,
-  hours:'24시간 프런트', price:'2박 3일',
-  sum:'2025년 오픈. 중산광장 바로 옆, 중산광장역(2호선) 도보 1분. 시내 어디로든 출발점으로 가장 편한 위치.',
-  rev:[{t:'Trip.com 호텔 정보 (4.7 · 2,406개 평가)', u:'https://hk.trip.com/hotels/dalian-hotel-detail-130109984/dalian-zhongshan-square-zhongshan-road-atour-s-hotel/'}],
-  img:'images/zhongshan-square-2.jpg', imgCap:'호텔 앞 중산광장 · 사진 xiquinhosilva (CC BY 2.0)'
+  id:'hotel', cat:'hotel', rat:null, ratBasis:'', ratWhy:'거리·이동시간은 이 기준점 좌표로 계산합니다', nameKo:'중산광장 (대련 시내 중심)', nameZh:'中山广场',
+  addrZh:'辽宁省大连市中山区中山广场',
+  note:'대련 시내 중심 · 기본 기준점 (숙소는 숙소 변경에서)',
+  lat:38.92040, lng:121.64140, prec:'구글 지도 확인 · GCJ-02 (중산광장 중심)', mapsUrl:null,
+  hours:'상시 개방 (광장)', price:'무료',
+  sum:'대련 시내 한가운데 광장입니다. 앱의 기본 기준점으로 두고, 내 숙소는 상단 숙소 변경에서 검색·선택하거나 링크·지도로 지정할 수 있습니다. 바꾸면 목록 정렬, 카드의 도보·차 시간, 동선 첫 구간이 새 위치 기준으로 다시 계산됩니다.',
+  rev:[],
+  img:'images/zhongshan-square-2.jpg', imgCap:'중산광장 · 사진 xiquinhosilva (CC BY 2.0)'
 };
 /* 숙소는 바뀔 수 있다 — 저장된 커스텀 숙소가 있으면 init에서 HOTEL을 덮는다 */
 let HOTEL = Object.assign({}, HOTEL_DEFAULT);
@@ -3376,15 +3376,15 @@ const PLACES = [
     rev:[{t:'중국 대련 맛집 8곳 리스트와 솔직 후기 — OMO (2020)', u:'https://traveler-e.tistory.com/15'}]
   },
   {
-    id:'luckin-zhongshan2', rat:4.0, ratBasis:'고덕지도 4.0 · 따중디엔핑 4.0 (1인 16위안)', ratWhy:'숙소와 같은 단지 2층 — 문 앞 90m, 쿠폰 쓰면 2,000원대',
+    id:'luckin-zhongshan2', rat:4.0, ratBasis:'고덕지도 4.0 · 따중디엔핑 4.0 (1인 16위안)', ratWhy:'중산광장 2호 단지 2층 — 중산광장에서 90m, 쿠폰 쓰면 2,000원대',
     cat:'cafe',
-    nameKo:'루이씽커피 · 중산광장2호점 (숙소 건물 2층)', nameZh:'瑞幸咖啡 (中山广场2号店·万恒大厦店)',
-    addrZh:'辽宁省大连市中山区中山路552号 中山广场2号 万恒大厦2层大堂 (숙소는 같은 中山广场2号 단지의 2号-2, 이 매장은 바로 옆 2号-3 2층)',
+    nameKo:'루이씽커피 · 중산광장2호점 (완헝빌딩 2층)', nameZh:'瑞幸咖啡 (中山广场2号店·万恒大厦店)',
+    addrZh:'辽宁省大连市中山区中山路552号 中山广场2号 万恒大厦2层大堂 (中山广场2号 단지의 2号-3 건물 2층)',
     lat:38.920006, lng:121.642250, prec:'고덕지도 POI (瑞幸咖啡 中山广场2号店) · GCJ-02',
     mapsUrl:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('瑞幸咖啡 中山广场2号 万恒大厦 大连'),
     hours:'월–금 07:00–20:00 · 토·일 07:00–18:00 (매장 유리문 안내문 사진으로 확인)',
     price:'생야자라떼·오렌지C아메리카노·벨벳라떼 정가 각 32위안(약 6,300원) · 쿠폰가 9.9~12.9위안(약 2,000~2,600원) · 따중디엔핑 1인 평균 16위안(약 3,200원)',
-    sum:'숙소와 같은 中山广场2号 단지입니다. 호텔(中山广场2号-2) 바로 옆 万恒大厦(2号-3) 2층 로비라, 숙소 좌표에서 직선 90m · 엘리베이터에서 내려 문만 나서면 됩니다. 대련에만 300곳이 넘는 대표 저가 커피 체인이고, 이 매장은 고덕지도 4.0점·따중디엔핑 4.0점(1인 16위안). 매장은 넓은 카페가 아니라 주문·픽업 위주의 작은 매장이라 앉아서 마시기보다 숙소로 들고 가기 좋습니다. 카운터에서 그냥 사는 것보다 미니프로그램 쿠폰가가 훨씬 싸서, 생야자라떼 정가 32위안이 9.9~12.9위안까지 내려갑니다.',
+    sum:'中山广场2号 단지 안, 万恒大厦(2号-3) 2층 로비입니다. 중산광장에서 직선 90m쯤 · 엘리베이터에서 내려 문만 나서면 됩니다. 대련에만 300곳이 넘는 대표 저가 커피 체인이고, 이 매장은 고덕지도 4.0점·따중디엔핑 4.0점(1인 16위안). 매장은 넓은 카페가 아니라 주문·픽업 위주의 작은 매장이라 앉아서 마시기보다 포장해 가기 좋습니다. 카운터에서 그냥 사는 것보다 미니프로그램 쿠폰가가 훨씬 싸서, 생야자라떼 정가 32위안이 9.9~12.9위안까지 내려갑니다.',
     tips:'주문은 위챗 또는 알리페이에서 검색 → 瑞幸咖啡 미니프로그램 → 到店取(매장 픽업) → 매장 목록에서 中山广场2号店 선택 → 4자리 픽업번호로 받습니다. 중국 번호 없이 위챗 계정으로 가입되고, 결제는 알리페이·위챗페이에 등록한 해외 카드로 됩니다(알리페이 결제가 막히면 위챗페이로 하면 되는 경우가 많아요). 첫 화면 배너나 优惠券에서 9.9위안 신규 쿠폰을 먼저 받으세요. 당도는 不另外加糖(설탕 추가 안 함)이 무난합니다 — 생야자라떼도 기본이 꽤 달아요. 카운터 주문은 받지 않으니 막히면 직원에게 화면을 보여주면 대신 주문해 주기도 합니다. 10분 거리 人民路店(人民路12号, 맥도날드 옆 2층)도 있어요.',
     rev:[
       {t:'고덕지도 POI — 中山路552号 中山广场2号 万恒大厦2层大堂 · 4.0', u:'https://www.amap.com/place/B0FFK5QDAS'},
@@ -3410,7 +3410,7 @@ const PLACES = [
   {
     id:'chuzhang', rat:4.5, ratBasis:'마이리얼트립 후기 + 네이버 2편', ratWhy:'위생·헤어 만족 후기 다수, 정리 글마다 금액이 달라 예약 때 확인 필요', cat:'makeup', nameKo:'출장 도우인 메이크업', nameZh:'大连 上门化妆 (抖音风格)',
     addrZh:'매장 없음 · 대련 시내 호텔로 방문 (대표 위치: 중산광장역 도보 3분)',
-    lat:38.9216, lng:121.64388, prec:'대표 위치(실제로는 숙소 방문)',
+    lat:38.9216, lng:121.64388, prec:'대표 위치(중산광장역 도보 3분 · 실제로는 호텔 방문 서비스)',
     mapsUrl:null,
     hours:'09:30–18:00 (18시 이후 추가 요금 가능)', price:'1인 190위안 (약 3.8만원) + 출장비 40위안 (약 7,900원) · 2인 180위안/인 (약 3.6만원) — 2026.4 정리글엔 메이크업 150+헤어 15+출장비 35=200위안으로 적혀 있어 출처·시기별 차이가 있음',
     sum:'호텔로 찾아오는 출장 메이크업. 한국어 상담 담당자를 통해 예약하고, 현장에서는 메이크업 25분·헤어 15분 정도. 일회용 퍼프 사용 등 위생 후기, "헤어에 진심"이라는 평가. 마이리얼트립 체험권(4.9)으로도 판매. 남성도 체험 가능하다고 안내됩니다.',
@@ -3671,8 +3671,8 @@ const PLACES = [
     mapsUrl:null,
     hours:'08:00–23:00 (체인·해방광장점 기준 확인값 — 가자오예점은 방문 전 확인)', price:'소분 과자 2~11위안대(약 400~2,200원) · 满小饱 투도우펀 8.5위안(약 1,680원) · 江小白 과일 고량주 100ml 9.9위안(약 1,960원) · 병음료 1.9~7.9위안(약 380~1,560원)',
     sum:'대련 시내 곳곳에 있는 중국 간식 전문 체인. 빨간 간판에 흰 토끼 캐릭터가 붙어 있어 멀리서도 보이고, 큰 마트보다 0.3~1위안가량 싸다는 비교 후기가 많습니다. 과자·컵라면·젤리·요거트·병음료·과일 고량주까지 한 번에 훑을 수 있고, 낱개로 담아 무게로 계산하는 소분 코너가 가장 붐빕니다. 2026년 후기에서 "하오샹라이를 꼭 가삼, 한 5번은 갔다"는 말이 나올 만큼 여행 마지막 날 기념품 사러 들르는 곳입니다.',
-    tips:'숙소(아투어S 중산광장)에서 도보 약 7분, 天津街271号 佳兆业广场 1층. 같은 브랜드 지점이 여럿이라 동선에 맞춰 골라도 됩니다 — 서안로(解放广场店, 太原街6号 1층), 노동공원(昆明街店, 昆明街175号). 무게 계산 제품은 봉투에 담아 카운터 저울에 올리면 직원이 계산해 줍니다. 젤리·액체는 기내 반입 제한을 확인하세요.',
-    flag:'숙소에서 도보 7분',
+    tips:'중산광장에서 도보 약 7분, 天津街271号 佳兆业广场 1층. 같은 브랜드 지점이 여럿이라 동선에 맞춰 골라도 됩니다 — 서안로(解放广场店, 太原街6号 1층), 노동공원(昆明街店, 昆明街175号). 무게 계산 제품은 봉투에 담아 카운터 저울에 올리면 직원이 계산해 줍니다. 젤리·액체는 기내 반입 제한을 확인하세요.',
+    flag:'중산광장에서 도보 7분',
     rev:[
       {t:'하오샹라이 추천 리스트 — 대련 지점 3곳 주소·고덕지도 (2026.11)', u:'https://blog.naver.com/naomiseo/224470456105'},
       {t:'sum of records — 佳兆业店 위치·쇼핑 후기 (2026.10)', u:'https://blog.naver.com/sumofrecords/224438081464'},
@@ -4363,7 +4363,7 @@ function legEstimate(a,b){
   return { d, walk:walkMin(d), taxi:taxiMin(d) };
 }
 function moveInfo(p){
-  if(p.id==='hotel') return '내 숙소 ★';
+  if(p.id==='hotel') return '기준점 ★';
   if(!p.lat) return '위치 미확인 — 좌표 없음';
   const d = haversineKm(HOTEL,p);
   return '숙소에서 도보 약 '+walkMin(d)+'분 · 차 약 '+taxiMin(d)+'분 (약 '+fmtDist(d)+')';
@@ -4607,7 +4607,7 @@ const shortName = p => {
   return n;
 };
 const hotelShort = () => {
-  let n = (HOTEL.nameKo||'숙소').split(' · ')[0].replace('아투어 S 호텔 다롄 ','아투어S ');
+  let n = (HOTEL.nameKo||'숙소').split(' · ')[0];
   if(n.length>14) n = n.slice(0,13)+'…';
   return n;
 };
@@ -7353,7 +7353,7 @@ function openDetail(id){
   if(p.cat === 'med' && p.medRef) return openMedDetail(p);   /* 내가 추가한 병원·약국은 기존 상세로 */
   currentDetail = id;
   LS.set('last_place', id);
-  const c = (p.cat==='hotel') ? {ko:'숙소', c:'var(--ink)'} : catOf(p.cat);
+  const c = (p.cat==='hotel') ? {ko:'기준점', c:'var(--ink)'} : catOf(p.cat);
   const dNameEl = $('#dName'); dNameEl.textContent = p.nameKo;
   if(p.hot) dNameEl.appendChild(hotBadge());
   $('#dZh').textContent = p.nameZh;
@@ -7389,7 +7389,7 @@ function openDetail(id){
   const rb = el('div','ratebox'+(p.rat==null?' none':''));
   const big = el('div','big');
   if(p.rat==null){
-    big.textContent = (p.cat==='hotel') ? '내 숙소' : '후기 없음';
+    big.textContent = (p.cat==='hotel') ? '기준점' : '후기 없음';
   }else{
     big.appendChild(document.createTextNode('★ '+p.rat.toFixed(1)+' '));
     big.appendChild(el('small',null,'/ 5.0'));
@@ -7563,9 +7563,9 @@ function openDetail(id){
     a.className = 'btn accent'; a.textContent='지도에서 보기 ↗';
     fl.appendChild(a);
     const am = mkLink('btn', amapMarkerUrl(HOTEL), '고덕지도 ↗');
-    am.title = '고덕지도(高德地图)에서 숙소 열기';
+    am.title = '고덕지도(高德地图)에서 기준점 열기';
     fl.appendChild(am);
-    fl.appendChild(el('div','note','숙소 주소는 기사님께 보여주거나 디디 목적지로 입력하세요'));
+    fl.appendChild(el('div','note','이 위치를 기사님께 보여주거나 디디 목적지로 입력하세요'));
     body.appendChild(fl);
     $('#scrim').classList.add('on'); $('#sheet').classList.add('on'); $('#sheet').scrollTop=0;
     document.body.style.overflow='hidden';
@@ -7626,7 +7626,7 @@ function notesHtml(){
     <li><b>가격 환산</b>: 2026-12-06 기준 <b>1위안 ≈ 198.0원</b>. 출처는 하나은행 위안 매매기준율 198.02원(12.04 고시, 주말엔 그대로 유지 · 네이버 금융·다음 금융), xe.com 미드마켓 197.47원, 중국은행 한국지점 현찰 살 때 207.92원입니다. 화면의 한국돈은 고시 환율로 계산한 참고값이고, 실제 카드·알리페이 결제나 현찰 환전은 수수료·환율 때문에 조금 더 나올 수 있어요.</li>
     <li>이번에 보강한 곳은 시딩·루왕자이·밍지카오위·천후촨·허띠우이즈시에 인민로점과 마사지·헤드스파·네일입니다. 허띠우이즈시에 <b>글로벌 본점</b>은 이번에도 한국인 후기가 확인되지 않아 중국 후기·매체로만 채웠습니다.</li>
     <li><b>소품/선물 7곳</b>을 새로 넣었습니다: 동관지에 소품샵 거리, 블랜버니(차 선물), 猫的天空之城 동방수성점, 미니소·KKV·팝마트(파빌리온), 러시아거리 곰돌이 서점. 마그넷·키링·엽서·과자·차 같은 선물용 품목 위주이고, 파빌리온 3곳은 같은 건물이라 핀을 살짝 흘어 놓았습니다(점선이 실제 건물 위치). 가게별 좌표가 구글에 없는 곳은 거리 좌표를 쓰고 카드에 그렇게 적었습니다. 가격은 후기 시점 기준이라 매장에서 다시 확인하세요.</li>
-    <li><b>숙소 변경</b>: 상단 숙소 배지 옆 <b>숙소 변경</b> 버튼에서 ① 대련 호텔·역·상권 26곳 중 선택(모두 구글 지도로 좌표 확인) ② 구글맵 링크나 좌표 붙여넣기 ③ 지도에서 직접 찍기 중 골라 바꿀 수 있습니다. 바꾸면 목록의 "숙소 가까운 순" 정렬, 모든 카드·상세의 도보·차 시간, 동선 첫 구간과 구글맵 길찾기 출발지가 새 숙소 기준으로 즉시 다시 계산됩니다. 바꾼 숙소는 이 기기에 저장되고 버튼 하나로 아투어 S 기본값으로 돌릴 수 있어요.</li>
+    <li><b>숙소 변경</b>: 상단 숙소 배지 옆 <b>숙소 변경</b> 버튼에서 ① 대련 호텔·역·상권 25곳 중 선택(모두 구글 지도로 좌표 확인) ② 구글맵 링크나 좌표 붙여넣기 ③ 지도에서 직접 찍기 중 골라 바꿀 수 있습니다. 기본 기준점은 중산광장(대련 시내 중심)입니다. 바꾸면 목록의 "숙소 가까운 순" 정렬, 모든 카드·상세의 도보·차 시간, 동선 첫 구간과 구글맵 길찾기 출발지가 새 기준점으로 즉시 다시 계산됩니다. 바꾼 위치는 이 기기에 저장되고 버튼 하나로 중산광장 기본값으로 돌릴 수 있어요.</li>
     <li><b>내 동선 공유 링크</b>: 동선 탭의 <b>내 동선 공유 링크 만들기</b>를 누르면 지금 동선(순서·날짜·시간·메모·숙소)이 링크(#route=...)에 담깁니다. 링크를 연 사람은 자기 동선과 나란히 비교해 보고, 겹치는 곳·내 것만·친구 것만·시간/순서/메모 차이를 확인한 뒤 "없는 곳만 추가" 또는 "덮어쓰기"로 가져올 수 있어요. 링크에 담긴 글자는 화면에 글자로만 그리고(HTML로 해석하지 않음), 80곳·메모 300자로 잘라 받습니다.</li>
     <li><b>내 장소 추가</b>: 목록 위 <b>＋ 내 장소 추가</b>에서 이름·카테고리·위치(구글맵 링크 붙여넣기 또는 지도에서 찍기)를 넣으면 기본 장소와 똑같이 지도 핀·목록·숙소 거리·찜·동선·상세·삭제가 모두 동작합니다. 추가한 장소는 이 기기에만 저장되고(dm.custom_places), 상세 화면에서 지울 수 있어요. 공유 링크에도 함께 담기고, 친구가 "내 목록에 없는 곳만 추가"로 가져올 때 친구가 만든 장소도 내 장소 목록에 함께 담깁니다(상세에서 지울 수 있음).</li>
     <li><b>고덕지도(Amap)</b>: 상세 화면과 내 동선 카드의 [지도 보기] 옆에 <b>고덕지도</b> 버튼을 넣었습니다. 이 앱이 저장하는 좌표는 이미 중국 GCJ-02(구글 차이나·고덕 POI 기준)여서 고덕지도에는 <b>coordinate=gcj02</b>로 그대로 넘깁니다(WGS84로 넘기면 한 번 더 변환돼 500m쯤 밀립니다). 핀이 어긋나면 [고덕지도 검색]으로 중국어 상호를 다시 찾으세요.</li>
@@ -7636,16 +7636,16 @@ function notesHtml(){
     <li><b>중국어 큰 글씨 카드</b>: 위 [주문·택시 카드] 버튼 하나로 주문 문장(이거 주세요·고수 빼기·안 맵게·얼음컵·얼음·차가운 걸로·계산·화장실)과 기사님께 보여줄 도착지(중국어 상호·현지 주소)를 크게 띄울 수 있습니다.</li>
     <li><b>여행 체크리스트</b>: 알리페이·위챗페이 등록, 디디 연동, 고덕지도 설치, eSIM·로밍, 여권·바우처, 보조배터리 등 출국 전 준비를 담았습니다. 항목을 직접 추가·삭제할 수 있고 체크 상태는 이 기기에 저장됩니다.</li>
     <li>사진을 확인하지 못한 곳(KILALA 헤어살롱)은 엉뚱한 사진 대신 카테고리 타일을 둡니다. 실제 사진은 각 카드의 후기 링크에서 볼 수 있어요. 메뉴판·대표 상품 사진은 상세 화면의 메뉴 목록 위에 붙였고, 출처는 사진 아래에 적었습니다.</li>
-    <li><b>2026.12 추가</b>: 서안로야시장 <b>속눈썹 아저씨</b>(中央大道 지하1층 东市里 좌판 · 노글루 3통 21.9위안)와 <b>하오샹라이 간식마트</b>(天津街271号 佳兆业广场 1층 · 숙소 도보 7분)를 넣었습니다. 속눈썹 좌판은 매장 호수가 없는 가판이라 확인된 범위(지하1층 东市里, 미니소·네일샵 옆 블록, 헬로키티 간판 근처)까지만 적었고, 하오샹라이 영업시간은 같은 체인 다른 지점(해방광장점 08:00~23:00) 확인값으로 표시했습니다.</li>
+    <li><b>2026.12 추가</b>: 서안로야시장 <b>속눈썹 아저씨</b>(中央大道 지하1층 东市里 좌판 · 노글루 3통 21.9위안)와 <b>하오샹라이 간식마트</b>(天津街271号 佳兆业广场 1층 · 중산광장에서 도보 7분)를 넣었습니다. 속눈썹 좌판은 매장 호수가 없는 가판이라 확인된 범위(지하1층 东市里, 미니소·네일샵 옆 블록, 헬로키티 간판 근처)까지만 적었고, 하오샹라이 영업시간은 같은 체인 다른 지점(해방광장점 08:00~23:00) 확인값으로 표시했습니다.</li>
   </ul>`;
 }
 
 /* =========================================================
-   내 숙소 바꾸기  (기본값 아투어 S · 저장 키 dm.hotel)
+   내 숙소 바꾸기  (기본값 중산광장 기준점 · 저장 키 dm.hotel)
    ========================================================= */
 /* 좌표는 모두 `maps places`(구글 지도)로 2026-12-05에 조회한 값 */
 const HOTEL_PRESETS = [
-  {kind:'호텔', def:true, nameKo:'아투어 S 호텔 다롄 중산광장', nameZh:'大连中山广场中山路亚朵S酒店', addrZh:'中山广场2号附2号', lat:38.920748, lng:121.642711, note:'중산광장역(2호선) 도보 1분 · 2025년 오픈 · 앱 기본값'},
+  {kind:'기준점', def:true, nameKo:'중산광장 (대련 시내 중심)', nameZh:'中山广场', addrZh:'辽宁省大连市中山区中山广场', lat:38.92040, lng:121.64140, note:'대련 시내 중심 · 앱 기본 기준점'},
   {kind:'호텔', nameKo:'켐핀스키 다롄', nameZh:'大连凯宾斯基饭店', addrZh:'解放路92号', lat:38.915461, lng:121.638, note:'해방로 92호 · 중산광장 남쪽 클래식 5성'},
   {kind:'호텔', nameKo:'콘래드 다롄', nameZh:'大连康莱德酒店', addrZh:'人民东路31号', lat:38.92874, lng:121.669616, note:'동항(东港) · 성게만두 시딩과 가까움'},
   {kind:'호텔', nameKo:'그랜드 하얏트 다롄', nameZh:'大连君悦酒店', addrZh:'星海广场', lat:38.879436, lng:121.58593, note:'성해광장 · 바다 전망'},
@@ -7659,9 +7659,8 @@ const HOTEL_PRESETS = [
   {kind:'호텔', nameKo:'힐튼 다롄', nameZh:'大连希尔顿酒店', addrZh:'港浦路1号', lat:38.92835, lng:121.67046, note:'동항(东港) · 콘래드 옆'},
   {kind:'호텔', nameKo:'포인츠 바이 쉐라톤 다롄 동항', nameZh:'大连东港福朋喜来登酒店', addrZh:'동항', lat:38.92583, lng:121.67559, note:'동항 · 합리적 가격의 4성'},
   {kind:'호텔', nameKo:'더 캐슬 호텔 (럭셔리 컬렉션)', nameZh:'大连城堡豪华精选酒店', addrZh:'滨海西路600号', lat:38.879345, lng:121.594285, note:'성해광장 북쪽 언덕 · 성 모양 호텔'},
-  {kind:'역', nameKo:'다롄역', nameZh:'大连站', addrZh:'长江路259号', lat:38.92229, lng:121.63313, note:'기차·공항버스 · 숙소에서 도보 10분'},
+  {kind:'역', nameKo:'다롄역', nameZh:'大连站', addrZh:'长江路259号', lat:38.92229, lng:121.63313, note:'기차·공항버스 · 중산광장에서 도보 10분'},
   {kind:'공항', nameKo:'다롄 주수이쯔 국제공항', nameZh:'大连周水子国际机场', addrZh:'迎客路100号', lat:38.965556, lng:121.538333, note:'시내 북서쪽 · 차 25~30분'},
-  {kind:'상권', nameKo:'중산광장', nameZh:'中山广场', addrZh:'中山广场', lat:38.9216, lng:121.643878, note:'앱 기본 숙소가 있는 중심 광장'},
   {kind:'상권', nameKo:'승리광장', nameZh:'胜利广场', addrZh:'胜利广场', lat:38.91953, lng:121.63394, note:'다롄역 앞 지하상가·쇼핑'},
   {kind:'상권', nameKo:'우호광장', nameZh:'友好广场', addrZh:'友好广场', lat:38.92048, lng:121.63946, note:'중산광장 서쪽 · 호텔 밀집'},
   {kind:'상권', nameKo:'칭니와차오', nameZh:'青泥洼桥', addrZh:'青泥洼桥', lat:38.92537, lng:121.64661, note:'파빌리온·백화점 상권'},
@@ -7734,7 +7733,7 @@ function resetHotel(){
   LS.del('hotel');
   closeHotelSheet();
   refreshHotel();
-  toast('숙소를 기본값(아투어 S 중산광장)으로 되돌렸어요');
+  toast('숙소를 기본값(중산광장)으로 되돌렸어요');
 }
 
 /* ---------- 숙소 시트 ---------- */
@@ -7813,7 +7812,7 @@ function renderHotelSheet(){
   /* 기본값 복귀 */
   const s4 = el('div','hsec');
   const row4 = el('div','cmpacts');
-  const rb = el('button','btn','기본값(아투어 S 중산광장)으로 되돌리기'); rb.type='button';
+  const rb = el('button','btn','기본값(중산광장)으로 되돌리기'); rb.type='button';
   rb.onclick = resetHotel;
   row4.appendChild(rb);
   s4.appendChild(row4);
@@ -9204,7 +9203,7 @@ function init(){
     }).join('');
     const html = `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>대련 동선</title>
 <style>body{font-family:-apple-system,Pretendard,sans-serif;max-width:640px;margin:0 auto;padding:24px;line-height:1.6;color:#1B241E;background:#F4F9F6}h1{font-size:22px}li{margin-bottom:12px}span{font-size:13px;color:#55655B}em{font-size:13px;color:#C93F32}</style></head>
-<body><h1>대련 2박3일 · 내 동선</h1><p>숙소 아투어 S 호텔 다롄 중산광장</p><ol>${body}</ol><p>${escapeHtml($('#allMemo').value.trim())}</p></body></html>`;
+<body><h1>대련 2박3일 · 내 동선</h1><p>기준점 ${escapeHtml(HOTEL.nameKo)}</p><ol>${body}</ol><p>${escapeHtml($('#allMemo').value.trim())}</p></body></html>`;
     download('대련-동선.html', html, 'text/html;charset=utf-8');
   };
 
