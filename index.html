@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>대련! 여행 미니맵</title>
 <link rel="stylesheet" href="vendor/leaflet.css">
 <style>
@@ -23,7 +23,8 @@
   --sans:Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0; max-width:100%; overflow-x:hidden; touch-action:manipulation;
+  -webkit-text-size-adjust:100%; -moz-text-size-adjust:100%; text-size-adjust:100%}
 body{
   background:
     radial-gradient(900px 340px at 50% -120px, #E3F2E9 0%, rgba(227,242,233,0) 72%),
@@ -248,7 +249,9 @@ svg.map{display:block; background:
 #sheet h2 .hotbadge{font-size:14px; line-height:21px; padding:0 8px; vertical-align:3px}
 .card .zh{font-size:11.5px; color:var(--ink2); margin:4px 0 0; word-break:keep-all}
 .card .meta{display:flex; gap:6px; flex-wrap:wrap; margin-top:9px}
-.tag{font-size:11px; color:var(--ink2); border:1px solid transparent; padding:2.5px 8px; border-radius:100px; background:var(--paper2); flex:0 0 auto; white-space:nowrap}
+.tag{font-size:11px; color:var(--ink2); border:1px solid transparent; padding:2.5px 8px; border-radius:100px; background:var(--paper2); flex:0 0 auto; white-space:nowrap; max-width:100%}
+/* 전화번호·영업시간이 긴 병원 카드 태그는 줄바꿈 허용 — 안 그러면 카드가 뷰포트보다 넓어져 모바일에서 페이지가 확대돼 보임 */
+.medinfo .meta .tag{white-space:normal; flex:0 1 auto; min-width:0; overflow-wrap:anywhere; word-break:break-word}
 .tag.warn{color:#8A5A0C; border-color:#F0D8A8; background:#FFF6E3}
 .tag.dist{color:var(--bamboo-deep); border-color:#CBE3D5; background:var(--bamboo-soft); font-weight:700}
 .card .sum{font-size:13px; color:var(--ink2); margin-top:8px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
@@ -388,7 +391,8 @@ svg.map{display:block; background:
 .scrim{position:fixed; inset:0; background:rgba(17,35,25,.42); backdrop-filter:blur(2px); opacity:0; pointer-events:none; transition:.2s; z-index:60}
 .scrim.on{opacity:1; pointer-events:auto}
 .sheet{position:fixed; left:0; right:0; bottom:0; z-index:61; background:var(--paper);
-  border-radius:24px 24px 0 0; max-height:92vh; overflow:auto; transform:translateY(102%); transition:transform .26s cubic-bezier(.3,.9,.3,1);
+  width:100%; max-width:100vw; overflow-x:hidden; overscroll-behavior:contain;
+  border-radius:24px 24px 0 0; max-height:92vh; overflow-y:auto; transform:translateY(102%); transition:transform .26s cubic-bezier(.3,.9,.3,1);
   padding-bottom:calc(20px + env(safe-area-inset-bottom)); box-shadow:0 -12px 40px rgba(17,35,25,.22)}
 .sheet.on{transform:translateY(0)}
 @media (min-width:760px){ .sheet{left:50%; transform:translate(-50%,102%); width:640px; bottom:0; border-radius:24px 24px 0 0} .sheet.on{transform:translate(-50%,0)} }
@@ -409,6 +413,7 @@ svg.map{display:block; background:
 .field .v.mono{font-family:"JetBrains Mono", ui-monospace, monospace; font-size:12.5px; word-break:break-all}
 .field .meta{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px}
 .field .meta .tag{white-space:normal}
+#dBody{overflow-wrap:anywhere}
 #dBody .meta .tag.dist{flex:0 1 auto; min-width:0; overflow-wrap:anywhere}
 .copyrow{display:flex; gap:6px; flex-wrap:wrap; margin-top:7px}
 .pill{border:1px solid var(--line); background:var(--card); font-size:11.5px; font-weight:600; padding:6px 10px; border-radius:100px; color:var(--ink2); display:inline-flex; gap:5px; align-items:center}
@@ -426,6 +431,7 @@ svg.map{display:block; background:
 .copyscrim{position:fixed; inset:0; background:rgba(17,35,25,.4); opacity:0; pointer-events:none; transition:.2s; z-index:71}
 .copyscrim.on{opacity:1; pointer-events:auto}
 .copysheet{position:fixed; left:0; right:0; bottom:0; z-index:72; background:var(--paper);
+  width:100%; max-width:100vw; overflow-x:hidden;
   border-radius:22px 22px 0 0; box-shadow:0 -12px 40px rgba(17,35,25,.24);
   transform:translateY(102%); transition:transform .24s cubic-bezier(.3,.9,.3,1);
   padding-bottom:calc(16px + env(safe-area-inset-bottom))}
