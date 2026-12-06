@@ -5442,7 +5442,7 @@ function renderList(){
 function medCardInfo(p){
   const box = el('div','medinfo');
   const top = el('div','meta');
-  top.appendChild(el('span','tag', p.medKind === 'hospital' ? '🏥 병원' : '💊 약국'));
+  top.appendChild(el('span','tag', p.medKind === 'hospital' ? '🏥 병원' : (p.medKind === 'pharm' ? '💊 약국' : '🏥 병원·약국')));
   if(p.hours){
     const h = String(p.hours);
     top.appendChild(el('span','tag', '🕘 ' + (h.length > 30 ? h.slice(0, 29) + '…' : h)));
@@ -7080,7 +7080,7 @@ function openMedDetail(p){
 
 function openDetail(id){
   const p = (id==='hotel') ? HOTEL : byId(id); if(!p) return;
-  if(p.cat === 'med') return openMedDetail(p);
+  if(p.cat === 'med' && p.medRef) return openMedDetail(p);   /* 내가 추가한 병원·약국은 기존 상세로 */
   currentDetail = id;
   LS.set('last_place', id);
   const c = (p.cat==='hotel') ? {ko:'숙소', c:'var(--ink)'} : catOf(p.cat);
