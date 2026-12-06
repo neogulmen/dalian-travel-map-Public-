@@ -7,23 +7,27 @@
 <style>
   html,body{margin:0;padding:0;background:#dfe9e3;font-family:sans-serif}
   #stage{width:390px;margin:0 auto;background:#fff;box-shadow:0 0 24px rgba(0,0,0,.12)}
-  #f{display:block;width:390px;height:1400px;border:0;background:#fff}
+  #f{display:block;width:390px;height:1600px;border:0;background:#fff}
 </style>
 </head>
 <body>
-<div id="stage"><iframe id="f" src="index.html"></iframe></div>
+<div id="stage"><iframe id="f" src="index.html?v=7"></iframe></div>
 <script>
   var f = document.getElementById('f');
   var seeded = false;
   function openPlan(){
     try{
-      var w = f.contentWindow;
+      var w = f.contentWindow, d = w.document;
+      var st = d.createElement('style');
+      st.textContent = '::-webkit-scrollbar{width:0!important;height:0!important}';
+      d.head.appendChild(st);
       w.switchTab('plan');
-      w.scrollTo(0,0);
-    }catch(e){}
+      var ps = d.getElementById('planSection');
+      if(ps){ w.scrollTo(0, ps.getBoundingClientRect().top + (w.scrollY||0) - 104); }
+    }catch(e){ document.title = 'ERR ' + e; }
   }
   f.onload = function(){
-    if(seeded){ setTimeout(openPlan, 300); return; }
+    if(seeded){ setTimeout(openPlan, 400); return; }
     seeded = true;
     try{
       var s = f.contentWindow.localStorage;
