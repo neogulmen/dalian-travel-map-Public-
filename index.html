@@ -3374,7 +3374,7 @@ function openDetail(id){
     const sec = el('section','menu-sec');
     const hd = el('div','menu-hd');
     hd.appendChild(el('h3',null,'메뉴 · 현지 가격'));
-    hd.appendChild(el('span','fx','1위안 ≈ '+CNY_KRW+'원'));
+    hd.appendChild(el('span','fx','1위안 ≈ '+CNY_KRW.toFixed(1)+'원'));
     sec.appendChild(hd);
     const ul = el('ul','menu-list');
     M.items.forEach(m=>{
