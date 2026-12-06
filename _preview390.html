@@ -26,5 +26,16 @@ try{
   localStorage.removeItem('dm.auto_done');
 }catch(e){}
 </script>
+<script>
+window.addEventListener('load', function(){
+  var f = document.getElementById('f');
+  function go(){
+    try{ f.contentDocument.getElementById('tabPlan').click(); }catch(e){}
+    var m = /[?&]scroll=(\d+)/.exec(location.search);
+    if(m) window.scrollTo(0, parseInt(m[1],10));
+  }
+  setTimeout(go, 700);
+});
+</script>
 </head>
-<body><div class="wrap"><iframe id="f" src="./index.html?v=fly5"></iframe></div></body></html>
+<body><div class="wrap"><iframe id="f" src="./index.html?v=fly6"></iframe></div></body></html>
