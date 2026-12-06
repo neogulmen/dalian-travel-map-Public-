@@ -254,7 +254,7 @@ svg.map{display:block; background:
 .stop textarea{width:100%; margin-top:7px; min-height:34px; resize:vertical; line-height:1.45}
 .kv{font-size:11px; color:var(--ink2); margin-top:5px; word-break:break-all}
 .ord{display:flex; gap:4px; margin-left:auto}
-.ord button{width:26px;height:26px;border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink2); font-size:12px; line-height:1}
+.ord button{width:28px;height:28px;border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:13px; font-weight:700; line-height:1}
 /* ---------- 구간 이동 커넥터 ---------- */
 .leg{display:grid; grid-template-columns:34px 1fr; gap:10px; margin:-3px 0 9px; min-width:0}
 .leg .rail{position:relative; display:flex; justify-content:center}
@@ -5966,7 +5966,9 @@ function switchTab(t){
     renderPlan();
     const ps = $('#planSection');
     if(ps && ps.getBoundingClientRect){
-      const y = ps.getBoundingClientRect().top + (window.scrollY || 0) - 6;
+      const bar = document.querySelector('.sticky');
+      const barH = bar ? bar.getBoundingClientRect().height : 96;
+      const y = Math.max(0, ps.getBoundingClientRect().top + (window.scrollY || 0) - barH + 6);
       window.scrollTo({top: y, behavior:'smooth'});
     }
     return;
