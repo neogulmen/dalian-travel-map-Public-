@@ -661,16 +661,18 @@ a.btn,a.pill,a.mini{display:inline-flex; align-items:center; gap:4px}
 .stop{padding:9px 11px; margin-bottom:5px; border-radius:13px; grid-template-columns:26px 1fr; gap:8px;
   box-shadow:0 1px 4px rgba(24,58,38,.035)}
 .stop .idx{width:24px;height:24px;font-size:11.5px}
-.stop .tline{display:flex; align-items:center; gap:5px; min-width:0; flex-wrap:wrap}
-.stop .tline .nm{font-size:14px; font-weight:800; line-height:1.35; letter-spacing:-.02em; min-width:0; flex:0 1 auto;
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+.stop .tline{display:flex; align-items:baseline; gap:5px; min-width:0; flex-wrap:nowrap}
+.stop .tline .nm{font-size:14px; font-weight:800; line-height:1.35; letter-spacing:-.02em; min-width:0; flex:1 1 auto;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.stop .row2{display:flex; align-items:center; gap:5px; min-width:0; margin-top:4px}
+.stop .row2 .mm{flex:1 1 auto; min-width:0; font-size:11px; color:var(--ink2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.stop .row2 .acts{margin-left:auto; display:flex; gap:4px; align-items:center; flex:0 0 auto}
 .stop .tline .tm{font-family:"JetBrains Mono",ui-monospace,monospace; font-size:11.5px; font-weight:700; color:var(--ink2);
   font-variant-numeric:tabular-nums; letter-spacing:-.02em}
 .pinbtn{flex:0 0 auto; font-size:10.5px; font-weight:800; border:1px solid var(--line); background:var(--paper);
   color:var(--ink3); border-radius:100px; padding:2px 7px; line-height:1.5}
 .pinbtn.on{background:#FFF6DF; border-color:#EBD9B4; color:#8A6A25}
-.stop .tline .mini{margin-left:0; padding:3px 7px; font-size:10.5px; border-radius:8px}
-.stop .tline .editbtn{margin-left:auto}
+.stop .row2 .mini{margin-left:0; padding:3px 7px; font-size:10.5px; border-radius:8px}
 .stop .sub2{display:flex; align-items:center; gap:6px; min-width:0; margin-top:3px}
 .stop .sub2 .mm{flex:1 1 auto; min-width:0; font-size:11px; color:var(--ink2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .spendbadge{flex:0 0 auto; font-size:10.5px; font-weight:800; color:var(--bamboo-deep); background:var(--bamboo-soft); border-radius:100px; padding:1px 7px}
@@ -3613,31 +3615,31 @@ function renderSlimStop(p, g, no){
   if(mt) tl.appendChild(el('span','mealbadge'+(mt==='점심'?'':' dinner'), mt));
   const time = LS.get('time_'+p.id)||'';
   if(time) tl.appendChild(el('span','tm', time));
+  body.appendChild(tl);
+
+  const memo = LS.get('memo_'+p.id) || '';
+  const spend = spendOf(p.id);
+  const row2 = el('div','row2');
+  if(memo) row2.appendChild(el('span','mm', memo));
+  if(spend) row2.appendChild(el('span','spendbadge', fmtCny(spend)));
+  const acts = el('div','acts');
   const pin = el('button','pinbtn'+(isPinned(p.id)?' on':''), '🔒 고정');
   pin.type='button';
   pin.setAttribute('aria-pressed', isPinned(p.id)?'true':'false');
   pin.title = isPinned(p.id) ? '고정 해제 — 다시 추천해도 이 일차·시간을 지켜요' : '고정 — 다시 추천해도 이 일차·시간을 지켜요';
   pin.onclick = e=>{ if(e && e.stopPropagation) e.stopPropagation(); togglePin(p.id); };
-  tl.appendChild(pin);
+  acts.appendChild(pin);
   if(p.lat){
     const am = mkLink('mini amap', amapMarkerUrl(p), '고덕지도');
     am.title = '고덕지도에서 ' + p.nameKo + ' 열기';
-    tl.appendChild(am);
+    acts.appendChild(am);
   }
   const ed = el('button','mini editbtn', state.openStops[p.id] ? '접기' : '편집');
   ed.type='button';
   ed.onclick = e=>{ if(e && e.stopPropagation) e.stopPropagation(); state.openStops[p.id] = !state.openStops[p.id]; renderPlan(); };
-  tl.appendChild(ed);
-  body.appendChild(tl);
-
-  const memo = LS.get('memo_'+p.id) || '';
-  const spend = spendOf(p.id);
-  if(memo || spend){
-    const sub = el('div','sub2');
-    if(memo) sub.appendChild(el('span','mm', memo));
-    if(spend) sub.appendChild(el('span','spendbadge', fmtCny(spend)));
-    body.appendChild(sub);
-  }
+  acts.appendChild(ed);
+  row2.appendChild(acts);
+  body.appendChild(row2);
 
   if(state.openStops[p.id]){
     row.classList.add('open');
@@ -3783,8 +3785,9 @@ function renderPlan(){
       const dot = el('span','dh-dot'); dot.style.background = dayColor(g.day);
       head.appendChild(dot);
       head.appendChild(el('b',null,dayLabel(g.day)));
+      const startLbl = (g.day===DAY_KEYS[0] && arrivalFromAirport()) ? '공항 도착' : '숙소 출발';
       const sub = g.stops.length
-        ? (g.stops.length+'곳 · 숙소 출발 → '+(endP===AIRPORT?'대련 공항 도착':'숙소 복귀'))
+        ? (g.stops.length+'곳 · '+startLbl+' → '+(endP===AIRPORT?'대련 공항 도착':'숙소 복귀'))
         : '이른 비행기 — 숙소에서 바로 공항으로';
       head.appendChild(el('span','dh-sub', sub));
       const of = dayOverflow(g.day);
@@ -5965,6 +5968,12 @@ function switchTab(t){
     /* 처음 열 때는 1일차(그 날이 비었으면 처음 담은 날)만 깔끔하게 보여 준다 */
     if(!state.planDaySet){ state.planDay = defaultPlanDay(); state.planDaySet = true; }
     renderPlan();
+    const ps = $('#planSection');
+    if(ps && ps.getBoundingClientRect){
+      const y = ps.getBoundingClientRect().top + (window.scrollY || 0) - 6;
+      window.scrollTo({top: y, behavior:'smooth'});
+    }
+    return;
   }
   window.scrollTo({top:0, behavior:'smooth'});
 }
