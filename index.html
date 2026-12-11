@@ -4479,7 +4479,12 @@ const AMAP_FIX = {
   'kitty-cafe':     {name:"Shrimp's here虾虾", addr:'辽宁省大连市中山区港浦路58号 (东方水城·운하변)'},
   'luoyang-mochi':  {name:'洛洋糯禧糍', addr:'辽宁省大连市沙河口区如意街137号 (罗斯福广场 뒤 골목)'},
   'club-old-news':  {name:'Old News(老新闻)', addr:'辽宁省大连市中山区柳林街统一巷1号'},
-  'club-viva':      {name:'VIVA吧(大连君悦酒店47层)', addr:'辽宁省大连市沙河口区星海广场C3区33号 君悦酒店47层'}
+  'club-viva':      {name:'VIVA吧(大连君悦酒店47层)', addr:'辽宁省大连市沙河口区星海广场C3区33号 君悦酒店47层'},
+  /* --- 병원·약국 (마운자로 탭) --- */
+  'med-h-friendship': {id:'B019B111J1', name:'大连市友谊医院', lat:38.921100, lng:121.657033},
+  'med-h-zhongshan':  {id:'B019B0ANOO', name:'大连大学附属中山医院', lat:38.916969, lng:121.648585},
+  'med-h-dmu1':       {name:'大连医科大学附属第一医院(长春路院区)'},
+  'med-p-guoda-jieqing': {name:'国大药房(吉庆店)', addr:'辽宁省大连市中山区吉庆街41号'}
 };
 Object.keys(AMAP_FIX).forEach(function(k){
   const p = PLACES.find(function(x){ return x.id === k; });
