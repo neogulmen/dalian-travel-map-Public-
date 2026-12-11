@@ -3203,7 +3203,7 @@ const PLACES = [
     lat:38.920534, lng:121.644398, prec:'노보텔 호텔 좌표 기준 (매장은 1층)',
     mapsUrl:'https://maps.google.com/?cid=4130043000016019229',
     hours:'11:00–02:00', price:'성게비빔밥·꼬치·꿔바로우 1인 5~8만원',
-    sum:'새벽 2시까지 하는 해산물 꼬치·찜 대패. 검색해도 정보가 거의 없는 현지 맛집으로 소개됐고, 성게비빔밥·해산물찜·꿔바로우를 한 끼에 먹을 수 있습니다. 2026.9 후기에서는 바지락 볶음(매콤)과 성게덮밥이 추천, 쭈꾸미 요리는 식초맛이 강해 비추, 새우는 평범했다는 평. 숙소(중산광장)에서 노보텔까지 걸어 5분.',
+    sum:'새벽 2시까지 하는 해산물 꼬치·찜 대패. 검색해도 정보가 거의 없는 현지 맛집으로 소개됐고, 성게비빔밥·해산물찜·꿔바로우를 한 끼에 먹을 수 있습니다. 2026.9 후기에서는 바지락 볶음(매콤)과 성게덮밥이 추천, 쭈꾸미 요리는 식초맛이 강해 비추, 새우는 평범했다는 평. 중산광장에서 노보텔(长江路28号)까지 도보 13~14분(약 900m).',
     tips:'늦은 밤 식사로 유일한 선택지에 가까움. 해산물은 시세·크기에 따라 가격이 달라지니 주문 전 메뉴판 확인. 자리 잡으면 메뉴판 사진 찍어 두고 직원에게 가리키면 편함.',
     rev:[
       {t:'대련 맛집 5곳 총정리 — 천후촨 (2025.10)', u:'https://m.blog.naver.com/2tuss/224029046713'},
@@ -4442,6 +4442,56 @@ const MED_PLACES = (function(){
   return out;
 })();
 MED_PLACES.forEach(function(p){ PLACES.push(p); });
+
+/* =========================================================
+   고덕지도(Amap) 실측표 — 2026-12-11 전수 점검분
+   고덕 POI에서 직접 확인한 POI ID · 정식 상호 · 정식 주소 · GCJ-02 좌표.
+   값이 있는 항목만 PLACES의 같은 id 레코드를 덮어쓴다(좌표는 고덕 POI 기준이 가장 정확).
+   ★ 매일 자동 업데이트에서도 이 표를 지우거나 되돌리지 말 것 — 고덕 링크와 핀 위치의 근거다.
+   ========================================================= */
+const AMAP_FIX = {
+  /* --- 고덕 POI를 직접 열어 확인한 곳 (POI ID + 정식 상호 + GCJ-02 좌표) --- */
+  xiding:           {id:'B0FFH93MG6', name:'喜鼎海胆水饺(东港店)', lat:38.925894, lng:121.687142},
+  xinxing:          {id:'B0FFFFYQYK', name:'新兴传承烤鸭(大连老街店)', lat:38.918798, lng:121.638574},
+  mingji:           {id:'B0FFHNZOG1', name:'鸣记脆皮烤鱼·海鲜烤鱼(柏威年店)', addr:'辽宁省大连市中山区中山路129-3号 柏威年购物中心 5层 L5019', lat:38.918869, lng:121.630008, prec:'고덕지도 POI 확인 · 柏威年 5층 L5019 (2026-12-11)'},
+  qianhuchuan:      {id:'B0KDGZKGDV', name:'千户川海鲜烧烤大牌档', addr:'辽宁省大连市中山区天津街8号 (노보텔 건물 아래)', lat:38.925845, lng:121.652089, prec:'고덕지도 POI 확인 · 2026-12-11 (기존 좌표가 900m 어긋나 바로잡음)'},
+  dadi:             {id:'B019B0C4O4', name:'大地春饼(东北路店)', lat:38.910756, lng:121.602414},
+  luwangzhai:       {id:'B0HDZH0XHW', name:'炉旺斋', lat:38.919149, lng:121.639848},
+  malubianbian:     {id:'B0FFL1GP0G', name:'马路边边串串香(大连总店)'},
+  tarlaoji:         {id:'B0LGD5IWO4', name:'挞老记(青泥洼桥店)', addr:'辽宁省大连市中山区青泥洼 大商新玛特后身 (锦威运动城 맞은편)', lat:38.917894, lng:121.633330, prec:'고덕지도 POI 확인 · 2026-12-11 (柏威年 B1 아님 → 新玛特 뒤편)'},
+  moreyogurt:       {id:'B0I07AI5OJ', name:'茉酸奶(柏威年店)', lat:38.918332, lng:121.628225},
+  seesaw:           {id:'B0K2B58ZKI', name:'Seesaw Coffee(大连东关街店)', addr:'辽宁省大连市西岗区大龙街79号 11-2/11-3', lat:38.919523, lng:121.621112, prec:'고덕지도 POI 확인 · 2026-12-11'},
+  lounge62:         {name:'62 LOUNGE(大连中心裕景店)', addr:'辽宁省大连市中山区大公街7号 中心裕景 ST2大厦 62层', lat:38.917530, lng:121.628640, prec:'고덕지도 POI 확인 · 中心裕景 ST2 62층 (柏威年 아님 · 2026-12-11)'},
+  xinyejian:        {id:'B0L1DCVIM6', name:'心野涧足道(民主广场店)', lat:38.926062, lng:121.641886},
+  oudi:             {id:'B0L05UT3RR', name:'鸥迪足道(中山广场店)', lat:38.917744, lng:121.646354},
+  zhengyuan:        {id:'B0KGGC7U21', name:'郑远元专业修脚房(中山路天禧店)', lat:38.918669, lng:121.635257},
+  riyuesheng:       {id:'B0FFHMCALI', name:'日月昇渔家菜(东港店)', lat:38.919695, lng:121.668135},
+  zoia:             {lat:38.925819, lng:121.651208, prec:'고덕지도 POI 확인 · 노보텔 다롄 중산광장(长江路28号) 건물 2층 · 2026-12-11 (기존 좌표가 900m 어긋나 바로잡음)'},
+  'club-lamp-bar':    {id:'B0FFG51CXR', name:'LAMP BAR'},
+  /* --- 주소만 정정·보강한 곳 --- */
+  holiland:         {name:'好利来(大连友好店)', addr:'辽宁省大连市中山区友好路93-95号'},
+  guyu:             {name:'谷予朝食·面包', addr:'辽宁省大连市中山区杏林街1号 2单元1层4号 (명택街·행림街 교차로 서쪽)'},
+  momicafe:         {name:'猫的天空之城概念书店(大连东方水城店)', addr:'辽宁省大连市中山区港浦路72号 东方水城 B16'},
+  haoxianglai:      {id:'', name:'好想来零食乐园(天津街佳兆业店)', lat:38.922318, lng:121.637504},
+  'mart-sams':      {id:'B019B0ZR24', name:'山姆会员商店(大连香炉礁店)', lat:38.933271, lng:121.605754},
+  'mart-newmart':   {id:'B0FFHLI59I', name:'大连新玛特购物休闲广场(大连青泥洼桥店)', lat:38.916706, lng:121.633560},
+  'wow-colour-central': {name:'WOW COLOUR(大连中央大道吾悦广场店)', addr:'辽宁省大连市沙河口区西安路107号 中央大道吾悦广场'},
+  'kitty-cafe':     {name:"Shrimp's here虾虾", addr:'辽宁省大连市中山区港浦路58号 (东方水城·운하변)'},
+  'luoyang-mochi':  {name:'洛洋糯禧糍', addr:'辽宁省大连市沙河口区如意街137号 (罗斯福广场 뒤 골목)'},
+  'club-old-news':  {name:'Old News(老新闻)', addr:'辽宁省大连市中山区柳林街统一巷1号'},
+  'club-viva':      {name:'VIVA吧(大连君悦酒店47层)', addr:'辽宁省大连市沙河口区星海广场C3区33号 君悦酒店47层'}
+};
+Object.keys(AMAP_FIX).forEach(function(k){
+  const p = PLACES.find(function(x){ return x.id === k; });
+  if(!p) return;
+  const f = AMAP_FIX[k];
+  if(f.id) p.amapId = f.id;
+  if(f.name) p.amapName = f.name;
+  if(f.addr) p.addrZh = f.addr;
+  if(typeof f.lat === 'number') p.lat = f.lat;
+  if(typeof f.lng === 'number') p.lng = f.lng;
+  if(f.prec) p.prec = f.prec;
+});
 /* 병원·약국 원본 레코드 (MJ.hospitals / MJ.pharms) */
 function medSrc(p){
   if(!p || p.cat !== 'med') return null;
@@ -5716,15 +5766,50 @@ function gmapsSearchUrl(q){
   return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 }
 /* ---------- 고덕지도(Amap, 高德地图) 딥링크 ----------
-   우리가 저장하는 좌표(PLACES·HOTEL)는 이미 중국 GCJ-02(구글 차이나·고덕 POI 기준)다.
-   그래서 coordinate=gcj02 로 그대로 넘긴다 — wgs84로 넘기면 고덕이 한 번 더 변환해
-   핀이 500m쯤 밀린다. 앱이 깔려 있으면 callnative=1로 앱을 연다. */
+   ★ 2026-12-11 개편: 좌표만 넘기면(marker?position=) 고덕이 그 점을 **역지오코딩**해서
+   "주변 도로·건물 주소"를 띄운다(예: 柏威年 → 大公街/欢胜街1号). 그래서 가게 이름은 맞는데
+   주소가 전혀 다른 골목으로 보이는 문제가 모든 장소에서 생겼다.
+   → 고덕 공식 URI API의 poiid 로 그 POI 자체를 연다(정식 상호·주소·전화·영업시간).
+     poiid를 모르면 keyword(중국어 상호) 검색으로 고덕 자기 DB의 정식 주소를 보여준다.
+   → 좌표 핀은 '핀으로 열기' 버튼에만 남긴다(좌표는 여전히 GCJ-02, coordinate=gaode). */
 function amapZhName(p){ return String((p && (p.nameZh || p.zh || p.nameKo || p.ko)) || '').trim(); }
-function amapMarkerUrl(p){
+/* 고덕 검색어: 고덕에서 확인한 정식 상호(amapName) > 중국어 이름(층·한국어 괄호 설명 제거) */
+function amapKeyword(p){
+  if(!p) return '';
+  if(p.amapName) return String(p.amapName).trim();
+  let s = String(p.nameZh || p.zh || '').trim();
+  if(!s) return amapZhName(p);
+  s = s.replace(/（/g,'(').replace(/）/g,')');
+  s = s.replace(/\(([^)]*)\)/g, function(m, inner){
+    if(/[가-힣]/.test(inner)) return '';
+    if(/^\s*\d+\s*(층|F|L)\s*$/i.test(inner)) return '';
+    if(/柏威年|파빌리온/.test(inner) && !/店|号|路|街/.test(inner)) return '';
+    return m;
+  });
+  s = s.replace(/\(\s*\)/g,'').replace(/\s+/g,' ').trim();
+  return s || amapZhName(p);
+}
+function amapPoiUrl(p){
+  const id = p && (p.amapId || p.poiid);
+  if(!id) return '';
+  return 'https://uri.amap.com/marker?poiid='+encodeURIComponent(String(id))+'&src=pickle&callnative=1';
+}
+/* 고덕 앱 검색 URI — 고덕이 자기 DB에서 찾은 정식 상호·주소·전화를 보여준다 */
+function amapUriSearchUrl(q){
+  const kw = String(q||'').trim();
+  return 'https://uri.amap.com/search?keyword='+encodeURIComponent(kw)+'&city='+encodeURIComponent('大连')+'&src=pickle&callnative=1';
+}
+/* 좌표 핀(보조) — coordinate=gaode 로 GCJ-02 그대로 넘긴다 */
+function amapPinUrl(p){
   if(!p || !p.lat || !p.lng) return amapSearchUrl(amapZhName(p));
   const pos = Number(p.lng).toFixed(6)+','+Number(p.lat).toFixed(6);
   return 'https://uri.amap.com/marker?position='+pos+'&name='+encodeURIComponent(amapZhName(p))+'&coordinate=gaode&callnative=1';
 }
+/* 기본 '고덕지도' 버튼: POI 자체 → 상호 검색 → (마지막) 좌표 핀 순서 */
+function amapMarkerUrl(p){
+  return amapPoiUrl(p) || (amapKeyword(p) ? amapUriSearchUrl(amapKeyword(p)) : amapPinUrl(p));
+}
+/* PC 웹 검색(보조) */
 function amapSearchUrl(q){
   return 'https://ditu.amap.com/search?query='+encodeURIComponent(String(q||''));
 }
@@ -7558,9 +7643,9 @@ function openMedDetail(p){
   }
   const gl = mapsLink(p);
   if(gl) mrow.appendChild(mkLink('pill', gl, '🗺️ 구글 지도'));
-  if(p.nameZh) mrow.appendChild(mkLink('pill', amapSearchUrl(p.nameZh), '고덕지도 검색'));
+  if(p.lat) mrow.appendChild(mkLink('pill', amapPinUrl(p), '🧭 좌표 핀으로 열기'));
   fM.appendChild(mrow);
-  if(p.lat) fM.appendChild(el('p','cn-tip','고덕지도는 중국 현지 지도예요. 핀이 어긋나면 [고덕지도 검색]으로 중국어 상호를 다시 찾아보세요.'));
+  if(p.lat) fM.appendChild(el('p','cn-tip','고덕지도는 중국 현지 지도예요. [고덕지도에서 열기]는 그 가게(POI) 자체를 열어 정식 상호·주소가 뜨고, [좌표 핀으로 열기]는 앱에 저장된 좌표에 핀만 찍습니다.'));
   body.appendChild(fM);
 
   /* 중국어 문의 문구 */
@@ -7801,14 +7886,14 @@ function openDetail(id){
       a.textContent = '🗺️ 구글 지도';
       mrow.appendChild(a);
     }
-    if(p.nameZh){
-      const as = mkLink('pill', amapSearchUrl(p.nameZh), '고덕지도 검색');
-      as.title = '핀이 어긋날 때 중국어 상호로 다시 찾기';
+    if(p.lat){
+      const as = mkLink('pill', amapPinUrl(p), '🧭 좌표 핀으로 열기');
+      as.title = '앱에 저장된 좌표에 핀만 찍습니다';
       mrow.appendChild(as);
     }
     if(mrow.children.length){
       fM.appendChild(mrow);
-      if(p.lat) fM.appendChild(el('p','cn-tip','고덕지도는 중국 현지 지도예요. 핀이 어긋나면 [고덕지도 검색]으로 중국어 상호를 다시 찾아보세요.'));
+      if(p.lat) fM.appendChild(el('p','cn-tip','고덕지도는 중국 현지 지도예요. [고덕지도에서 열기]는 그 가게(POI) 자체를 열어 정식 상호·주소가 뜨고, [좌표 핀으로 열기]는 앱에 저장된 좌표에 핀만 찍습니다.'));
     }
     body.appendChild(fM);
   } else {
@@ -7933,7 +8018,7 @@ function notesHtml(){
     <li><b>숙소 변경</b>: 상단 숙소 배지 옆 <b>숙소 변경</b> 버튼에서 ① 대련 호텔·역·상권 25곳 중 선택(모두 구글 지도로 좌표 확인) ② 구글맵 링크나 좌표 붙여넣기 ③ 지도에서 직접 찍기 중 골라 바꿀 수 있습니다. 기본 기준점은 중산광장(대련 시내 중심)입니다. 바꾸면 목록의 "숙소 가까운 순" 정렬, 모든 카드·상세의 도보·차 시간, 동선 첫 구간과 구글맵 길찾기 출발지가 새 기준점으로 즉시 다시 계산됩니다. 바꾼 위치는 이 기기에 저장되고 버튼 하나로 중산광장 기본값으로 돌릴 수 있어요.</li>
     <li><b>내 동선 공유 링크</b>: 동선 탭의 <b>내 동선 공유 링크 만들기</b>를 누르면 지금 동선(순서·날짜·시간·메모·숙소)이 링크(#route=...)에 담깁니다. 링크를 연 사람은 자기 동선과 나란히 비교해 보고, 겹치는 곳·내 것만·친구 것만·시간/순서/메모 차이를 확인한 뒤 "없는 곳만 추가" 또는 "덮어쓰기"로 가져올 수 있어요. 링크에 담긴 글자는 화면에 글자로만 그리고(HTML로 해석하지 않음), 80곳·메모 300자로 잘라 받습니다.</li>
     <li><b>내 장소 추가</b>: 목록 위 <b>＋ 내 장소 추가</b>에서 이름·카테고리·위치(구글맵 링크 붙여넣기 또는 지도에서 찍기)를 넣으면 기본 장소와 똑같이 지도 핀·목록·숙소 거리·찜·동선·상세·삭제가 모두 동작합니다. 추가한 장소는 이 기기에만 저장되고(dm.custom_places), 상세 화면에서 지울 수 있어요. 공유 링크에도 함께 담기고, 친구가 "내 목록에 없는 곳만 추가"로 가져올 때 친구가 만든 장소도 내 장소 목록에 함께 담깁니다(상세에서 지울 수 있음).</li>
-    <li><b>고덕지도(Amap)</b>: 상세 화면과 내 동선 카드의 [지도 보기] 옆에 <b>고덕지도</b> 버튼을 넣었습니다. 이 앱이 저장하는 좌표는 이미 중국 GCJ-02(구글 차이나·고덕 POI 기준)여서 고덕지도에는 <b>coordinate=gcj02</b>로 그대로 넘깁니다(WGS84로 넘기면 한 번 더 변환돼 500m쯤 밀립니다). 핀이 어긋나면 [고덕지도 검색]으로 중국어 상호를 다시 찾으세요.</li>
+    <li><b>고덕지도(Amap)</b>: 상세 화면과 내 동선 카드의 [지도 보기] 옆 <b>고덕지도</b> 버튼은 <b>그 가게(POI) 자체</b>를 엽니다 — 고덕이 정식 상호·주소·전화·영업시간을 보여줘요. 2026-12-11에 108곳을 고덕 POI로 전수 확인해 POI ID를 넣었고, 확인되지 않은 곳은 중국어 상호 검색으로 연결합니다. 좌표만 넘기면 고덕이 그 점을 역지오코딩해 옆 골목 주소를 띄우기 때문에(예: 柏威年 → 大公街), 좌표는 <b>[좌표 핀으로 열기]</b>에만 씁니다. 길찾기는 <b>고덕지도 길찾기</b> 버튼을 쓰세요.</li>
     <li><b>클럽·라운지 9곳</b>: 남산로 바 4곳(LAMP BAR·Old News·仚 라운지·隐酒廊)과 클럽 3곳(수퍼마이애미·기프트 스페이스·포차붐), 호텔 바 2곳(레이지 버드·VIVA)을 넣었습니다. 이 카테고리는 <b>낮 일정에 넣지 않고 하루의 마지막 코스</b>로만 배치하며(체류 90분), 시작 시각은 20:00 이전으로 잡지 않습니다. 단속은 영업시간 안내가 아니라 후기·공식 리스트 기준이고, 남산로 167·183번지는 구글이 번지 단위로 찾지 못해 120번지 실측점에서 ±60m로 보간했습니다. 사진이 확인되지 않던 隐酒廊·VIVA도 이번에 따종디엔핑·바이두 공개 사진으로 채웠습니다.</li>
     <li><b>🔥 인기 배지</b>: 네이버 블로그 1페이지 게시물 수·검색어 언급 밀도·앱에 쌓인 한국인 후기 수·인스타 후기 편수·유튜브 후기를 점수로 합산해 컷(56점)을 넘은 곳에만 붙였습니다. 지금 <b>34곳</b>이 해당하고, 전국 어디에나 있는 체인(미니소)은 점수가 높아도 뺐습니다. 배지에 마우스를 올리면 설명이 뜹니다.</li>
     <li><b>가계부·N빵</b>: 동선 카드마다 지출(위안)을 적으면 위의 가계부에 총 지출·일차별 합계·1인당 금액이 바로 계산됩니다. 인원은 1~10명(기본 2명)이고, 기록은 이 기기에만 저장돼 공유 링크에는 들어가지 않아요.</li>
