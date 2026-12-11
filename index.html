@@ -5719,11 +5719,11 @@ function gmapsSearchUrl(q){
    우리가 저장하는 좌표(PLACES·HOTEL)는 이미 중국 GCJ-02(구글 차이나·고덕 POI 기준)다.
    그래서 coordinate=gcj02 로 그대로 넘긴다 — wgs84로 넘기면 고덕이 한 번 더 변환해
    핀이 500m쯤 밀린다. 앱이 깔려 있으면 callnative=1로 앱을 연다. */
-function amapZhName(p){ return String((p && (p.nameZh || p.nameKo)) || '').trim(); }
+function amapZhName(p){ return String((p && (p.nameZh || p.zh || p.nameKo || p.ko)) || '').trim(); }
 function amapMarkerUrl(p){
   if(!p || !p.lat || !p.lng) return amapSearchUrl(amapZhName(p));
   const pos = Number(p.lng).toFixed(6)+','+Number(p.lat).toFixed(6);
-  return 'https://uri.amap.com/marker?position='+pos+'&name='+encodeURIComponent(amapZhName(p))+'&coordinate=gcj02&callnative=1';
+  return 'https://uri.amap.com/marker?position='+pos+'&name='+encodeURIComponent(amapZhName(p))+'&coordinate=gaode&callnative=1';
 }
 function amapSearchUrl(q){
   return 'https://ditu.amap.com/search?query='+encodeURIComponent(String(q||''));
@@ -5734,7 +5734,7 @@ function amapNavUrl(from, to){
     ? Number(from.lng).toFixed(6)+','+Number(from.lat).toFixed(6)+','+encodeURIComponent(amapZhName(from))
     : '';
   const t = Number(to.lng).toFixed(6)+','+Number(to.lat).toFixed(6)+','+encodeURIComponent(amapZhName(to));
-  return 'https://uri.amap.com/navigation'+(f?'?from='+f+'&to='+t:'?to='+t)+'&mode=car&coordinate=gcj02&callnative=1';
+  return 'https://uri.amap.com/navigation'+(f?'?from='+f+'&to='+t:'?to='+t)+'&mode=car&coordinate=gaode&callnative=1';
 }
 function routeChunks(){
   const groups = planDayGroups();
